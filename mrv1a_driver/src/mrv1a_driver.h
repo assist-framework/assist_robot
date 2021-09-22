@@ -19,7 +19,7 @@ public:
   }
 
   void moveJoint(const Eigen::VectorXd & q) override {
-    for (unsigned i=0;i<6;i++) m_joints[i]=q[i];
+    for (unsigned i=0;i<6;i++) m_actualJoints[i]=q[i];
   }
 
 };

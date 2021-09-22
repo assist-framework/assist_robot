@@ -17,6 +17,7 @@ include_directories(${EIGEN3_INCLUDE_DIR})
 find_package(ament_cmake REQUIRED)
 find_package(ament_cmake_auto REQUIRED)
 
+find_package(ros2_robot REQUIRED)
 find_package(ros2_robot_mrv1a REQUIRED)
 
 find_package(Boost COMPONENTS thread chrono REQUIRED)
@@ -29,6 +30,7 @@ set(required_dependencies
         "std_msgs"
         "sensor_msgs"
         "geometry_msgs"
+        "ros2_robot"
         "ros2_robot_mrv1a"
         )
 ament_auto_find_build_dependencies(REQUIRED ${required_dependencies})
@@ -44,7 +46,7 @@ file(GLOB_RECURSE SOURCE_FILES
 )
 
 add_executable(${PROJECT_NAME} ${SOURCE_FILES} ${HEADER_FILES})
-ament_target_dependencies(${PROJECT_NAME} ros2_robot_mrv1a rclcpp std_msgs geometry_msgs sensor_msgs)
+ament_target_dependencies(${PROJECT_NAME} ros2_robot ros2_robot_mrv1a rclcpp std_msgs geometry_msgs sensor_msgs)
 target_link_libraries(${PROJECT_NAME} usb-1.0 Threads::Threads ${Boost_LIBRARIES} )
 install(TARGETS
         ${PROJECT_NAME}

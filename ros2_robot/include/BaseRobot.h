@@ -13,10 +13,16 @@
 #include <Eigen/Geometry>
 #include <Eigen/SVD>
 #include <BaseJointInterpolator.h>
+#include <Gui.h>
 
 namespace robot {
 
 using namespace std::chrono_literals;
+
+struct DrawBBox {
+    Eigen::Vector3d minBBox;
+    Eigen::Vector3d maxBBox;
+};
 
 class BaseRobot : public rclcpp::Node {
 public:
@@ -86,6 +92,8 @@ public:
     m_robot_joints_pub = this->create_publisher<std_msgs::msg::Float64MultiArray>(rclcpp::expand_topic_or_service_name("output/joints", get_name(), get_namespace()), 1);
 
     m_update_timer = create_wall_timer(30ms, [=]() { publish(); });
+
+    Gui::openGui(this);
   }
 
   virtual Eigen::VectorXd inverseModel(const Eigen::Vector3d & pos, const Eigen::Quaterniond & rot) = 0;
@@ -95,6 +103,15 @@ public:
   virtual Eigen::Vector3d getPosition() = 0;
 
   virtual Eigen::Quaterniond getOrientation() = 0;
+
+  virtual DrawBBox drawBBox() {
+      DrawBBox bbox;
+      bbox.minBBox=Eigen::Vector3d();
+      bbox.maxBBox=Eigen::Vector3d();
+      return bbox;
+  }
+
+  virtual void draw() {}
 
 private:
   virtual void moveJoint(const Eigen::VectorXd & joint) = 0;

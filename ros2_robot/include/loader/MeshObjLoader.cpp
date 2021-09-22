@@ -180,7 +180,7 @@ bool MeshObjLoader::read_obj(std::ifstream & in) {
 }
 
 
-void MeshObjLoader::load(const char * filename) {
+MeshObjLoader::MeshObjLoader(const char * filename) {
     std::ifstream in(filename);
     if (!in) {
         std::cerr << "Cannot open file " << filename << std::endl;
