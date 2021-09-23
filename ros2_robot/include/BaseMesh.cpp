@@ -24,15 +24,13 @@ std::shared_ptr<BaseMesh> BaseMesh::load(const std::filesystem::path & path)  {
 }
 
 void BaseMesh::draw() {
-
-
   std::vector<TVec3> & X = m_points;
   std::vector<TTriangle> & triangles = m_triangles;
 //  std::vector<TTexCoord> & textures = m_textures;
 
+//  glDisable(GL_LIGHTING);
   glEnable(GL_LIGHTING);
   glEnable(GL_CULL_FACE);
-  glColor3f(1.0 , 1.0, 1.0);
 
   glVertexPointer(3,GL_DOUBLE, 0, &X[0]);
 

@@ -13,11 +13,6 @@ public:
 
   }
 
-  Eigen::VectorXd inverseModel(const Eigen::Vector3d & /*P*/, const Eigen::Quaterniond & /*R*/) override {
-    std::cout << "move Pos" << std::endl;
-    return Eigen::VectorXd();
-  }
-
   void moveJoint(const Eigen::VectorXd & q) override {
     for (unsigned i=0;i<6;i++) m_actualJoints[i]=q[i];
   }

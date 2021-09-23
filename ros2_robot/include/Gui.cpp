@@ -32,14 +32,69 @@ static int s_window_width = 800;
 static int s_window_height = 600;
 static std::thread * s_thread = NULL;
 static robot::BaseRobot * s_robot = NULL;
+static Eigen::Vector3d s_light0_position;
+static Eigen::Vector3d s_light1_position;
 
 static void initVisual() {
     DrawBBox box = s_robot->getDrawBBox();
-    const Eigen::Vector3d min = box.getMinBBox();
-    const Eigen::Vector3d max = box.getMaxBBox();
+    Eigen::Vector3d min = box.getMinBBox();
+    Eigen::Vector3d max = box.getMaxBBox();
 
     double simulation_size = (max-min).norm();
     Eigen::Vector3d simulation_center = (min + max) * 0.5f;
+
+    s_light0_position = simulation_center + Eigen::Vector3d(0.0f,2.0f,0.0f)*simulation_size;
+    s_light1_position = simulation_center + Eigen::Vector3d(3.0f,-0.5f,-1.0f)*simulation_size;
+
+    Eigen::Vector4d light_ambient(0.2f, 0.2f, 0.2f, 1.0f);
+    Eigen::Vector4d light0_color(0.75f, 0.75f, 0.9f, 1.0f);
+    Eigen::Vector4d light1_color(0.4f, 0.4f ,0.4f ,1.0f);
+
+    GLfloat    vzero[4] = {0, 0, 0, 0};
+    GLfloat    vone[4] = {1, 1, 1, 1};
+
+    GLfloat    light_ambient_ptr[4] = {(GLfloat) light_ambient[0],(GLfloat)  light_ambient[1],(GLfloat)  light_ambient[2],(GLfloat) light_ambient[3]};
+    GLfloat    light0_color_ptr[4] = {(GLfloat) light0_color[0],(GLfloat)  light0_color[1],(GLfloat)  light0_color[2],(GLfloat) light0_color[3]};
+    GLfloat    light0_position_ptr[4] = {(GLfloat) s_light0_position[0],(GLfloat)  s_light0_position[1],(GLfloat)  s_light0_position[2],(GLfloat) 1.0};
+
+    GLfloat    light1_color_ptr[4] = {(GLfloat) light1_color[0],(GLfloat)  light1_color[1],(GLfloat)  light1_color[2],(GLfloat) light1_color[3]};
+    GLfloat    light1_position_ptr[4] = {(GLfloat) s_light1_position[0],(GLfloat)  s_light1_position[1],(GLfloat)  s_light1_position[2],(GLfloat) 1.0};
+
+    // Set light model
+    glLightModeli(GL_LIGHT_MODEL_LOCAL_VIEWER, GL_FALSE);
+    glLightModeli(GL_LIGHT_MODEL_TWO_SIDE, GL_FALSE);
+    glLightModelfv(GL_LIGHT_MODEL_AMBIENT, light_ambient_ptr);
+
+    // Setup 'light 0'
+    glEnable(GL_LIGHT0);
+    glLightfv(GL_LIGHT0, GL_AMBIENT, vzero);
+    glLightfv(GL_LIGHT0, GL_DIFFUSE, light0_color_ptr);
+    glLightfv(GL_LIGHT0, GL_SPECULAR, light0_color_ptr);
+    glLightfv(GL_LIGHT0, GL_POSITION, light0_position_ptr);
+
+    // Setup 'light 1'
+    glEnable(GL_LIGHT1);
+    glLightfv(GL_LIGHT1, GL_AMBIENT, vzero);
+    glLightfv(GL_LIGHT1, GL_DIFFUSE, light1_color_ptr);
+    glLightfv(GL_LIGHT1, GL_SPECULAR, light1_color_ptr);
+    glLightfv(GL_LIGHT1, GL_POSITION, light1_position_ptr);
+
+    // Enable color tracking
+    glMaterialfv(GL_FRONT, GL_AMBIENT, vone);
+    glMaterialfv(GL_FRONT, GL_DIFFUSE, vone);
+    glColorMaterial(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE);
+    glEnable(GL_COLOR_MATERIAL);
+    glShadeModel(GL_SMOOTH);
+
+    // disable specular
+    //glMaterialfv(GL_FRONT, GL_SPECULAR, vzero);
+    glMaterialfv(GL_FRONT, GL_SPECULAR, vone);
+    glMateriali(GL_FRONT, GL_SHININESS, 100);
+
+    glEnableClientState(GL_VERTEX_ARRAY);
+    //glDisableClientState(GL_NORMAL_ARRAY);
+
+
 
     s_camera_lookat = simulation_center;
     s_camera_lookat[2] += simulation_size*0.1f;
@@ -54,8 +109,6 @@ static void initVisual() {
     //glHint(GL_PERSPECTIVE_CORRECTION_HINT, GL_NICEST);
     glEnable(GL_LINE_SMOOTH);
     glEnable(GL_POINT_SMOOTH);
-
-    GLfloat    vone[4] = {1, 1, 1, 1};
 
     // Enable color tracking
     glMaterialfv(GL_FRONT, GL_AMBIENT, vone);
@@ -143,10 +196,14 @@ static void _display() {
               s_camera_lookat[0], s_camera_lookat[1], s_camera_lookat[2],
               0, 1, 0);
 
-    glClear ( GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT );
-//    glDisable(GL_LIGHTING);
+    GLfloat    light0_position_ptr[4] = {(GLfloat) s_light0_position[0],(GLfloat)  s_light0_position[1],(GLfloat)  s_light0_position[2],(GLfloat) 1.0};
+    GLfloat    light1_position_ptr[4] = {(GLfloat) s_light1_position[0],(GLfloat)  s_light1_position[1],(GLfloat)  s_light1_position[2],(GLfloat) 1.0};
 
-//    std::cout << "POS = " << s_camera_position << std::endl;
+
+    glLightfv(GL_LIGHT0, GL_POSITION, light0_position_ptr);
+    glLightfv(GL_LIGHT1, GL_POSITION, light1_position_ptr);
+
+    glClear ( GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT );
 
     s_robot->draw();
 

@@ -7,6 +7,8 @@ namespace robot {
 class MRV1A : public BaseRobot {
 public:
 
+
+
     struct MRVA1Denavit {
         const double Theta[6] = {0.0, -M_PI / 2, M_PI / 2, 0.0, 0.0, 0.0};
         const double Offset[6] = {300.0, 0.0, 0.0, 160.0, 0.0, 72.0};
@@ -19,102 +21,41 @@ public:
                                      160.0 * M_PI / 180.0, 90.0 * M_PI / 180.0, 200.0 * M_PI / 180.0};
     };
 
-    struct Rigid {
-        Eigen::Vector3d center;
-        Eigen::Quaterniond orientation;
+//    unsigned getNbJoints() override { return 6; }
 
-        Rigid(const Eigen::Vector3d & c, const Eigen::Quaterniond & o) : center(c), orientation(o) {}
-
-        void operator*=(const Rigid & R) {
-            Eigen::Matrix4d T1 = transform(*this);
-            Eigen::Matrix4d T2 = transform(R);
-
-            Eigen::Matrix4d T3=T1*T2;
-
-            Eigen::Matrix3d M;
-            for (unsigned j=0;j<3;j++) {
-                center(j)=T3(j,3);
-                for (unsigned i=0;i<3;i++)
-                    M(j,i) = T3(j,i);
-            }
-            orientation=Eigen::Quaterniond(M);
-        }
-
-        static Eigen::Matrix4d transform(const Rigid & R) {
-            Eigen::Matrix4d res;
-            Eigen::Matrix3d M = R.orientation.toRotationMatrix();
-            for (unsigned j=0;j<3;j++) {
-                res(j,3)=R.center(j);
-                for (unsigned i=0;i<3;i++)
-                    res(j,i) = M(j,i);
-            }
-            return res;
-        }
-
-    };
-
-    MRV1A(const rclcpp::NodeOptions &options) : BaseRobot(options) {
-        m_actualJoints.resize(6);
-
-        this->declare_parameter<int>("maxIt", 100);
-        this->declare_parameter<double>("dx", 0.001);
-        this->declare_parameter<double>("epsilon", 0.001);
-        this->declare_parameter<double>("rotationError", 0.0001);
+    double getTheta(unsigned i) override {
+      MRVA1Denavit model;
+      return model.Theta[i];
     }
 
-    Eigen::VectorXd getJoint() override {
-        Eigen::VectorXd q;
-        q.resize(6);
-        for (unsigned i=0;i<6;i++) q[i]=m_actualJoints[i];
-        return q;
+    double getOffset(unsigned i) override {
+      MRVA1Denavit model;
+      return model.Offset[i];
     }
 
-    Eigen::Vector3d getPosition() {
-        return m_position;
+    double getLength(unsigned i) override {
+      MRVA1Denavit model;
+      return model.Length[i];
     }
 
-    Eigen::Quaterniond getOrientation() {
-        return m_orientation;
+    double getAlpha(unsigned i) override {
+      MRVA1Denavit model;
+      return model.Alpha[i];
     }
 
-    Rigid directModel(Eigen::VectorXd q) {
-        Rigid T = Rigid(Eigen::Vector3d(), Eigen::Quaterniond());
-        for (int i = 0; i < 6; i++) T *= getLinkTransformation(i, q[i]);
-        return T;
+    double getMinValues(unsigned i) override {
+      MRVA1Denavit model;
+      return model.MinValues[i];
     }
 
-    Rigid getLinkTransformation(int index, double q) {
-        const MRVA1Denavit model;
-
-        double ct = cos((q + model.Theta[index]));
-        double st = sin((q + model.Theta[index]));
-        double ca = cos(model.Alpha[index]);
-        double sa = sin(model.Alpha[index]);
-        double d  = model.Offset[index];
-        double a  = model.Length[index];
-
-        Eigen::Matrix3d M;
-        M(0,0) = ct;
-        M(0,1) = -st * ca;
-        M(0,2) = st * sa;
-
-        M(1,0) = st;
-        M(1,1) = ct * ca;
-        M(1,2) = -ct * sa;
-
-        M(2,0) = 0;
-        M(2,1) = sa;
-        M(2,2) = ca;
-
-        Eigen::Vector3d position;
-        position[0] = a * ct;
-        position[1] = a * st;
-        position[2] = d;
-
-        return Rigid(position,Eigen::Quaterniond(M));
+    double getMaxValues(unsigned i) override {
+      MRVA1Denavit model;
+      return model.MaxValues[i];
     }
 
-    Eigen::VectorXd inverseModel(const Eigen::Vector3d & targetPosition, const Eigen::Quaterniond & targetOrientation) override {
+    MRV1A(const rclcpp::NodeOptions &options) : BaseRobot(options) {}
+
+    Eigen::VectorXd inverseModel(const Eigen::Vector3d & targetPosition, const Eigen::Quaterniond & targetOrientation) {
         Eigen::VectorXd jointAngles = m_actualJoints;
         Eigen::Matrix<bool,6,1> targetDof;
         Eigen::Matrix<bool,6,1> totalDof;
@@ -330,8 +271,6 @@ public:
 
 protected:
     Eigen::VectorXd m_actualJoints;
-    Eigen::Vector3d m_position;
-    Eigen::Quaterniond m_orientation;
 };
 
 }
