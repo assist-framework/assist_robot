@@ -1,0 +1,1 @@
+/usr/bin/g++ -fPIC -O2 -g -DNDEBUG  -shared -Wl,-soname,librobotLib.so -o librobotLib.so CMakeFiles/robotLib.dir/src/BaseMesh.cpp.o CMakeFiles/robotLib.dir/src/BaseRobot.cpp.o CMakeFiles/robotLib.dir/src/Data.cpp.o CMakeFiles/robotLib.dir/src/Gui.cpp.o CMakeFiles/robotLib.dir/src/loader/MeshObj.cpp.o  -lglut -lGL -lGLU -lGLEW -lpthread 
