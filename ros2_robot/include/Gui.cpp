@@ -33,31 +33,10 @@ static int s_window_height = 600;
 static std::thread * s_thread = NULL;
 static robot::BaseRobot * s_robot = NULL;
 
-//class ComputeBBoxVistor : public sofa::simulation::Visitor {
-//public:
-
-//    ComputeBBoxVistor()
-//    : sofa::simulation::Visitor(core::ExecParams::defaultInstance()) {}
-
-//    Visitor::Result processNodeTopDown(simulation::Node* node) override {
-//        for_each(this, node, node->object, &ComputeBBoxVistor::processObject);
-//        return RESULT_CONTINUE;
-//    }
-
-//    void processObject(simulation::Node*, sofa::core::objectmodel::BaseObject* obj) {
-//        obj->computeBBox(core::ExecParams::defaultInstance());
-//        box.include(obj->f_bbox.getValue());
-//    }
-
-//    virtual const char* getClassName() const override {return "ComputeBBoxVistor";}
-
-//    sofa::type::BoundingBox box;
-//};
-
 static void initVisual() {
-    DrawBBox box = s_robot->drawBBox();
-    const Eigen::Vector3d max = box.minBBox;
-    const Eigen::Vector3d min = box.maxBBox;
+    DrawBBox box = s_robot->getDrawBBox();
+    const Eigen::Vector3d min = box.getMinBBox();
+    const Eigen::Vector3d max = box.getMaxBBox();
 
     double simulation_size = (max-min).norm();
     Eigen::Vector3d simulation_center = (min + max) * 0.5f;
@@ -183,9 +162,9 @@ static void _display() {
 }
 
 static void _reshape(int w, int h) {
-    DrawBBox box = s_robot->drawBBox();
-    const Eigen::Vector3d max = box.minBBox;
-    const Eigen::Vector3d min = box.maxBBox;
+    DrawBBox box = s_robot->getDrawBBox();
+    const Eigen::Vector3d min = box.getMinBBox();
+    const Eigen::Vector3d max = box.getMaxBBox();
 
     double simulation_size = (max-min).norm();
 

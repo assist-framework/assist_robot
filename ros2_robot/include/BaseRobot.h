@@ -14,15 +14,14 @@
 #include <Eigen/SVD>
 #include <BaseJointInterpolator.h>
 #include <Gui.h>
+#include <BaseMesh.h>
+#include <string>
+#include <iostream>
+#include <filesystem>
 
 namespace robot {
 
 using namespace std::chrono_literals;
-
-struct DrawBBox {
-    Eigen::Vector3d minBBox;
-    Eigen::Vector3d maxBBox;
-};
 
 class BaseRobot : public rclcpp::Node {
 public:
@@ -40,24 +39,6 @@ public:
   BaseRobot(const rclcpp::NodeOptions &options) : Node("mrv1a_driver", options) {
 
     this->declare_parameter<std::string>("jointInterpolator", "DefaultJointInterpolator");
-
-//    callback_handle_ = this->add_on_set_parameters_callback(
-//    [=] (const std::vector<rclcpp::Parameter> &parameters) -> rcl_interfaces::msg::SetParametersResult{
-//        rcl_interfaces::msg::SetParametersResult result;
-//        result.successful = true;
-//        result.reason     = "success";
-
-//        for (const auto &param : parameters) {
-//          std::cout << param.get_name() << std::endl;
-//        }
-
-//        std::string interpolation;
-//        this->get_parameter("jointInterpolator", interpolation);
-//        createInterpolator(interpolation);
-
-//        std::cout << "CALLBACK " << std::endl;
-//        return result;
-//    });
 
     std::string interpolation;
     this->get_parameter("jointInterpolator", interpolation);
@@ -93,6 +74,14 @@ public:
 
     m_update_timer = create_wall_timer(30ms, [=]() { publish(); });
 
+    std::string path = "/home/hadrien/travail/ros2_robot/mrv1a/obj/";
+    for (const auto & entry : std::filesystem::directory_iterator(path)) {
+        std::cout << entry.path() << std::endl;
+        std::shared_ptr<BaseMesh> mesh = BaseMesh::load(entry.path());
+        if (mesh != NULL) m_meshes.push_back(mesh);
+    }
+
+
     Gui::openGui(this);
   }
 
@@ -104,14 +93,13 @@ public:
 
   virtual Eigen::Quaterniond getOrientation() = 0;
 
-  virtual DrawBBox drawBBox() {
-      DrawBBox bbox;
-      bbox.minBBox=Eigen::Vector3d();
-      bbox.maxBBox=Eigen::Vector3d();
-      return bbox;
+  DrawBBox getDrawBBox() {
+    DrawBBox bbox;
+    for (unsigned i=0;i<m_meshes.size();i++) bbox.include(m_meshes[i]->bbox());
+    return bbox;
   }
 
-  virtual void draw() {}
+  void draw();
 
 private:
   virtual void moveJoint(const Eigen::VectorXd & joint) = 0;
@@ -148,6 +136,7 @@ private:
   }
 
   std::shared_ptr<BaseJointInterpolator> m_interpolator;
+  std::vector<std::shared_ptr<BaseMesh> > m_meshes;
 };
 
 }

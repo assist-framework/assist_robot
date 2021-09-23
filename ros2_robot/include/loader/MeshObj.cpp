@@ -1,4 +1,4 @@
-#include <loader/MeshObjLoader.h>
+#include <loader/MeshObj.h>
 #include <iostream>
 #include <fstream>
 #include <map>
@@ -6,7 +6,7 @@
 
 namespace robot {
 
-bool MeshObjLoader::read_obj(std::ifstream & in) {
+bool MeshObj::read_obj(std::ifstream & in) {
 //    m_positions.clear();
     m_triangles.clear();
     m_textures.clear();
@@ -44,7 +44,7 @@ bool MeshObjLoader::read_obj(std::ifstream & in) {
             TVec3 pos;
             values >> pos[0] >> pos[1] >> pos[2];
 
-            m_points.push_back(pos);
+            addPoint(pos);
             pointTexCoordId.push_back(-1);
             ++nbp;
         }
@@ -158,7 +158,7 @@ bool MeshObjLoader::read_obj(std::ifstream & in) {
         texcoords->resize(nbp + nbtmp);
         for (int i=0; i<nbtmp; ++i)
         {
-            m_points.push_back(tmppoints[i]);
+            addPoint(tmppoints[i]);
             (*texcoords)[nbp + i] = tmptexcoords[i];
         }
         for (int i=0; i<nbt; ++i)
@@ -180,16 +180,18 @@ bool MeshObjLoader::read_obj(std::ifstream & in) {
 }
 
 
-MeshObjLoader::MeshObjLoader(const char * filename) {
+bool MeshObj::loadFilename(const std::string & filename) {
     std::ifstream in(filename);
     if (!in) {
         std::cerr << "Cannot open file " << filename << std::endl;
-        return;
+        return false;
     }
 
     read_obj(in);
 
     in.close();
+
+    return true;
 }
 
 }
