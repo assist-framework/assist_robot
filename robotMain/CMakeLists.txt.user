@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE QtCreatorProject>
-<!-- Written by QtCreator 4.9.2, 2021-09-23T15:46:13. -->
+<!-- Written by QtCreator 4.9.2, 2021-09-23T18:18:26. -->
 <qtcreator>
  <data>
   <variable>EnvironmentId</variable>
-  <value type="QByteArray">{81e8d64e-b0c8-412a-8320-ee2642a3afc8}</value>
+  <value type="QByteArray">{373c3641-c45d-4f84-b046-d7d36b524e31}</value>
  </data>
  <data>
   <variable>ProjectExplorer.Project.ActiveTarget</variable>
@@ -61,7 +61,7 @@
   <valuemap type="QVariantMap">
    <value type="QString" key="ProjectExplorer.ProjectConfiguration.DefaultDisplayName">Desktop</value>
    <value type="QString" key="ProjectExplorer.ProjectConfiguration.DisplayName">Desktop</value>
-   <value type="QString" key="ProjectExplorer.ProjectConfiguration.Id">{636cf97d-7466-4b67-ae06-6d0944e7e0dd}</value>
+   <value type="QString" key="ProjectExplorer.ProjectConfiguration.Id">{6232543e-f699-4539-a3ae-35b82305dd7b}</value>
    <value type="int" key="ProjectExplorer.Target.ActiveBuildConfiguration">3</value>
    <value type="int" key="ProjectExplorer.Target.ActiveDeployConfiguration">0</value>
    <value type="int" key="ProjectExplorer.Target.ActiveRunConfiguration">0</value>

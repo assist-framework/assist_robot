@@ -17,33 +17,52 @@
 namespace robot {
 
 class BaseRobot {
+private:
+  std::map<std::string,BaseData *> m_data;
+
 public:
   friend class BaseData;
 
   static std::shared_ptr<BaseRobot> create(std::string filename);
 
+  Data<unsigned> d_njoints;
   Data<unsigned> d_maxIt;
+  Data<double> d_translationError;
+  Data<double> d_rotationError;
+  Data<double> d_dx;
+  Data<std::vector<double> > d_theta;
+  Data<std::vector<double> > d_offset;
+  Data<std::vector<double> > d_length;
+  Data<std::vector<double> > d_alpha;
+  Data<std::vector<double> > d_minValues;
+  Data<std::vector<double> > d_maxValues;
+  Data<DrawBBox> d_bbox;
+  Data<std::string> d_obj;
 
   BaseRobot()
-  : d_maxIt(this,"maxIt",100) {}
+  : d_njoints(this,"njoints",0)
+  , d_maxIt(this,"maxIt",100)
+  , d_translationError(this,"translationError",0.001)
+  , d_rotationError(this,"rotationError",0.0001)
+  , d_dx(this,"dx",0.001)
+  , d_theta(this,"theta")
+  , d_offset(this,"offset")
+  , d_length(this,"length")
+  , d_alpha(this,"alpha")
+  , d_minValues(this,"minValues")
+  , d_maxValues(this,"maxValues")
+  , d_bbox(this,"bbox")
+  , d_obj(this,"obj"){}
 
   DrawBBox getDrawBBox() {
-    DrawBBox bbox;
-    for (unsigned i=0;i<m_meshes.size();i++) bbox.include(m_meshes[i]->bbox());
-    return bbox;
+    return d_bbox.getValue();
   }
 
   void draw();
 
-  void setTranslationError(double e) { m_translationError = e; }
-  void setRotationError(double e) { m_rotationError = e; }
-  void setDx(double e) { m_dx = e; }
-
   void setJoint(const Eigen::VectorXd & joint) {
       m_actualJoints = joint;
   }
-
-protected:
 
   Rigid directModel(Eigen::VectorXd q) {
       Rigid T = Rigid(Eigen::Vector3d(), Eigen::Quaterniond());
@@ -52,12 +71,12 @@ protected:
   }
 
   Rigid getLinkTransformation(int index, double q) {
-      double ct = cos((q + m_theta[index]));
-      double st = sin((q + m_theta[index]));
-      double ca = cos(m_alpha[index]);
-      double sa = sin(m_alpha[index]);
-      double d  = m_offset[index];
-      double a  = m_length[index];
+      double ct = cos((q + d_theta.getValue()[index]));
+      double st = sin((q + d_theta.getValue()[index]));
+      double ca = cos(d_alpha.getValue()[index]);
+      double sa = sin(d_alpha.getValue()[index]);
+      double d  = d_offset.getValue()[index];
+      double a  = d_length.getValue()[index];
 
       Eigen::Matrix3d M;
       M(0,0) = ct;
@@ -132,7 +151,7 @@ protected:
           Eigen::Quaterniond rot_error = eeOrientation * invTargetOrientation;
           rotError       = computeRotationError(rot_error, targetDof);
 
-          if (tr_error < m_translationError && rotError < m_rotationError) {
+          if (tr_error < d_translationError.getValue() && rotError < d_rotationError.getValue()) {
               return q;
           }
           // Jacobian Computation:
@@ -181,7 +200,7 @@ protected:
       int j0 = 0;
       for (int j = 0; j < q.size(); ++j) {
           if (totalDof[j]) {
-              q2[j] += m_dx;
+              q2[j] += d_dx.getValue();
               Rigid eeRigid = directModel(q2);
               ee_pos  = eeRigid.center;
               ee_Quat = eeRigid.orientation;
@@ -193,7 +212,7 @@ protected:
               Eigen::VectorXd jline = eigenVector(trans_error, rot_error, targetDof);
 
               for (int i = 0; i < JLin; ++i) {
-                  J(i, j0) = jline(i) / m_dx;
+                  J(i, j0) = jline(i) / d_dx.getValue();
               }
 
               q2[j] = q[j];
@@ -281,22 +300,13 @@ protected:
       return invJp;
   }
 
-  std::vector<std::shared_ptr<BaseMesh> > m_meshes;
-  Eigen::VectorXd m_actualJoints;
-
-  std::map<std::string,BaseData *> m_data;
-
-  std::vector<double> m_theta,m_offset,m_length,m_alpha,m_minValues,m_maxValues;
-
-  double m_translationError;
-  double m_rotationError;
-  double m_dx;
-
   void addData(std::string name,BaseData * d) {
       m_data[name] = d;
   }
 
-
+protected:
+  std::vector<std::shared_ptr<BaseMesh> > m_meshes;
+  Eigen::VectorXd m_actualJoints;
 };
 
 }

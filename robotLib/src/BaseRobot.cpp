@@ -15,10 +15,6 @@ namespace robot {
 std::shared_ptr<BaseRobot> BaseRobot::create(std::string filename) {
     std::shared_ptr<BaseRobot> robot = std::make_shared<BaseRobot>();
 
-    robot->m_translationError = 0.001;
-    robot->m_rotationError = 0.0001;
-    robot->m_dx = 0.001;
-
     std::ifstream in(filename);
     if (!in) {
         std::cerr << "Cannot open file " << filename << std::endl;
@@ -29,17 +25,53 @@ std::shared_ptr<BaseRobot> BaseRobot::create(std::string filename) {
     while( std::getline(in, line) ) {
       std::istringstream is_line(line);
       std::string key;
+
       if( std::getline(is_line, key, '=') ) {
         std::string value;
-        if( std::getline(is_line, value) )
-            auto it = robot->m_data.find(key);
+        if( std::getline(is_line, value) ) {
+            std::stringstream trimmer;
+            trimmer << key;
 
-//            if (it != robot->m_data.cend()) it->second->read(value);
-//            else std::cerr << "Param " << key << " does not exists" << std::endl;
+            std::string key_trim;
+            trimmer >> key_trim;
+
+            auto it = robot->m_data.find(key_trim);
+
+            if (it != robot->m_data.cend()) it->second->read(value);
+            else std::cerr << "Data " << key_trim << " does not exists" << std::endl;
+        }
       }
     }
 
     in.close();
+
+
+    if (robot->d_njoints.getValue()!=robot->d_theta.getValue().size()) {
+        std::cerr << "theta is not consistent with the number of joint" << std::endl;
+        return NULL;
+    }
+
+    if (robot->d_njoints.getValue()!=robot->d_length.getValue().size()) {
+        std::cerr << "length is not consistent with the number of joint" << std::endl;
+        return NULL;
+    }
+
+    robot->m_actualJoints.resize(robot->d_njoints.getValue());
+    for (unsigned i=0;i<robot->d_njoints.getValue();i++) robot->m_actualJoints[i] = 0.0;
+
+    if (! robot->d_obj.getValue().empty()) {
+      std::string path = robot->d_obj.getValue();
+
+      //To Sort filenames
+      std::set<std::filesystem::path> sorted_by_name;
+      for (auto &entry : std::filesystem::directory_iterator(path))
+        sorted_by_name.insert(entry.path());
+
+      for (const auto & entry : sorted_by_name) {
+          std::shared_ptr<BaseMesh> mesh = BaseMesh::load(entry);
+          if (mesh != NULL) robot->m_meshes.push_back(mesh);
+      }
+    }
 
     return robot;
 
@@ -50,20 +82,10 @@ std::shared_ptr<BaseRobot> BaseRobot::create(std::string filename) {
 
 //      std::cout << inverseModel(Eigen::Vector3d(289.204,-3.56219,500),Eigen::Quaterniond(0.0581006,-0.0769437,0.995339,-0.0021644)) << std::endl;
 
-//      std::string path = "/home/hadrien/travail/ros2_robot/mrv1a/obj/";
-//      //To Sort filenames
-//      std::set<std::filesystem::path> sorted_by_name;
-//      for (auto &entry : std::filesystem::directory_iterator(path))
-//        sorted_by_name.insert(entry.path());
-
-//      for (const auto & entry : sorted_by_name) {
-//          std::cout << entry << std::endl;
-//          std::shared_ptr<BaseMesh> mesh = BaseMesh::load(entry);
-//          if (mesh != NULL) m_meshes.push_back(mesh);
-//      }
 
 
-//      Gui::openGui(this);
+
+
 //    }
 
 
@@ -91,6 +113,9 @@ void BaseRobot::draw() {
   }
 
   glPopMatrix();
+
+
+
 }
 
 

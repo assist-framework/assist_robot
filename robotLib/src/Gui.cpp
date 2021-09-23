@@ -205,6 +205,55 @@ static void _display() {
 
     glClear ( GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT );
 
+    glDisable(GL_LIGHTING);
+    glColor3f(1.0,0.0,1.0);
+    glBegin(GL_LINES);
+    glLineWidth(5);
+
+    const Eigen::Vector3d & min = s_robot->d_bbox.getValue().getMinBBox();
+    const Eigen::Vector3d & max = s_robot->d_bbox.getValue().getMaxBBox();
+
+    glVertex3d(min[0],min[1],min[2]);
+    glVertex3d(min[0],min[1],max[2]);
+
+    glVertex3d(min[0],min[1],max[2]);
+    glVertex3d(max[0],min[1],max[2]);
+
+    glVertex3d(max[0],min[1],max[2]);
+    glVertex3d(max[0],min[1],min[2]);
+
+    glVertex3d(max[0],min[1],min[2]);
+    glVertex3d(min[0],min[1],min[2]);
+
+
+    glVertex3d(min[0],max[1],min[2]);
+    glVertex3d(min[0],max[1],max[2]);
+
+    glVertex3d(min[0],max[1],max[2]);
+    glVertex3d(max[0],max[1],max[2]);
+
+    glVertex3d(max[0],max[1],max[2]);
+    glVertex3d(max[0],max[1],min[2]);
+
+    glVertex3d(max[0],max[1],min[2]);
+    glVertex3d(min[0],max[1],min[2]);
+
+
+    glVertex3d(min[0],min[1],min[2]);
+    glVertex3d(min[0],max[1],min[2]);
+
+    glVertex3d(min[0],min[1],max[2]);
+    glVertex3d(min[0],max[1],max[2]);
+
+    glVertex3d(max[0],min[1],max[2]);
+    glVertex3d(max[0],max[1],max[2]);
+
+    glVertex3d(max[0],min[1],min[2]);
+    glVertex3d(max[0],max[1],min[2]);
+
+
+    glEnd();
+
     s_robot->draw();
 
     glutSwapBuffers();
@@ -264,15 +313,16 @@ static void glut_loop() {
 }
 
 void Gui::openGui(robot::BaseRobot * robot) {
-    if (s_thread) {
-        glutLeaveMainLoop();
-        delete s_thread;
-    }
+//    if (s_thread) {
+//        glutLeaveMainLoop();
+//        delete s_thread;
+//    }
 
     std::cout << "OPEN GUI" << std::endl;
     s_robot = robot;
-    s_thread = new std::thread(glut_loop);
+//    s_thread = new std::thread(glut_loop);
 
+    glut_loop();
     /*
      *
      *

@@ -60,9 +60,13 @@ public:
       include(p.data);
     }
 
-    const Eigen::Vector3d & getMinBBox () { return minBBox; }
+    Eigen::Vector3d & getMinBBox () { return minBBox; }
 
-    const Eigen::Vector3d & getMaxBBox () { return maxBBox; }
+    Eigen::Vector3d & getMaxBBox () { return maxBBox; }
+
+    const Eigen::Vector3d & getMinBBox () const { return minBBox; }
+
+    const Eigen::Vector3d & getMaxBBox () const { return maxBBox; }
 
 private:
 
