@@ -99,7 +99,6 @@ public:
       return Rigid(position,Eigen::Quaterniond(M));
   }
 
-
   Eigen::VectorXd inverseModel(const Eigen::Vector3d & targetPosition, const Eigen::Quaterniond & targetOrientation) {
       Eigen::VectorXd jointAngles = m_actualJoints;
       std::vector<bool> targetDof;
