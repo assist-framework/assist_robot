@@ -1,4 +1,4 @@
-#include <BaseRobot.h>
+#include <RobotModel.h>
 #include <GL/glew.h>
 #include <GL/gl.h>
 #include <GL/glu.h>
@@ -56,9 +56,6 @@ std::shared_ptr<BaseRobot> BaseRobot::create(std::string filename) {
         return NULL;
     }
 
-    robot->m_actualJoints.resize(robot->d_njoints.getValue());
-    for (unsigned i=0;i<robot->d_njoints.getValue();i++) robot->m_actualJoints[i] = 0.0;
-
     if (! robot->d_obj.getValue().empty()) {
       std::string path = robot->d_obj.getValue();
 
@@ -73,7 +70,7 @@ std::shared_ptr<BaseRobot> BaseRobot::create(std::string filename) {
       }
     }
 
-    robot->move(Eigen::Vector3d(289.204,-3.56219,500),Eigen::Quaterniond(-0.0581006, 0.0769437, -0.995339, 0.00216436 ));
+//    robot->move(Eigen::Vector3d(289.204,-3.56219,500),Eigen::Quaterniond(-0.0581006, 0.0769437, -0.995339, 0.00216436 ));
 
     return robot;
 
@@ -94,7 +91,7 @@ std::shared_ptr<BaseRobot> BaseRobot::create(std::string filename) {
 //    return true;
 }
 
-void BaseRobot::draw() {
+void BaseRobot::draw(const Eigen::VectorXd & q) {
   double N[4][4];
   glMatrixMode(GL_MODELVIEW);
 
@@ -106,7 +103,7 @@ void BaseRobot::draw() {
 //    glColor3f(0.5 + 0.5/(double)i , 0.5 + 0.5/(double)i, 0.5 + 0.0/(double)i);
     glColor3f(1.0,1.0,1.0);
 
-    Rigid M1 = getLinkTransformation(i - 1, m_actualJoints[i - 1]);
+    Rigid M1 = getLinkTransformation(i - 1, q[i - 1]);
     M1.writeOpenGlMatrix((double*)N);
 
     glMultMatrixd((double*)N);

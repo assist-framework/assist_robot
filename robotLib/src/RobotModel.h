@@ -54,85 +54,19 @@ public:
   , d_bbox(this,"bbox")
   , d_obj(this,"obj"){}
 
-  DrawBBox getDrawBBox() {
-    return d_bbox.getValue();
-  }
+  void draw(const Eigen::VectorXd & q);
 
-  void draw();
-
-  void setJoint(const Eigen::VectorXd & joint) {
-      m_actualJoints = joint;
-  }
-
-  Rigid directModel(Eigen::VectorXd q) {
+  Rigid directModel(const Eigen::VectorXd & q) {
       Rigid T = Rigid(Eigen::Vector3d(0,0,0), Eigen::Quaterniond(1,0,0,0));
-      for (int i = 0; i < q.size(); i++) T *= getLinkTransformation(i, q[i]);
-      return T;
-  }
 
-  Rigid getLinkTransformation(int index, double q) {
-      double ct = cos((q + d_theta.getValue()[index]));
-      double st = sin((q + d_theta.getValue()[index]));
-      double ca = cos(d_alpha.getValue()[index]);
-      double sa = sin(d_alpha.getValue()[index]);
-      double d  = d_offset.getValue()[index];
-      double a  = d_length.getValue()[index];
-
-      Eigen::Matrix3d M;
-      M(0,0) = ct;
-      M(0,1) = -st * ca;
-      M(0,2) = st * sa;
-
-      M(1,0) = st;
-      M(1,1) = ct * ca;
-      M(1,2) = -ct * sa;
-
-      M(2,0) = 0;
-      M(2,1) = sa;
-      M(2,2) = ca;
-
-      Eigen::Vector3d position;
-      position[0] = a * ct;
-      position[1] = a * st;
-      position[2] = d;
-
-      Eigen::Quaterniond orientation(M);
-
-      return Rigid(position,orientation);
-  }
-
-  void move(const Eigen::Vector3d & targetPosition, const Eigen::Quaterniond & targetOrientation) {
-      m_actualJoints = inverseModel(targetPosition,targetOrientation);
-  }
-
-  Eigen::VectorXd inverseModel(const Eigen::Vector3d & targetPosition, const Eigen::Quaterniond & targetOrientation) {
-      Eigen::VectorXd jointAngles = m_actualJoints;
-      std::vector<bool> targetDof;
-      std::vector<bool> totalDof;
-
-      targetDof.resize(jointAngles.size(),true);
-      totalDof.resize(jointAngles.size(),true);
-
-      jointAngles                 = iterativeInverseModel(targetPosition, targetOrientation, jointAngles,targetDof, totalDof);
-      jointAngles                 = wrapAngles(jointAngles);
-      return jointAngles;
-  }
-
-  Eigen::VectorXd wrapAngles(const Eigen::VectorXd& angles) {
-      Eigen::VectorXd wrappedAngles = angles;
-      // Unwrap resulting angles
-      for (unsigned i = 0; i < angles.size(); i++) {
-          if (wrappedAngles[i] > 0)
-              wrappedAngles[i] = fmod(wrappedAngles[i], 2 * M_PI);
-          else
-              wrappedAngles[i] = -fmod(-wrappedAngles[i], 2 * M_PI);
-          if (wrappedAngles[i] > M_PI)
-              wrappedAngles[i] -= 2 * M_PI;
-          else if (wrappedAngles[i] < -M_PI) {
-              wrappedAngles[i] += 2 * M_PI;
-          }
+      if (q.size()!=d_njoints.getValue()) {
+          std::cerr << "Error non consistent joint size " << std::endl;
+          return T;
       }
-      return wrappedAngles;
+
+      for (unsigned i = 0; i < d_njoints.getValue(); i++) T *= getLinkTransformation(i, q[i]);
+
+      return T;
   }
 
   Eigen::VectorXd iterativeInverseModel(const Eigen::Vector3d& targetPosition, const Eigen::Quaterniond& targetOrientation, Eigen::VectorXd q, const std::vector<bool> & targetDof, const std::vector<bool> & totalDof) {
@@ -177,6 +111,71 @@ public:
 
       return q;
   }
+
+//  Eigen::VectorXd inverseModel(const Eigen::Vector3d & targetPosition, const Eigen::Quaterniond & targetOrientation) {
+//      Eigen::VectorXd jointAngles = m_actualJoints;
+//      std::vector<bool> targetDof;
+//      std::vector<bool> totalDof;
+
+//      targetDof.resize(jointAngles.size(),true);
+//      totalDof.resize(jointAngles.size(),true);
+
+//      jointAngles                 = iterativeInverseModel(targetPosition, targetOrientation, jointAngles,targetDof, totalDof);
+//      jointAngles                 = wrapAngles(jointAngles);
+//      return jointAngles;
+//  }
+
+private:
+
+  Rigid getLinkTransformation(int index, double q) {
+      double ct = cos((q + d_theta.getValue()[index]));
+      double st = sin((q + d_theta.getValue()[index]));
+      double ca = cos(d_alpha.getValue()[index]);
+      double sa = sin(d_alpha.getValue()[index]);
+      double d  = d_offset.getValue()[index];
+      double a  = d_length.getValue()[index];
+
+      Eigen::Matrix3d M;
+      M(0,0) = ct;
+      M(0,1) = -st * ca;
+      M(0,2) = st * sa;
+
+      M(1,0) = st;
+      M(1,1) = ct * ca;
+      M(1,2) = -ct * sa;
+
+      M(2,0) = 0;
+      M(2,1) = sa;
+      M(2,2) = ca;
+
+      Eigen::Vector3d position;
+      position[0] = a * ct;
+      position[1] = a * st;
+      position[2] = d;
+
+      Eigen::Quaterniond orientation(M);
+
+      return Rigid(position,orientation);
+  }
+
+  Eigen::VectorXd wrapAngles(const Eigen::VectorXd& angles) {
+      Eigen::VectorXd wrappedAngles = angles;
+      // Unwrap resulting angles
+      for (unsigned i = 0; i < angles.size(); i++) {
+          if (wrappedAngles[i] > 0)
+              wrappedAngles[i] = fmod(wrappedAngles[i], 2 * M_PI);
+          else
+              wrappedAngles[i] = -fmod(-wrappedAngles[i], 2 * M_PI);
+          if (wrappedAngles[i] > M_PI)
+              wrappedAngles[i] -= 2 * M_PI;
+          else if (wrappedAngles[i] < -M_PI) {
+              wrappedAngles[i] += 2 * M_PI;
+          }
+      }
+      return wrappedAngles;
+  }
+
+
 
   /**
    * Finite differences Jacobian computation
@@ -303,9 +302,7 @@ public:
       m_data[name] = d;
   }
 
-protected:
   std::vector<std::shared_ptr<BaseMesh> > m_meshes;
-  Eigen::VectorXd m_actualJoints;
 };
 
 }

@@ -1,5 +1,5 @@
 #include <Gui.h>
-#include <BaseRobot.h>
+#include <RobotModel.h>
 
 #include <unistd.h>
 
@@ -36,7 +36,7 @@ static Eigen::Vector3d s_light0_position;
 static Eigen::Vector3d s_light1_position;
 
 static void initVisual() {
-    DrawBBox box = s_robot->getDrawBBox();
+    DrawBBox box = s_robot->d_bbox.getValue();
     Eigen::Vector3d min = box.getMinBBox();
     Eigen::Vector3d max = box.getMaxBBox();
 
@@ -254,7 +254,7 @@ static void _display() {
 
     glEnd();
 
-    s_robot->draw();
+//    s_robot->draw();
 
     glutSwapBuffers();
 
@@ -268,7 +268,7 @@ static void _display() {
 }
 
 static void _reshape(int w, int h) {
-    DrawBBox box = s_robot->getDrawBBox();
+    DrawBBox box = s_robot->d_bbox.getValue();
     const Eigen::Vector3d min = box.getMinBBox();
     const Eigen::Vector3d max = box.getMaxBBox();
 

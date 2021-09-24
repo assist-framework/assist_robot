@@ -35,6 +35,7 @@ public:
 
     this->declare_parameter<std::string>("config", "");
 
+
     std::string interpolation;
     this->get_parameter("jointInterpolator", interpolation);
     m_interpolator=BaseJointInterpolator::create_factory(this,interpolation);
