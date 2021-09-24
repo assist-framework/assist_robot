@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.5)
-project(ros2_robot_mrv1a_driver)
+project(mrv1a_driver)
 
 # Default to C++17
 #if (NOT CMAKE_CXX_STANDARD)
@@ -18,7 +18,6 @@ find_package(ament_cmake REQUIRED)
 find_package(ament_cmake_auto REQUIRED)
 
 find_package(ros2_robot REQUIRED)
-find_package(ros2_robot_mrv1a REQUIRED)
 
 find_package(Boost COMPONENTS thread chrono REQUIRED)
 find_package(Threads REQUIRED)
@@ -31,7 +30,6 @@ set(required_dependencies
         "sensor_msgs"
         "geometry_msgs"
         "ros2_robot"
-        "ros2_robot_mrv1a"
         )
 ament_auto_find_build_dependencies(REQUIRED ${required_dependencies})
 
@@ -45,9 +43,11 @@ file(GLOB_RECURSE SOURCE_FILES
     "src/*.cpp"
 )
 
+
+
 add_executable(${PROJECT_NAME} ${SOURCE_FILES} ${HEADER_FILES})
-ament_target_dependencies(${PROJECT_NAME} ros2_robot ros2_robot_mrv1a rclcpp std_msgs geometry_msgs sensor_msgs)
-target_link_libraries(${PROJECT_NAME} usb-1.0 Threads::Threads ${Boost_LIBRARIES} )
+ament_target_dependencies(${PROJECT_NAME} ros2_robot rclcpp std_msgs geometry_msgs sensor_msgs)
+target_link_libraries(${PROJECT_NAME} robotLib usb-1.0 Threads::Threads)
 install(TARGETS
         ${PROJECT_NAME}
         DESTINATION lib/${PROJECT_NAME})

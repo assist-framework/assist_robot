@@ -11,7 +11,8 @@ struct Rigid {
     Eigen::Vector3d center;
     Eigen::Quaterniond orientation;
 
-    Rigid(const Eigen::Vector3d & c, const Eigen::Quaterniond & o) : center(c), orientation(o) {}
+    Rigid(const Eigen::Vector3d & c, const Eigen::Quaterniond & o)
+    : center(c), orientation(o) {}
 
     void operator*=(const Rigid & R) {
         Eigen::Matrix4d T1 = this->transform();
@@ -25,18 +26,26 @@ struct Rigid {
             for (unsigned i=0;i<3;i++)
                 M(j,i) = T3(j,i);
         }
+
         orientation=Eigen::Quaterniond(M);
+        orientation.normalize();
     }
 
     Eigen::Matrix4d transform() const {
         Eigen::Matrix4d res;
+
         Eigen::Matrix3d M = orientation.toRotationMatrix();
-        for (unsigned j=0;j<3;j++) {
-            res(j,3)=center(j);
+        for (unsigned j=0;j<3;j++)
             for (unsigned i=0;i<3;i++)
                 res(j,i) = M(j,i);
+
+        for (unsigned j=0;j<3;j++) {
+            res(j,3)=center(j);
+            res(3,j)=0.0;
         }
+
         res(3,3)=1;
+
         return res;
     }
 

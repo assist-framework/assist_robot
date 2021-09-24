@@ -65,7 +65,7 @@ public:
   }
 
   Rigid directModel(Eigen::VectorXd q) {
-      Rigid T = Rigid(Eigen::Vector3d(), Eigen::Quaterniond());
+      Rigid T = Rigid(Eigen::Vector3d(0,0,0), Eigen::Quaterniond(1,0,0,0));
       for (int i = 0; i < q.size(); i++) T *= getLinkTransformation(i, q[i]);
       return T;
   }
@@ -96,7 +96,13 @@ public:
       position[1] = a * st;
       position[2] = d;
 
-      return Rigid(position,Eigen::Quaterniond(M));
+      Eigen::Quaterniond orientation(M);
+
+      return Rigid(position,orientation);
+  }
+
+  void move(const Eigen::Vector3d & targetPosition, const Eigen::Quaterniond & targetOrientation) {
+      m_actualJoints = inverseModel(targetPosition,targetOrientation);
   }
 
   Eigen::VectorXd inverseModel(const Eigen::Vector3d & targetPosition, const Eigen::Quaterniond & targetOrientation) {
@@ -134,14 +140,12 @@ public:
       double tr_error = 0.0;
       double rotError = 0.0;
 
-      Eigen::Vector3d eePosition;
-      Eigen::Quaterniond eeOrientation;
       Eigen::Quaterniond invTargetOrientation = targetOrientation.inverse();
 
       while (it < d_maxIt.getValue()) {
           Rigid eeRigid = directModel(q);
-          eePosition    = eeRigid.center;
-          eeOrientation = eeRigid.orientation;
+          Eigen::Vector3d eePosition = eeRigid.center;
+          Eigen::Quaterniond eeOrientation = eeRigid.orientation;
 
           // Error calculations:
           Eigen::Vector3d trError = targetPosition - eePosition;
@@ -150,9 +154,8 @@ public:
           Eigen::Quaterniond rot_error = eeOrientation * invTargetOrientation;
           rotError       = computeRotationError(rot_error, targetDof);
 
-          if (tr_error < d_translationError.getValue() && rotError < d_rotationError.getValue()) {
-              return q;
-          }
+          if (tr_error < d_translationError.getValue() && rotError < d_rotationError.getValue()) return q;
+
           // Jacobian Computation:
           Eigen::MatrixXd J    = jacobian(q, eePosition, eeOrientation, targetDof, totalDof);
           Eigen::MatrixXd invJ = pinv(J);
@@ -189,11 +192,9 @@ public:
       Eigen::MatrixXd J(JLin, JCol);
 
       // End Effector
-      Eigen::Vector3d ee_pos = eePosition;
-      Eigen::Quaterniond ee_Quat = eeOrientation;
       Eigen::VectorXd q2;
       q2.resize(q.size());
-      for (int i = 0; i < 6; i++) q2[i] = q[i];
+      for (int i = 0; i < q.size(); i++) q2[i] = q[i];
 
       // Loop to implement next column of J
       int j0 = 0;
@@ -201,11 +202,10 @@ public:
           if (totalDof[j]) {
               q2[j] += d_dx.getValue();
               Rigid eeRigid = directModel(q2);
-              ee_pos  = eeRigid.center;
-              ee_Quat = eeRigid.orientation;
+              Eigen::Vector3d ee_pos  = eeRigid.center;
+              Eigen::Quaterniond ee_Quat = eeRigid.orientation;
 
               Eigen::Vector3d trans_error = eePosition - ee_pos;
-              // Eigen::Quaterniond rot_error = (eeOrientation.inverse()) * ee_Quat; //old version
               Eigen::Quaterniond rot_error = ee_Quat * eeOrientation.inverse();
 
               Eigen::VectorXd jline = eigenVector(trans_error, rot_error, targetDof);
@@ -278,7 +278,7 @@ public:
       Eigen::Vector3d vEuler;
       vEuler[0] = atan2(2*(q.w()*q.x() + q.y()*q.z()) , (1-2*(q.x()*q.x() + q.y()*q.y())));   //roll
       vEuler[1] = asin(y); // pitch
-      vEuler[2] = atan2(2*(q.z()*q.z() + q.x()*q.y()) , (1-2*(q.y()*q.y() + q.z()*q.z())));   //yaw
+      vEuler[2] = atan2(2*(q.w()*q.z() + q.x()*q.y()) , (1-2*(q.y()*q.y() + q.z()*q.z())));   //yaw
       return vEuler;
   }
 

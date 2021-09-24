@@ -73,6 +73,8 @@ std::shared_ptr<BaseRobot> BaseRobot::create(std::string filename) {
       }
     }
 
+    robot->move(Eigen::Vector3d(289.204,-3.56219,500),Eigen::Quaterniond(-0.0581006, 0.0769437, -0.995339, 0.00216436 ));
+
     return robot;
 
 
@@ -113,9 +115,6 @@ void BaseRobot::draw() {
   }
 
   glPopMatrix();
-
-
-
 }
 
 

@@ -16,10 +16,6 @@ public:
     this->m_robot->declare_parameter<double>("maxJoint", 0.1);
   };
 
-  void setTarget(Eigen::VectorXd joint) override {
-    this->moveRobot(joint);
-  }
-
 };
 
 }
