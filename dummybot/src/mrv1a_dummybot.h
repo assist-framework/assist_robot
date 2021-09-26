@@ -1,7 +1,6 @@
 #pragma once
 
 #include <RobotNode.h>
-#include <BaseMesh.h>
 #include <mrv1a.h>
 
 namespace robot {
@@ -21,7 +20,6 @@ public:
       return m_actualJoint;
   }
 
-  std::vector<std::shared_ptr<BaseMesh> > m_meshes;
   Joint m_actualJoint;
 };
 

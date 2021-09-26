@@ -12,7 +12,6 @@
 #include <GL/freeglut_ext.h>
 #include <Rigid.h>
 
-
 #if !defined(GLUT_WHEEL_UP)
 #  define GLUT_WHEEL_UP   3
 #  define GLUT_WHEEL_DOWN 4
@@ -25,8 +24,8 @@ public:
 
     void initVisual() {
 //        DrawBBox box = m_robot->getDrawBBox();
-        Eigen::Vector3d min;// = box.getMinBBox();
-        Eigen::Vector3d max;// = box.getMaxBBox();
+        Eigen::Vector3d min(-200, -400, 0);// = box.getMinBBox();
+        Eigen::Vector3d max(600, 400, 800);// = box.getMaxBBox();
 
         double simulation_size = (max-min).norm();
         Eigen::Vector3d simulation_center = (min + max) * 0.5f;
@@ -193,6 +192,83 @@ public:
 
 //        m_robot->draw();
 
+        double N[4][4];
+        glMatrixMode(GL_MODELVIEW);
+        glPushMatrix();
+
+        drawMesh(0);
+//        m_meshes[0]->draw();
+        for (unsigned i=1;i<meshes.size();i++) {
+            glColor3f(1.0,1.0,1.0);
+
+            Rigid M1 = Rigid::getLinkTransformation(theta[i - 1],
+                                                    alpha[i - 1],
+                                                    offset[i - 1],
+                                                    length[i - 1],
+                                                    m_actualJoints[i - 1]);
+
+            M1.writeOpenGlMatrix((double*)N);
+
+            glMultMatrixd((double*)N);
+//            m_meshes[i]->draw();
+            drawMesh(i);
+        }
+
+        glPopMatrix();
+
+
+        glDisable(GL_LIGHTING);
+        glColor3f(1.0,0.0,1.0);
+        glBegin(GL_LINES);
+        glLineWidth(5);
+
+//        const Eigen::Vector3d & min = s_robot->d_bbox.getValue().getMinBBox();
+//        const Eigen::Vector3d & max = s_robot->d_bbox.getValue().getMaxBBox();
+        Eigen::Vector3d min(-200, -400, 0);// = box.getMinBBox();
+        Eigen::Vector3d max(600, 400, 800);// = box.getMaxBBox();
+
+        glVertex3d(min[0],min[1],min[2]);
+        glVertex3d(min[0],min[1],max[2]);
+
+        glVertex3d(min[0],min[1],max[2]);
+        glVertex3d(max[0],min[1],max[2]);
+
+        glVertex3d(max[0],min[1],max[2]);
+        glVertex3d(max[0],min[1],min[2]);
+
+        glVertex3d(max[0],min[1],min[2]);
+        glVertex3d(min[0],min[1],min[2]);
+
+
+        glVertex3d(min[0],max[1],min[2]);
+        glVertex3d(min[0],max[1],max[2]);
+
+        glVertex3d(min[0],max[1],max[2]);
+        glVertex3d(max[0],max[1],max[2]);
+
+        glVertex3d(max[0],max[1],max[2]);
+        glVertex3d(max[0],max[1],min[2]);
+
+        glVertex3d(max[0],max[1],min[2]);
+        glVertex3d(min[0],max[1],min[2]);
+
+
+        glVertex3d(min[0],min[1],min[2]);
+        glVertex3d(min[0],max[1],min[2]);
+
+        glVertex3d(min[0],min[1],max[2]);
+        glVertex3d(min[0],max[1],max[2]);
+
+        glVertex3d(max[0],min[1],max[2]);
+        glVertex3d(max[0],max[1],max[2]);
+
+        glVertex3d(max[0],min[1],min[2]);
+        glVertex3d(max[0],max[1],min[2]);
+
+
+        glEnd();
+
+
         glutSwapBuffers();
 
         double ellapsed = glutGet(GLUT_ELAPSED_TIME) - first_time;
@@ -204,10 +280,31 @@ public:
         glutPostRedisplay();
     }
 
+    inline void drawMesh(unsigned i) {
+        double * X = meshes[i].position.data();
+        unsigned * triangles = meshes[i].triangles.data();
+      //  std::vector<TTexCoord> & textures = m_textures;
+
+      //  glDisable(GL_LIGHTING);
+        glEnable(GL_LIGHTING);
+        glEnable(GL_CULL_FACE);
+
+        glVertexPointer(3, GL_DOUBLE, 0, X);
+
+      //  if (!flag.isActive(DisplayFlag::WIREFRAME)) {
+        glDrawElements(GL_TRIANGLES, meshes[i].triangles.size(), GL_UNSIGNED_INT, triangles);
+      //  } else {
+      //      glDrawElements(GL_LINES, lines.size() * TLine::size(), GL_UNSIGNED_INT, &lines[0]);
+      //  }
+
+        glDisable(GL_LIGHTING);
+        glDisable(GL_CULL_FACE);
+    }
+
     void reshape(int w, int h) {
 //        DrawBBox box = m_robot->getDrawBBox();
-        const Eigen::Vector3d min;// = box.getMinBBox();
-        const Eigen::Vector3d max;// = box.getMaxBBox();
+        const Eigen::Vector3d min(-200,-400,0);// = box.getMinBBox();
+        const Eigen::Vector3d max(600,400,800);// = box.getMaxBBox();
 
         double simulation_size = (max-min).norm();
 
@@ -232,6 +329,20 @@ public:
     int m_window_height = 600;
     Eigen::Vector3d m_light0_position;
     Eigen::Vector3d m_light1_position;
+
+    struct Mesh {
+        std::vector<double> position;
+        std::vector<unsigned> triangles;
+    };
+
+    std::vector<double> theta;
+    std::vector<double> alpha;
+    std::vector<double> offset;
+    std::vector<double> length;
+    std::vector<Mesh> meshes;
+
+    Eigen::VectorXd m_actualJoints;
+
 
 };
 

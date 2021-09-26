@@ -39,24 +39,25 @@ file(GLOB_RECURSE SOURCE_FILES
 
 include_directories(include/)
 
-add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES})
-ament_target_dependencies(${PROJECT_NAME} rclcpp std_msgs geometry_msgs sensor_msgs ros2_robot_msgs)
-target_link_libraries(${PROJECT_NAME} )
+add_library(${PROJECT_NAME} INTERFACE)
 
-install(
-  DIRECTORY include/
-  DESTINATION include
-)
+target_include_directories(${PROJECT_NAME} INTERFACE
+        "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>"
+        "$<INSTALL_INTERFACE:include>"
+        )
+
+#ament_target_dependencies(${PROJECT_NAME} rclcpp std_msgs geometry_msgs sensor_msgs ros2_robot_msgs)
+target_link_libraries(${PROJECT_NAME} INTERFACE)
 
 install(TARGETS ${PROJECT_NAME}
         EXPORT "export_${PROJECT_NAME}"
         ARCHIVE DESTINATION lib
         LIBRARY DESTINATION lib
-        RUNTIME DESTINATION bin
+        RUNTIME DESTINATION lib
         INCLUDES DESTINATION include
         )
 
 ament_export_dependencies(${required_dependencies})
-ament_export_libraries(${PROJECT_NAME})
 
 ament_auto_package()
+

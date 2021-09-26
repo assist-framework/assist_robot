@@ -36,10 +36,10 @@ struct MRVA1Model {
 
     constexpr static unsigned nmesh = 7;
     constexpr static const double * positions[nmesh] = { pos0, pos1, pos2, pos3, pos4, pos5, pos6 };
-    constexpr static unsigned n_positions[nmesh] = { sizeof(pos0)/sizeof(double)/3, sizeof(pos1)/sizeof(double)/3, sizeof(pos2)/sizeof(double)/3, sizeof(pos3)/sizeof(double)/3, sizeof(pos4)/sizeof(double)/3, sizeof(pos5)/sizeof(double)/3, sizeof(pos6)/sizeof(double)/3 };
+    constexpr static unsigned n_positions[nmesh] = { sizeof(pos0)/sizeof(double), sizeof(pos1)/sizeof(double), sizeof(pos2)/sizeof(double), sizeof(pos3)/sizeof(double), sizeof(pos4)/sizeof(double), sizeof(pos5)/sizeof(double), sizeof(pos6)/sizeof(double) };
 
     constexpr static const unsigned * triangles[nmesh] = { tri0, tri1, tri2, tri3, tri4, tri5, tri6 };
-    constexpr static unsigned n_triangles[nmesh] = { sizeof(tri0)/sizeof(unsigned)/3, sizeof(tri1)/sizeof(unsigned)/3, sizeof(tri2)/sizeof(unsigned)/3, sizeof(tri3)/sizeof(unsigned)/3, sizeof(tri4)/sizeof(unsigned)/3, sizeof(tri5)/sizeof(unsigned)/3, sizeof(tri6)/sizeof(unsigned)/3 };
+    constexpr static unsigned n_triangles[nmesh] = { sizeof(tri0)/sizeof(unsigned), sizeof(tri1)/sizeof(unsigned), sizeof(tri2)/sizeof(unsigned), sizeof(tri3)/sizeof(unsigned), sizeof(tri4)/sizeof(unsigned), sizeof(tri5)/sizeof(unsigned), sizeof(tri6)/sizeof(unsigned) };
 
 
 };

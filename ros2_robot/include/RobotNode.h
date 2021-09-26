@@ -64,15 +64,15 @@ public:
     p_robot_pose_pub   = this->create_publisher<geometry_msgs::msg::Pose>(rclcpp::expand_topic_or_service_name("output/pose", get_name(), get_namespace()), 1);
     p_robot_joints_pub = this->create_publisher<std_msgs::msg::Float64MultiArray>(rclcpp::expand_topic_or_service_name("output/joints", get_name(), get_namespace()), 1);
 
-    s_robot_model = this->create_service<ros2_robot_msgs::srv::RobotModel>("output/model",
-    [=](const std::shared_ptr<ros2_robot_msgs::srv::RobotModel::Request> /*request*/, std::shared_ptr<ros2_robot_msgs::srv::RobotModel::Response> response) {
-       ros2_robot_msgs::srv::RobotModel::Response msgModel;
+    s_robot_model = this->create_service<ros2_robot_msgs::srv::RobotModel>("service/model",
+    [=](const std::shared_ptr<ros2_robot_msgs::srv::RobotModel::Request> /*request*/, std::shared_ptr<ros2_robot_msgs::srv::RobotModel::Response> msgModel) {
+       std::cout << "RECEIVE SERVICE REQUEST" << std::endl;
 
        for (unsigned i=0;i<MODEL::size;i++) {
-           msgModel.theta.push_back(MODEL::Theta[i]);
-           msgModel.alpha.push_back(MODEL::Alpha[i]);
-           msgModel.offset.push_back(MODEL::Offset[i]);
-           msgModel.length.push_back(MODEL::Length[i]);
+           msgModel->theta.push_back(MODEL::Theta[i]);
+           msgModel->alpha.push_back(MODEL::Alpha[i]);
+           msgModel->offset.push_back(MODEL::Offset[i]);
+           msgModel->length.push_back(MODEL::Length[i]);
        }
 
        for (unsigned i=0;i<MODEL::nmesh;i++) {
@@ -86,7 +86,7 @@ public:
                msgMesh.triangles.push_back(MODEL::triangles[i][j]);
            }
 
-           msgModel.meshes.push_back(msgMesh);
+           msgModel->meshes.push_back(msgMesh);
        }
     });
 
@@ -109,7 +109,11 @@ public:
 protected:
   Rigid directModel(const Joint & q) {
       Rigid T = Rigid(Eigen::Vector3d(0,0,0), Eigen::Quaterniond(1,0,0,0));
-      for (unsigned i = 0; i < q.size(); i++) T *= getLinkTransformation(i, q[i]);
+      for (unsigned i = 0; i < q.size(); i++) T *= Rigid::getLinkTransformation(MODEL::Theta[i],
+                                                                                MODEL::Alpha[i],
+                                                                                MODEL::Offset[i],
+                                                                                MODEL::Length[i],
+                                                                                q[i]);
       return T;
   }
 
@@ -168,36 +172,7 @@ protected:
 
 private:
 
-  Rigid getLinkTransformation(int index, double q) {
-      double ct = cos(q + MODEL::Theta[index]);
-      double st = sin(q + MODEL::Theta[index]);
-      double ca = cos(MODEL::Alpha[index]);
-      double sa = sin(MODEL::Alpha[index]);
-      double d  = MODEL::Offset[index];
-      double a  = MODEL::Length[index];
 
-      Eigen::Matrix3d M;
-      M(0,0) = ct;
-      M(0,1) = -st * ca;
-      M(0,2) = st * sa;
-
-      M(1,0) = st;
-      M(1,1) = ct * ca;
-      M(1,2) = -ct * sa;
-
-      M(2,0) = 0;
-      M(2,1) = sa;
-      M(2,2) = ca;
-
-      Eigen::Vector3d position;
-      position[0] = a * ct;
-      position[1] = a * st;
-      position[2] = d;
-
-      Eigen::Quaterniond orientation(M);
-
-      return Rigid(position,orientation);
-  }
 
   Joint wrapAngles(const Joint & angles) {
       Joint wrappedAngles = angles;
