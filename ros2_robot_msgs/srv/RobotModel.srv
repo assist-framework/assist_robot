@@ -1,0 +1,15 @@
+# This message holds a collection of 3d tracker points, plus optional additional
+# information about each point from the mocap system.
+
+std_msgs/Header header
+---
+float32[] theta
+float32[] alpha
+float32[] offset
+float32[] length
+
+RobotMesh[] meshes
+BBox bbox
+
+
+
