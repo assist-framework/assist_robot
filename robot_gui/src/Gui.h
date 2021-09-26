@@ -196,11 +196,11 @@ public:
         glMatrixMode(GL_MODELVIEW);
         glPushMatrix();
 
+        glColor3f(1.0,1.0,1.0);
+
         drawMesh(0);
 //        m_meshes[0]->draw();
         for (unsigned i=1;i<meshes.size();i++) {
-            glColor3f(1.0,1.0,1.0);
-
             Rigid M1 = Rigid::getLinkTransformation(theta[i - 1],
                                                     alpha[i - 1],
                                                     offset[i - 1],
