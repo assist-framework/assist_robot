@@ -23,7 +23,7 @@ public:
 
   virtual void setTarget(Eigen::VectorXd ) = 0;
 
-  static std::shared_ptr<BaseJointInterpolator> create_factory(rclcpp::Node * node, std::string name) {
+  static std::shared_ptr<BaseJointInterpolator> create_factory(std::string name) {
     auto it = getFactory().find(name);
     if (it != getFactory().end()) return it->second();
     std::cerr << "Error cannot find interpolator with name " << name << " create a default one" << std::endl;

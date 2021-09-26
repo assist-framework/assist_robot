@@ -1,71 +1,94 @@
 #pragma once
 
-#include <Eigen/Core>
-#include <Eigen/Dense>
-#include <Eigen/Geometry>
-#include <Eigen/SVD>
-#include <Gui.h>
-#include <BaseMesh.h>
+#include <chrono>
+#include <rclcpp/rclcpp.hpp>
+#include <rcl_interfaces/msg/set_parameters_result.hpp>
+#include <geometry_msgs/msg/pose.hpp>
+#include <geometry_msgs/msg/pose_stamped.hpp>
+#include <sensor_msgs/msg/joint_state.hpp>
+#include <std_msgs/msg/string.hpp>
+#include <std_msgs/msg/float64_multi_array.hpp>
 #include <string>
 #include <iostream>
 #include <filesystem>
-#include <set>
 #include <Rigid.h>
-#include <map>
-#include <Data.h>
 
 namespace robot {
 
-class BaseRobot {
-private:
-  std::map<std::string,BaseData *> m_data;
+using namespace std::chrono_literals;
 
+class RobotNode : public rclcpp::Node {
 public:
-  friend class BaseData;
+  rclcpp::Subscription<geometry_msgs::msg::Pose>::SharedPtr m_target_pose_sub;
+  rclcpp::Subscription<std_msgs::msg::Float64MultiArray>::SharedPtr m_target_joints_sub;
 
-  static std::shared_ptr<BaseRobot> create(std::string filename);
+  rclcpp::Publisher<geometry_msgs::msg::Pose>::SharedPtr m_robot_pose_pub;
+  rclcpp::Publisher<std_msgs::msg::Float64MultiArray>::SharedPtr m_robot_joints_pub;
 
-  Data<unsigned> d_njoints;
-  Data<unsigned> d_maxIt;
-  Data<double> d_translationError;
-  Data<double> d_rotationError;
-  Data<double> d_dx;
-  Data<std::vector<double> > d_theta;
-  Data<std::vector<double> > d_offset;
-  Data<std::vector<double> > d_length;
-  Data<std::vector<double> > d_alpha;
-  Data<std::vector<double> > d_minValues;
-  Data<std::vector<double> > d_maxValues;
-  Data<DrawBBox> d_bbox;
-  Data<std::string> d_obj;
+  rclcpp::TimerBase::SharedPtr m_update_timer;
+  OnSetParametersCallbackHandle::SharedPtr callback_handle_;
 
-  BaseRobot()
-  : d_njoints(this,"njoints",0)
-  , d_maxIt(this,"maxIt",100)
-  , d_translationError(this,"translationError",0.001)
-  , d_rotationError(this,"rotationError",0.0001)
-  , d_dx(this,"dx",0.001)
-  , d_theta(this,"theta")
-  , d_offset(this,"offset")
-  , d_length(this,"length")
-  , d_alpha(this,"alpha")
-  , d_minValues(this,"minValues")
-  , d_maxValues(this,"maxValues")
-  , d_bbox(this,"bbox")
-  , d_obj(this,"obj"){}
+  RobotNode(const char * name, const rclcpp::NodeOptions &options) : Node(name,options) {
+    this->declare_parameter<int>("maxIt", 100);
+    this->declare_parameter<double>("dx", 0.001);
+    this->declare_parameter<double>("epsilon", 0.001);
+    this->declare_parameter<double>("rotationError", 0.0001);
 
-  void draw(const Eigen::VectorXd & q);
 
+    m_target_pose_sub = this->create_subscription<geometry_msgs::msg::Pose>(rclcpp::expand_topic_or_service_name("input/pos", get_name(), get_namespace()), 1,
+    [=](const geometry_msgs::msg::Pose::SharedPtr msg) {
+      Eigen::Vector3d pos(msg->position.x,msg->position.y,msg->position.z);
+
+      Eigen::Quaterniond ori;
+      ori.x()=msg->orientation.x;
+      ori.y()=msg->orientation.y;
+      ori.z()=msg->orientation.z;
+      ori.w()=msg->orientation.w;
+
+      movePosition(pos,ori);
+    });
+
+    m_target_joints_sub = this->create_subscription<std_msgs::msg::Float64MultiArray>(rclcpp::expand_topic_or_service_name("input/joints", get_name(), get_namespace()), 1,
+    [=](const std_msgs::msg::Float64MultiArray::SharedPtr msg) {
+      Eigen::VectorXd joint;
+      joint.resize(msg->data.size());
+
+      for (unsigned i=0;i<msg->data.size();i++) joint[i] = msg->data[i];
+
+      moveJoint(joint);
+    });
+
+    m_robot_pose_pub   = this->create_publisher<geometry_msgs::msg::Pose>(rclcpp::expand_topic_or_service_name("output/pose", get_name(), get_namespace()), 1);
+    m_robot_joints_pub = this->create_publisher<std_msgs::msg::Float64MultiArray>(rclcpp::expand_topic_or_service_name("output/joints", get_name(), get_namespace()), 1);
+
+    m_update_timer = create_wall_timer(30ms, [=]() {
+        publish();
+    });
+  }
+
+
+  virtual void movePosition(const Eigen::Vector3d& targetPosition, const Eigen::Quaterniond& targetOrientation) = 0;
+
+  virtual void moveJoint(const Eigen::VectorXd & joint) = 0;
+
+  virtual const Eigen::VectorXd & getJoint() = 0;
+
+  virtual Rigid getPosition() {
+      return directModel(getJoint());
+  }
+
+  virtual double getTheta(unsigned i) = 0;
+
+  virtual double getAlpha(unsigned i) = 0;
+
+  virtual double getOffset(unsigned i) = 0;
+
+  virtual double getLength(unsigned i) = 0;
+
+protected:
   Rigid directModel(const Eigen::VectorXd & q) {
       Rigid T = Rigid(Eigen::Vector3d(0,0,0), Eigen::Quaterniond(1,0,0,0));
-
-      if (q.size()!=d_njoints.getValue()) {
-          std::cerr << "Error non consistent joint size " << std::endl;
-          return T;
-      }
-
-      for (unsigned i = 0; i < d_njoints.getValue(); i++) T *= getLinkTransformation(i, q[i]);
-
+      for (unsigned i = 0; i < q.size(); i++) T *= getLinkTransformation(i, q[i]);
       return T;
   }
 
@@ -76,7 +99,16 @@ public:
 
       Eigen::Quaterniond invTargetOrientation = targetOrientation.inverse();
 
-      while (it < d_maxIt.getValue()) {
+      unsigned maxIt = 100;
+      this->get_parameter("maxIteration", maxIt);
+
+      double translationError = 0.001;
+      this->get_parameter("epsilon", translationError);
+
+      double rotationError = 0.0001;
+      this->get_parameter("rotationError", rotationError);
+
+      while (it < maxIt) {
           Rigid eeRigid = directModel(q);
           Eigen::Vector3d eePosition = eeRigid.center;
           Eigen::Quaterniond eeOrientation = eeRigid.orientation;
@@ -88,7 +120,7 @@ public:
           Eigen::Quaterniond rot_error = eeOrientation * invTargetOrientation;
           rotError       = computeRotationError(rot_error, targetDof);
 
-          if (tr_error < d_translationError.getValue() && rotError < d_rotationError.getValue()) return q;
+          if (tr_error < translationError && rotError < rotationError) return q;
 
           // Jacobian Computation:
           Eigen::MatrixXd J    = jacobian(q, eePosition, eeOrientation, targetDof, totalDof);
@@ -112,28 +144,16 @@ public:
       return q;
   }
 
-//  Eigen::VectorXd inverseModel(const Eigen::Vector3d & targetPosition, const Eigen::Quaterniond & targetOrientation) {
-//      Eigen::VectorXd jointAngles = m_actualJoints;
-//      std::vector<bool> targetDof;
-//      std::vector<bool> totalDof;
-
-//      targetDof.resize(jointAngles.size(),true);
-//      totalDof.resize(jointAngles.size(),true);
-
-//      jointAngles                 = iterativeInverseModel(targetPosition, targetOrientation, jointAngles,targetDof, totalDof);
-//      jointAngles                 = wrapAngles(jointAngles);
-//      return jointAngles;
-//  }
 
 private:
 
   Rigid getLinkTransformation(int index, double q) {
-      double ct = cos((q + d_theta.getValue()[index]));
-      double st = sin((q + d_theta.getValue()[index]));
-      double ca = cos(d_alpha.getValue()[index]);
-      double sa = sin(d_alpha.getValue()[index]);
-      double d  = d_offset.getValue()[index];
-      double a  = d_length.getValue()[index];
+      double ct = cos(q + getTheta(index));
+      double st = sin(q + getTheta(index));
+      double ca = cos(getAlpha(index));
+      double sa = sin(getAlpha(index));
+      double d  = getOffset(index);
+      double a  = getLength(index);
 
       Eigen::Matrix3d M;
       M(0,0) = ct;
@@ -195,11 +215,14 @@ private:
       q2.resize(q.size());
       for (int i = 0; i < q.size(); i++) q2[i] = q[i];
 
+      double dx = 0.001;
+      this->get_parameter("dx", dx);
+
       // Loop to implement next column of J
       int j0 = 0;
       for (int j = 0; j < q.size(); ++j) {
           if (totalDof[j]) {
-              q2[j] += d_dx.getValue();
+              q2[j] += dx;
               Rigid eeRigid = directModel(q2);
               Eigen::Vector3d ee_pos  = eeRigid.center;
               Eigen::Quaterniond ee_Quat = eeRigid.orientation;
@@ -210,7 +233,7 @@ private:
               Eigen::VectorXd jline = eigenVector(trans_error, rot_error, targetDof);
 
               for (int i = 0; i < JLin; ++i) {
-                  J(i, j0) = jline(i) / d_dx.getValue();
+                  J(i, j0) = jline(i) / dx;
               }
 
               q2[j] = q[j];
@@ -298,11 +321,33 @@ private:
       return invJp;
   }
 
-  void addData(std::string name,BaseData * d) {
-      m_data[name] = d;
-  }
+protected:
+  void publish() {
+    std_msgs::msg::Float64MultiArray msgJoint;
 
-  std::vector<std::shared_ptr<BaseMesh> > m_meshes;
+    const Eigen::VectorXd & joint = getJoint();
+
+    msgJoint.data.resize(joint.size());
+    for (unsigned i=0;i<joint.size();i++) msgJoint.data[i] = joint[i];
+
+    Rigid eefector = getPosition();
+
+    Eigen::Vector3d pos = eefector.center;
+    Eigen::Quaterniond quat = eefector.orientation;
+
+    geometry_msgs::msg::Pose msgPos;
+    msgPos.position.x=pos[0];
+    msgPos.position.y=pos[1];
+    msgPos.position.z=pos[2];
+
+    msgPos.orientation.x=quat.x();
+    msgPos.orientation.y=quat.y();
+    msgPos.orientation.z=quat.z();
+    msgPos.orientation.w=quat.w();
+
+    m_robot_pose_pub->publish(msgPos);
+    m_robot_joints_pub->publish(msgJoint);
+  }
 };
 
 }

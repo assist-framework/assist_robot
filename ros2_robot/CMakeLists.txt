@@ -34,23 +34,11 @@ file(GLOB_RECURSE SOURCE_FILES
     "include/*.cpp"
 )
 
-#find_package(SofaFramework REQUIRED)
-
-add_subdirectory(../robotLib "../robotLib")
-
-find_package(Threads REQUIRED)
-
 include_directories(include/)
 
 add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES})
-#target_include_directories(${PROJECT_NAME} INTERFACE
-#        "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>"
-#        "$<INSTALL_INTERFACE:include>"
-#        )
-#target_link_libraries(${PROJECT_NAME} INTERFACE SofaFramework Threads::Threads ${Boost_LIBRARIES})
-#ament_export_targets(${PROJECT_NAME} HAS_LIBRARY_TARGET)
 ament_target_dependencies(${PROJECT_NAME} rclcpp std_msgs geometry_msgs sensor_msgs)
-target_link_libraries(${PROJECT_NAME} robotLib Threads::Threads)
+target_link_libraries(${PROJECT_NAME} )
 
 install(
   DIRECTORY include/
