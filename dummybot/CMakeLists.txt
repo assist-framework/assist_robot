@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.5)
-project(mrv1a_dummybot)
+project(dummybot)
 
 # Default to C++17
 if (NOT CMAKE_CXX_STANDARD)
@@ -14,6 +14,7 @@ find_package( Eigen3 REQUIRED )
 include_directories(${EIGEN3_INCLUDE_DIR})
 
 find_package(ros2_robot REQUIRED)
+find_package(mrv1a_model REQUIRED)
 
 # find dependencies
 find_package(ament_cmake REQUIRED)
@@ -27,6 +28,7 @@ set(required_dependencies
         "sensor_msgs"
         "geometry_msgs"
         "ros2_robot"
+        "mrv1a_model"
         )
 ament_auto_find_build_dependencies(REQUIRED ${required_dependencies})
 
@@ -42,10 +44,10 @@ file(GLOB_RECURSE SOURCE_FILES
 
 
 add_executable(${PROJECT_NAME} ${SOURCE_FILES} ${HEADER_FILES})
-ament_target_dependencies(${PROJECT_NAME} ros2_robot rclcpp std_msgs geometry_msgs sensor_msgs)
+ament_target_dependencies(${PROJECT_NAME} rclcpp std_msgs geometry_msgs sensor_msgs ros2_robot mrv1a_model )
 target_link_libraries(${PROJECT_NAME} )
-install(TARGETS
-        ${PROJECT_NAME}
+
+install(TARGETS ${PROJECT_NAME}
         DESTINATION lib/${PROJECT_NAME})
 
 install(DIRECTORY
@@ -54,5 +56,4 @@ install(DIRECTORY
         )
 
 ament_export_dependencies(${required_dependencies})
-
 ament_auto_package()

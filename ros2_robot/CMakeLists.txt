@@ -10,8 +10,10 @@ if (CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
     add_compile_options(-Wall -Wextra -Wpedantic)
 endif ()
 
-find_package( Eigen3 REQUIRED )
+find_package(Eigen3 REQUIRED )
 include_directories(${EIGEN3_INCLUDE_DIR})
+
+find_package(ros2_robot_msgs REQUIRED)
 
 # find dependencies
 find_package(ament_cmake REQUIRED)
@@ -22,6 +24,7 @@ set(required_dependencies
         "std_msgs"
         "sensor_msgs"
         "geometry_msgs"
+        "ros2_robot_msgs"
         )
 ament_auto_find_build_dependencies(REQUIRED ${required_dependencies})
 
@@ -37,7 +40,7 @@ file(GLOB_RECURSE SOURCE_FILES
 include_directories(include/)
 
 add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES})
-ament_target_dependencies(${PROJECT_NAME} rclcpp std_msgs geometry_msgs sensor_msgs)
+ament_target_dependencies(${PROJECT_NAME} rclcpp std_msgs geometry_msgs sensor_msgs ros2_robot_msgs)
 target_link_libraries(${PROJECT_NAME} )
 
 install(

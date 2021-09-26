@@ -12,18 +12,24 @@
 #include <iostream>
 #include <filesystem>
 #include <Rigid.h>
+#include <ros2_robot_msgs/srv/robot_model.hpp>
 
 namespace robot {
 
 using namespace std::chrono_literals;
 
+template<class MODEL>
 class RobotNode : public rclcpp::Node {
 public:
-  rclcpp::Subscription<geometry_msgs::msg::Pose>::SharedPtr m_target_pose_sub;
-  rclcpp::Subscription<std_msgs::msg::Float64MultiArray>::SharedPtr m_target_joints_sub;
+  typedef typename Eigen::Matrix<double, MODEL::size, 1> Joint;
 
-  rclcpp::Publisher<geometry_msgs::msg::Pose>::SharedPtr m_robot_pose_pub;
-  rclcpp::Publisher<std_msgs::msg::Float64MultiArray>::SharedPtr m_robot_joints_pub;
+  rclcpp::Subscription<geometry_msgs::msg::Pose>::SharedPtr r_target_pose_sub;
+  rclcpp::Subscription<std_msgs::msg::Float64MultiArray>::SharedPtr r_target_joints_sub;
+
+  rclcpp::Publisher<geometry_msgs::msg::Pose>::SharedPtr p_robot_pose_pub;
+  rclcpp::Publisher<std_msgs::msg::Float64MultiArray>::SharedPtr p_robot_joints_pub;
+
+  rclcpp::Service<ros2_robot_msgs::srv::RobotModel>::SharedPtr s_robot_model;
 
   rclcpp::TimerBase::SharedPtr m_update_timer;
   OnSetParametersCallbackHandle::SharedPtr callback_handle_;
@@ -35,7 +41,7 @@ public:
     this->declare_parameter<double>("rotationError", 0.0001);
 
 
-    m_target_pose_sub = this->create_subscription<geometry_msgs::msg::Pose>(rclcpp::expand_topic_or_service_name("input/pos", get_name(), get_namespace()), 1,
+    r_target_pose_sub = this->create_subscription<geometry_msgs::msg::Pose>(rclcpp::expand_topic_or_service_name("input/pos", get_name(), get_namespace()), 1,
     [=](const geometry_msgs::msg::Pose::SharedPtr msg) {
       Eigen::Vector3d pos(msg->position.x,msg->position.y,msg->position.z);
 
@@ -48,18 +54,41 @@ public:
       movePosition(pos,ori);
     });
 
-    m_target_joints_sub = this->create_subscription<std_msgs::msg::Float64MultiArray>(rclcpp::expand_topic_or_service_name("input/joints", get_name(), get_namespace()), 1,
+    r_target_joints_sub = this->create_subscription<std_msgs::msg::Float64MultiArray>(rclcpp::expand_topic_or_service_name("input/joints", get_name(), get_namespace()), 1,
     [=](const std_msgs::msg::Float64MultiArray::SharedPtr msg) {
-      Eigen::VectorXd joint;
-      joint.resize(msg->data.size());
-
+      Joint joint;
       for (unsigned i=0;i<msg->data.size();i++) joint[i] = msg->data[i];
-
       moveJoint(joint);
     });
 
-    m_robot_pose_pub   = this->create_publisher<geometry_msgs::msg::Pose>(rclcpp::expand_topic_or_service_name("output/pose", get_name(), get_namespace()), 1);
-    m_robot_joints_pub = this->create_publisher<std_msgs::msg::Float64MultiArray>(rclcpp::expand_topic_or_service_name("output/joints", get_name(), get_namespace()), 1);
+    p_robot_pose_pub   = this->create_publisher<geometry_msgs::msg::Pose>(rclcpp::expand_topic_or_service_name("output/pose", get_name(), get_namespace()), 1);
+    p_robot_joints_pub = this->create_publisher<std_msgs::msg::Float64MultiArray>(rclcpp::expand_topic_or_service_name("output/joints", get_name(), get_namespace()), 1);
+
+    s_robot_model = this->create_service<ros2_robot_msgs::srv::RobotModel>("output/model",
+    [=](const std::shared_ptr<ros2_robot_msgs::srv::RobotModel::Request> /*request*/, std::shared_ptr<ros2_robot_msgs::srv::RobotModel::Response> response) {
+       ros2_robot_msgs::srv::RobotModel::Response msgModel;
+
+       for (unsigned i=0;i<MODEL::size;i++) {
+           msgModel.theta.push_back(MODEL::Theta[i]);
+           msgModel.alpha.push_back(MODEL::Alpha[i]);
+           msgModel.offset.push_back(MODEL::Offset[i]);
+           msgModel.length.push_back(MODEL::Length[i]);
+       }
+
+       for (unsigned i=0;i<MODEL::nmesh;i++) {
+           ros2_robot_msgs::msg::RobotMesh msgMesh;
+
+           for (unsigned j=0;j<MODEL::n_positions[i];j++) {
+               msgMesh.position.push_back(MODEL::positions[i][j]);
+           }
+
+           for (unsigned j=0;j<MODEL::n_triangles[i];j++) {
+               msgMesh.triangles.push_back(MODEL::triangles[i][j]);
+           }
+
+           msgModel.meshes.push_back(msgMesh);
+       }
+    });
 
     m_update_timer = create_wall_timer(30ms, [=]() {
         publish();
@@ -69,30 +98,22 @@ public:
 
   virtual void movePosition(const Eigen::Vector3d& targetPosition, const Eigen::Quaterniond& targetOrientation) = 0;
 
-  virtual void moveJoint(const Eigen::VectorXd & joint) = 0;
+  virtual void moveJoint(const Joint & joint) = 0;
 
-  virtual const Eigen::VectorXd & getJoint() = 0;
+  virtual const Joint & getJoint() = 0;
 
   virtual Rigid getPosition() {
       return directModel(getJoint());
   }
 
-  virtual double getTheta(unsigned i) = 0;
-
-  virtual double getAlpha(unsigned i) = 0;
-
-  virtual double getOffset(unsigned i) = 0;
-
-  virtual double getLength(unsigned i) = 0;
-
 protected:
-  Rigid directModel(const Eigen::VectorXd & q) {
+  Rigid directModel(const Joint & q) {
       Rigid T = Rigid(Eigen::Vector3d(0,0,0), Eigen::Quaterniond(1,0,0,0));
       for (unsigned i = 0; i < q.size(); i++) T *= getLinkTransformation(i, q[i]);
       return T;
   }
 
-  Eigen::VectorXd iterativeInverseModel(const Eigen::Vector3d& targetPosition, const Eigen::Quaterniond& targetOrientation, Eigen::VectorXd q, const std::vector<bool> & targetDof, const std::vector<bool> & totalDof) {
+  Joint iterativeInverseModel(const Eigen::Vector3d& targetPosition, const Eigen::Quaterniond& targetOrientation, Joint q, const std::vector<bool> & targetDof, const std::vector<bool> & totalDof) {
       unsigned it     = 0;
       double tr_error = 0.0;
       double rotError = 0.0;
@@ -148,12 +169,12 @@ protected:
 private:
 
   Rigid getLinkTransformation(int index, double q) {
-      double ct = cos(q + getTheta(index));
-      double st = sin(q + getTheta(index));
-      double ca = cos(getAlpha(index));
-      double sa = sin(getAlpha(index));
-      double d  = getOffset(index);
-      double a  = getLength(index);
+      double ct = cos(q + MODEL::Theta[index]);
+      double st = sin(q + MODEL::Theta[index]);
+      double ca = cos(MODEL::Alpha[index]);
+      double sa = sin(MODEL::Alpha[index]);
+      double d  = MODEL::Offset[index];
+      double a  = MODEL::Length[index];
 
       Eigen::Matrix3d M;
       M(0,0) = ct;
@@ -178,8 +199,8 @@ private:
       return Rigid(position,orientation);
   }
 
-  Eigen::VectorXd wrapAngles(const Eigen::VectorXd& angles) {
-      Eigen::VectorXd wrappedAngles = angles;
+  Joint wrapAngles(const Joint & angles) {
+      Joint wrappedAngles = angles;
       // Unwrap resulting angles
       for (unsigned i = 0; i < angles.size(); i++) {
           if (wrappedAngles[i] > 0)
@@ -201,7 +222,7 @@ private:
    * Finite differences Jacobian computation
    * @return Jacobian Matrix dx/dq
    */
-  Eigen::MatrixXd jacobian(const Eigen::VectorXd& q, const Eigen::Vector3d& eePosition, const Eigen::Quaterniond & eeOrientation, const std::vector<bool>& targetDof, const std::vector<bool>& totalDof) {
+  Eigen::MatrixXd jacobian(const Joint & q, const Eigen::Vector3d& eePosition, const Eigen::Quaterniond & eeOrientation, const std::vector<bool>& targetDof, const std::vector<bool>& totalDof) {
       int JLin = 0, JCol = 0;
 
       for (int i = 0; i < q.size(); ++i) {
@@ -211,7 +232,7 @@ private:
       Eigen::MatrixXd J(JLin, JCol);
 
       // End Effector
-      Eigen::VectorXd q2;
+      Joint q2;
       q2.resize(q.size());
       for (int i = 0; i < q.size(); i++) q2[i] = q[i];
 
@@ -325,7 +346,7 @@ protected:
   void publish() {
     std_msgs::msg::Float64MultiArray msgJoint;
 
-    const Eigen::VectorXd & joint = getJoint();
+    const Joint & joint = getJoint();
 
     msgJoint.data.resize(joint.size());
     for (unsigned i=0;i<joint.size();i++) msgJoint.data[i] = joint[i];
@@ -345,9 +366,12 @@ protected:
     msgPos.orientation.z=quat.z();
     msgPos.orientation.w=quat.w();
 
-    m_robot_pose_pub->publish(msgPos);
-    m_robot_joints_pub->publish(msgJoint);
+    p_robot_pose_pub->publish(msgPos);
+    p_robot_joints_pub->publish(msgJoint);
   }
+
+
+
 };
 
 }

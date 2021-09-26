@@ -1,12 +1,5 @@
 #pragma once
 
-#include <rclcpp/rclcpp.hpp>
-#include <rcl_interfaces/msg/set_parameters_result.hpp>
-#include <geometry_msgs/msg/pose.hpp>
-#include <geometry_msgs/msg/pose_stamped.hpp>
-#include <sensor_msgs/msg/joint_state.hpp>
-#include <std_msgs/msg/string.hpp>
-#include <std_msgs/msg/float64_multi_array.hpp>
 #include <unistd.h>
 #include <Eigen/Core>
 #include <Eigen/Dense>
@@ -19,6 +12,7 @@
 #include <GL/freeglut_ext.h>
 #include <Rigid.h>
 
+
 #if !defined(GLUT_WHEEL_UP)
 #  define GLUT_WHEEL_UP   3
 #  define GLUT_WHEEL_DOWN 4
@@ -26,17 +20,13 @@
 
 namespace robot {
 
-class Gui : public rclcpp::Node {
+class Gui {
 public:
 
-//    rclcpp::Subscription<Rigid>::SharedPtr m_target_pose_sub;
-
-    Gui(const rclcpp::NodeOptions &options) : Node("robot_gui",options) {}
-
     void initVisual() {
-        DrawBBox box = m_robot->getDrawBBox();
-        Eigen::Vector3d min = box.getMinBBox();
-        Eigen::Vector3d max = box.getMaxBBox();
+//        DrawBBox box = m_robot->getDrawBBox();
+        Eigen::Vector3d min;// = box.getMinBBox();
+        Eigen::Vector3d max;// = box.getMaxBBox();
 
         double simulation_size = (max-min).norm();
         Eigen::Vector3d simulation_center = (min + max) * 0.5f;
@@ -201,7 +191,7 @@ public:
 
         glClear ( GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT );
 
-        m_robot->draw();
+//        m_robot->draw();
 
         glutSwapBuffers();
 
@@ -215,9 +205,9 @@ public:
     }
 
     void reshape(int w, int h) {
-        DrawBBox box = m_robot->getDrawBBox();
-        const Eigen::Vector3d min = box.getMinBBox();
-        const Eigen::Vector3d max = box.getMaxBBox();
+//        DrawBBox box = m_robot->getDrawBBox();
+        const Eigen::Vector3d min;// = box.getMinBBox();
+        const Eigen::Vector3d max;// = box.getMaxBBox();
 
         double simulation_size = (max-min).norm();
 

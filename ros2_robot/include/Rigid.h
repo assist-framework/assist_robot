@@ -4,6 +4,8 @@
 #include <Eigen/Dense>
 #include <Eigen/Geometry>
 #include <set>
+#include <rclcpp/rclcpp.hpp>
+#include <rcl_interfaces/msg/set_parameters_result.hpp>
 
 namespace robot {
 
@@ -29,6 +31,11 @@ struct Rigid {
 
         orientation=Eigen::Quaterniond(M);
         orientation.normalize();
+    }
+
+    std::shared_ptr<rclcpp::Subscription<Rigid>> & operator=(const std::shared_ptr<rclcpp::Subscription<Rigid>> & R) {
+//        center=R.center;
+//        orientation=R.orientation;
     }
 
     Eigen::Matrix4d transform() const {

@@ -7,18 +7,10 @@
     <maintainer email="hcourtecuisse@unistra.fr">Hadrien Courtecuisse</maintainer>
     <license>TODO: License declaration</license>
 
-    <buildtool_depend>ament_cmake</buildtool_depend>
-    <build_depend>eigen</build_depend>
-
     <depend>rclcpp</depend>
     <depend>std_msgs</depend>
     <depend>ros2_robot</depend>
-
-    <buildtool_export_depend>eigen3_cmake_module</buildtool_export_depend>
-    <build_export_depend>eigen</build_export_depend>
-
-    <test_depend>ament_lint_auto</test_depend>
-    <test_depend>ament_lint_common</test_depend>
+    <depend>ros2_robot_msgs</depend>
 
     <export>
         <build_type>ament_cmake</build_type>

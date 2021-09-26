@@ -7,14 +7,10 @@ from launch_ros.actions import Node
 def generate_launch_description():
     ld = LaunchDescription()
     ld.add_action(Node(
-        package='ros2_robot_mrv1a_dummybot',
-        name='mrv1a_driver',
-        executable='ros2_robot_mrv1a_dummybot',
+        package='robot_gui',
+        name='robot_gui',
+        executable='robot_gui',
         namespace='robot',
         output='screen',
-        parameters=[
-                    {'jointInterpolator': 'DefaultJointInterpolator'},
-                    {'maxJoint': 0.1}
-                   ]
     ))
     return ld

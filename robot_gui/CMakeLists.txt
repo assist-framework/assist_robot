@@ -14,6 +14,8 @@ find_package(Eigen3 REQUIRED )
 include_directories(${EIGEN3_INCLUDE_DIR})
 
 find_package(ros2_robot REQUIRED)
+find_package(ros2_robot_msgs REQUIRED)
+include_directories(${ros2_robot_msgs_INCLUDE_DIRS})
 
 # find dependencies
 find_package(ament_cmake REQUIRED)
@@ -23,6 +25,7 @@ set(required_dependencies
         "rclcpp"
         "std_msgs"
         "ros2_robot"
+        "ros2_robot_msgs"
         )
 ament_auto_find_build_dependencies(REQUIRED ${required_dependencies})
 
@@ -40,24 +43,15 @@ find_package(Threads REQUIRED)
 
 include_directories(src/)
 
-add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES})
-ament_target_dependencies(${PROJECT_NAME} rclcpp std_msgs ros2_robot)
+add_executable(${PROJECT_NAME} ${SOURCE_FILES} ${HEADER_FILES})
+ament_target_dependencies(${PROJECT_NAME} rclcpp std_msgs ros2_robot ros2_robot_msgs)
 target_link_libraries(${PROJECT_NAME} glut GL GLU GLEW Threads::Threads )
 
-install(
-  DIRECTORY include/
-  DESTINATION include
-)
-
 install(TARGETS ${PROJECT_NAME}
-        EXPORT "export_${PROJECT_NAME}"
-        ARCHIVE DESTINATION lib
-        LIBRARY DESTINATION lib
-        RUNTIME DESTINATION bin
-        INCLUDES DESTINATION include
-        )
+        DESTINATION lib/${PROJECT_NAME})
+
+install(DIRECTORY launch
+        DESTINATION share/${PROJECT_NAME})
 
 ament_export_dependencies(${required_dependencies})
-ament_export_libraries(${PROJECT_NAME})
-
 ament_auto_package()
