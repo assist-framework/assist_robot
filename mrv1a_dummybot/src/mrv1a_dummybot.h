@@ -2,25 +2,9 @@
 
 #include <RobotNode.h>
 #include <BaseMesh.h>
+#include <mrv1a.h>
 
 namespace robot {
-
-const struct MRVA1Denavit {
-
-    const double Theta[6] = {0.0, -M_PI / 2, M_PI / 2, 0.0, 0.0, 0.0};
-    const double Offset[6] = {300.0, 0.0, 0.0, 160.0, 0.0, 72.0};
-    const double Length[6] = {0.0, 250.0, -90.0, 0.0, 0.0, 0.0};
-    const double Alpha[6] = {-M_PI / 2, 0.0, M_PI / 2, -M_PI / 2, M_PI / 2, 0.0};
-
-    const double MinValues[6] = {-150.0 * M_PI / 180.0, -42.0 * M_PI / 180.0, 60.0 * M_PI / 180.0,
-                                 -160.0 * M_PI / 180.0, -90.0 * M_PI / 180.0, -200.0 * M_PI / 180.0};
-    const double MaxValues[6] = {150.0 * M_PI / 180.0, 80.0 * M_PI / 180.0, 155.0 * M_PI / 180.0,
-                                 160.0 * M_PI / 180.0, 90.0 * M_PI / 180.0, 200.0 * M_PI / 180.0};
-
-
-
-} MRV1;
-
 
 class MRV1A_dummybot : public RobotNode {
 public:
@@ -37,13 +21,13 @@ public:
       return m_actualJoint;
   }
 
-  virtual double getTheta(unsigned i) { return MRV1.Theta[i]; }
+  virtual double getTheta(unsigned i) { return MRVA1Denavit::Theta[i]; }
 
-  virtual double getAlpha(unsigned i) { return MRV1.Alpha[i]; }
+  virtual double getAlpha(unsigned i) { return MRVA1Denavit::Alpha[i]; }
 
-  virtual double getOffset(unsigned i) { return MRV1.Offset[i]; }
+  virtual double getOffset(unsigned i) { return MRVA1Denavit::Offset[i]; }
 
-  virtual double getLength(unsigned i) { return MRV1.Length[i]; }
+  virtual double getLength(unsigned i) { return MRVA1Denavit::Length[i]; }
 
 
   std::vector<std::shared_ptr<BaseMesh> > m_meshes;

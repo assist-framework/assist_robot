@@ -20,8 +20,6 @@ find_package(ament_cmake_auto REQUIRED)
 set(required_dependencies
         "rclcpp"
         "std_msgs"
-        "sensor_msgs"
-        "geometry_msgs"
         )
 ament_auto_find_build_dependencies(REQUIRED ${required_dependencies})
 
