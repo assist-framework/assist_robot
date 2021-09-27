@@ -207,6 +207,7 @@ public:
                                                     length[i - 1],
                                                     m_actualJoints[i - 1]);
 
+//            std::cout << "M" << i << "=" << M1.center << std::endl;
             M1.writeOpenGlMatrix((double*)N);
 
             glMultMatrixd((double*)N);

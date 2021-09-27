@@ -66,8 +66,6 @@ public:
 
     s_robot_model = this->create_service<ros2_robot_msgs::srv::RobotModel>("service/model",
     [=](const std::shared_ptr<ros2_robot_msgs::srv::RobotModel::Request> /*request*/, std::shared_ptr<ros2_robot_msgs::srv::RobotModel::Response> msgModel) {
-       std::cout << "RECEIVE SERVICE REQUEST" << std::endl;
-
        for (unsigned i=0;i<MODEL::size;i++) {
            msgModel->theta.push_back(MODEL::Theta[i]);
            msgModel->alpha.push_back(MODEL::Alpha[i]);

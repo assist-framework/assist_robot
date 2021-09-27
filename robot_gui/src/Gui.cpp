@@ -29,7 +29,7 @@ static void glut_loop() {
     glutInitWindowSize(s_gui.m_window_width, s_gui.m_window_height);
     glutInitDisplayString("rgba depth>=16 double samples");
 
-    glutCreateWindow("glutsofa");
+    glutCreateWindow("robot_gui");
     glutReshapeFunc ( _reshape );
     glutDisplayFunc ( _display );
 //        glutIdleFunc ( _idle );
@@ -72,9 +72,9 @@ int main(int argc, char* argv[]) {
 
         s_gui.m_actualJoints.resize(result->theta.size());
         s_gui.theta.resize(result->theta.size());
-        s_gui.alpha.push_back(result->alpha.size());
-        s_gui.offset.push_back(result->offset.size());
-        s_gui.length.push_back(result->length.size());
+        s_gui.alpha.resize(result->alpha.size());
+        s_gui.offset.resize(result->offset.size());
+        s_gui.length.resize(result->length.size());
 
         for (unsigned i=0;i<s_gui.theta.size();i++) s_gui.theta[i] = result->theta[i];
         for (unsigned i=0;i<s_gui.alpha.size();i++) s_gui.alpha[i] = result->alpha[i];

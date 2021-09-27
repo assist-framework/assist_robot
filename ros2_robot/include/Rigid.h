@@ -33,11 +33,6 @@ struct Rigid {
         orientation.normalize();
     }
 
-    std::shared_ptr<rclcpp::Subscription<Rigid>> & operator=(const std::shared_ptr<rclcpp::Subscription<Rigid>> & R) {
-//        center=R.center;
-//        orientation=R.orientation;
-    }
-
     Eigen::Matrix4d transform() const {
         Eigen::Matrix4d res;
 

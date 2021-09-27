@@ -12,14 +12,21 @@ public:
     m_actualJoint.resize(MRVA1Model::size);
   }
 
-  virtual void movePosition(const Eigen::Vector3d& targetPosition, const Eigen::Quaterniond& targetOrientation) {}
+  void movePosition(const Eigen::Vector3d& targetPosition, const Eigen::Quaterniond& targetOrientation) override {
+      std::vector<bool> targetDof(6,true);
+      std::vector<bool> targetJoint(6,true);
+      m_actualJoint = iterativeInverseModel(targetPosition,targetOrientation,m_actualJoint,targetDof,targetJoint);
+  }
 
-  virtual void moveJoint(const Joint & joint) {}
+  void moveJoint(const Joint & joint) override {
+      m_actualJoint = joint;
+  }
 
-  virtual const Joint & getJoint() {
+  const Joint & getJoint() override {
       return m_actualJoint;
   }
 
+private:
   Joint m_actualJoint;
 };
 
