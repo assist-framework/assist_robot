@@ -1,14 +1,9 @@
 cmake_minimum_required(VERSION 3.5)
 project(robot_gui)
 
-# Default to C++17
-if (NOT CMAKE_CXX_STANDARD)
-    set(CMAKE_CXX_STANDARD 17)
-endif ()
+set(CMAKE_CXX_STANDARD 17)
+add_compile_options(-Wall -Wextra -Wpedantic)
 
-if (CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
-    add_compile_options(-Wall -Wextra -Wpedantic)
-endif ()
 
 find_package(Eigen3 REQUIRED )
 include_directories(${EIGEN3_INCLUDE_DIR})
@@ -44,7 +39,7 @@ find_package(Threads REQUIRED)
 include_directories(src/)
 
 add_executable(${PROJECT_NAME} ${SOURCE_FILES} ${HEADER_FILES})
-ament_target_dependencies(${PROJECT_NAME} rclcpp std_msgs ros2_robot ros2_robot_msgs)
+ament_target_dependencies(${PROJECT_NAME} ${required_dependencies})
 target_link_libraries(${PROJECT_NAME} glut GL GLU GLEW Threads::Threads )
 
 install(TARGETS ${PROJECT_NAME}
