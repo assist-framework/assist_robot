@@ -13,6 +13,10 @@ struct Rigid {
     Eigen::Vector3d center;
     Eigen::Quaterniond orientation;
 
+    Rigid()
+    : center(Eigen::Vector3d(0,0,0))
+    , orientation(Eigen::Quaterniond(1,0,0,0)) {}
+
     Rigid(const Eigen::Vector3d & c, const Eigen::Quaterniond & o)
     : center(c), orientation(o) {}
 
