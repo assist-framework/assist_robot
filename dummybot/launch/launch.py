@@ -8,13 +8,13 @@ def generate_launch_description():
     ld = LaunchDescription()
     ld.add_action(Node(
         package='dummybot',
-        name='dummybot',
+        name='defaultRobot',
         executable='dummybot',
         namespace='robot',
         output='screen',
         parameters=[
-                    {'jointInterpolator': 'DefaultJointInterpolator'},
-                    {'maxJoint': 0.1}
+                    {'maxIt': 100},
+                    {'dx': 0.001},
                    ]
     ))
     return ld

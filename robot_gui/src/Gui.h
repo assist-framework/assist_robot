@@ -38,7 +38,20 @@ public:
     rclcpp::Publisher<std_msgs::msg::Float64MultiArray>::SharedPtr r_joints_pub;
 
     Gui(const char * name, const rclcpp::NodeOptions &options) : Node(name,options) {
-        s_client = this->create_client<ros2_robot_msgs::srv::RobotModel>(rclcpp::expand_topic_or_service_name("service/model", get_name(), get_namespace()));
+        this->declare_parameter<std::string>("robot","defaultRobot");
+        std::string robot = get_parameter("robot").as_string();
+
+        this->declare_parameter<std::string>("model","defaultRobot");
+        std::string model = get_parameter("model").as_string();
+
+        this->declare_parameter<std::string>("joint_command","defaultRobot");
+        std::string joint_command = get_parameter("joint_command").as_string();
+
+        std::string topic_robot_model = model + std::string("___model");
+        std::string topic_robot_joint = robot + std::string("___output_joint");
+        std::string topic_command_joint = joint_command + std::string("___input_joint");
+
+        s_client = this->create_client<ros2_robot_msgs::srv::RobotModel>(topic_robot_model);
 
         auto request = std::make_shared<ros2_robot_msgs::srv::RobotModel::Request>();
 
@@ -78,14 +91,14 @@ public:
             computeBBox();
         });
 
-        r_joints_sub = this->create_subscription<std_msgs::msg::Float64MultiArray>("output/joints", 1,
+        r_joints_sub = this->create_subscription<std_msgs::msg::Float64MultiArray>(topic_robot_joint, 1,
         [=](const std_msgs::msg::Float64MultiArray::SharedPtr msg) {
           m_actualJoints.resize(msg->data.size());
           for (unsigned i=0;i<msg->data.size();i++) m_actualJoints[i] = msg->data[i];
         });
 
 
-        r_joints_pub = this->create_publisher<std_msgs::msg::Float64MultiArray>(rclcpp::expand_topic_or_service_name("input/joint", get_name(), get_namespace()), 1);
+        r_joints_pub = this->create_publisher<std_msgs::msg::Float64MultiArray>(topic_command_joint, 1);
     }
 
     void initVisual() {
@@ -265,18 +278,30 @@ public:
 //            glut_gui->m_simulation.step();
 //    //        glutPostRedisplay();
 //        }
-    }
 
-    void special(int key, int /*x*/, int /*y*/) {
-        if (key>=GLUT_KEY_F1 && key<=GLUT_KEY_F12) {
+        if (key>='1' && key<'1'+m_actualJoints.size()) {
             std_msgs::msg::Float64MultiArray msgJoint;
 
             msgJoint.data.resize(m_actualJoints.size());
             for(unsigned i=0;i<m_actualJoints.size();i++) msgJoint.data[i]=m_actualJoints[i];
-            msgJoint.data[GLUT_KEY_F1-key]+=0.01;
+            msgJoint.data[key-'1']-=0.2;
 
             r_joints_pub->publish(msgJoint);
         }
+
+    }
+
+    void special(int key, int /*x*/, int /*y*/) {
+        if (key>=GLUT_KEY_F1 && key<GLUT_KEY_F1+m_actualJoints.size()) {
+            std_msgs::msg::Float64MultiArray msgJoint;
+
+            msgJoint.data.resize(m_actualJoints.size());
+            for(unsigned i=0;i<m_actualJoints.size();i++) msgJoint.data[i]=m_actualJoints[i];
+            msgJoint.data[key-GLUT_KEY_F1]+=0.2;
+
+            r_joints_pub->publish(msgJoint);
+        }
+
 
 //        if (key >= GLUT_KEY_F1 && key < GLUT_KEY_F1 + DisplayFlag::Nflag)
 //        {

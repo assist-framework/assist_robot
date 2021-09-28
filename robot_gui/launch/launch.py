@@ -12,5 +12,9 @@ def generate_launch_description():
         executable='robot_gui',
         namespace='robot',
         output='screen',
+        parameters=[
+            {'joint_command': 'joint_interpolator'},
+            {'robot': 'defaultRobot'}
+            ]
     ))
     return ld

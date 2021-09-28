@@ -31,8 +31,8 @@ public:
 
   rclcpp::Service<ros2_robot_msgs::srv::RobotModel>::SharedPtr s_robot_model;
 
-  rclcpp::TimerBase::SharedPtr m_update_timer;
-  OnSetParametersCallbackHandle::SharedPtr callback_handle_;
+
+//  OnSetParametersCallbackHandle::SharedPtr callback_handle_;
 
   RobotNode(const char * name, const rclcpp::NodeOptions &options) : Node(name,options) {
     this->declare_parameter<int>("maxIt", 100);
@@ -40,8 +40,15 @@ public:
     this->declare_parameter<double>("epsilon", 0.001);
     this->declare_parameter<double>("rotationError", 0.0001);
 
+    std::string topic_input_pos = get_name() + std::string("___input_pos");//rclcpp::expand_topic_or_service_name("input/pos", get_name(), get_namespace())
+    std::string topic_input_joint = get_name() + std::string("___input_joint");//rclcpp::expand_topic_or_service_name("input/joints", get_name(), get_namespace())
 
-    r_target_pose_sub = this->create_subscription<geometry_msgs::msg::Pose>(rclcpp::expand_topic_or_service_name("input/pos", get_name(), get_namespace()), 1,
+    std::string topic_output_pos = get_name() + std::string("___output_pos");//rclcpp::expand_topic_or_service_name("input/joints", get_name(), get_namespace())
+    std::string topic_output_joint = get_name() + std::string("___output_joint");//rclcpp::expand_topic_or_service_name("input/joints", get_name(), get_namespace())
+
+    std::string service_model = get_name() + std::string("___model");//rclcpp::expand_topic_or_service_name("input/joints", get_name(), get_namespace())
+
+    r_target_pose_sub = this->create_subscription<geometry_msgs::msg::Pose>(topic_input_pos.c_str(), 1,
     [=](const geometry_msgs::msg::Pose::SharedPtr msg) {
       Eigen::Vector3d pos(msg->position.x,msg->position.y,msg->position.z);
 
@@ -54,17 +61,18 @@ public:
       movePosition(pos,ori);
     });
 
-    r_target_joints_sub = this->create_subscription<std_msgs::msg::Float64MultiArray>(rclcpp::expand_topic_or_service_name("input/joints", get_name(), get_namespace()), 1,
+    r_target_joints_sub = this->create_subscription<std_msgs::msg::Float64MultiArray>(topic_input_joint.c_str(), 1,
     [=](const std_msgs::msg::Float64MultiArray::SharedPtr msg) {
       Joint joint;
       for (unsigned i=0;i<msg->data.size();i++) joint[i] = msg->data[i];
-      moveJoint(joint);
+      moveJoint(wrapAngles(joint));
+//      moveJoint(joint);
     });
 
-    p_robot_pose_pub   = this->create_publisher<geometry_msgs::msg::Pose>(rclcpp::expand_topic_or_service_name("output/pose", get_name(), get_namespace()), 1);
-    p_robot_joints_pub = this->create_publisher<std_msgs::msg::Float64MultiArray>(rclcpp::expand_topic_or_service_name("output/joints", get_name(), get_namespace()), 1);
+    p_robot_pose_pub   = this->create_publisher<geometry_msgs::msg::Pose>(topic_output_pos.c_str(), 1);
+    p_robot_joints_pub = this->create_publisher<std_msgs::msg::Float64MultiArray>(topic_output_joint.c_str(), 1);
 
-    s_robot_model = this->create_service<ros2_robot_msgs::srv::RobotModel>("service/model",
+    s_robot_model = this->create_service<ros2_robot_msgs::srv::RobotModel>(service_model.c_str(),
     [=](const std::shared_ptr<ros2_robot_msgs::srv::RobotModel::Request> /*request*/, std::shared_ptr<ros2_robot_msgs::srv::RobotModel::Response> msgModel) {
        for (unsigned i=0;i<MODEL::size;i++) {
            msgModel->theta.push_back(MODEL::Theta[i]);
@@ -89,8 +97,35 @@ public:
     });
 
     m_update_timer = create_wall_timer(30ms, [=]() {
-        publish();
+        std_msgs::msg::Float64MultiArray msgJoint;
+
+        const Joint & joint = getJoint();
+
+        msgJoint.data.resize(joint.size());
+        for (unsigned i=0;i<joint.size();i++) msgJoint.data[i] = joint[i];
+
+        Rigid eefector = getPosition();
+
+        Eigen::Vector3d pos = eefector.center;
+        Eigen::Quaterniond quat = eefector.orientation;
+
+        geometry_msgs::msg::Pose msgPos;
+        msgPos.position.x=pos[0];
+        msgPos.position.y=pos[1];
+        msgPos.position.z=pos[2];
+
+        msgPos.orientation.x=quat.x();
+        msgPos.orientation.y=quat.y();
+        msgPos.orientation.z=quat.z();
+        msgPos.orientation.w=quat.w();
+
+        p_robot_pose_pub->publish(msgPos);
+        p_robot_joints_pub->publish(msgJoint);
     });
+  }
+
+  void init() {
+    moveJoint(wrapAngles(getJoint()));
   }
 
 
@@ -176,15 +211,21 @@ private:
       Joint wrappedAngles = angles;
       // Unwrap resulting angles
       for (unsigned i = 0; i < angles.size(); i++) {
-          if (wrappedAngles[i] > 0)
-              wrappedAngles[i] = fmod(wrappedAngles[i], 2 * M_PI);
-          else
-              wrappedAngles[i] = -fmod(-wrappedAngles[i], 2 * M_PI);
-          if (wrappedAngles[i] > M_PI)
-              wrappedAngles[i] -= 2 * M_PI;
-          else if (wrappedAngles[i] < -M_PI) {
-              wrappedAngles[i] += 2 * M_PI;
-          }
+          if (angles[i]<MODEL::MinValues[i]) wrappedAngles[i] = MODEL::MinValues[i];
+          else if (angles[i]>MODEL::MaxValues[i]) wrappedAngles[i] = MODEL::MaxValues[i];
+          else wrappedAngles[i] = angles[i];
+
+//          if (wrappedAngles[i] > 0)
+//              wrappedAngles[i] = fmod(wrappedAngles[i], 2 * M_PI);
+//          else
+//              wrappedAngles[i] = -fmod(-wrappedAngles[i], 2 * M_PI);
+//          if (wrappedAngles[i] > M_PI)
+//              wrappedAngles[i] -= 2 * M_PI;
+//          else if (wrappedAngles[i] < -M_PI) {
+//              wrappedAngles[i] += 2 * M_PI;
+//          }
+
+
       }
       return wrappedAngles;
   }
@@ -315,35 +356,9 @@ private:
       return invJp;
   }
 
-protected:
-  void publish() {
-    std_msgs::msg::Float64MultiArray msgJoint;
 
-    const Joint & joint = getJoint();
-
-    msgJoint.data.resize(joint.size());
-    for (unsigned i=0;i<joint.size();i++) msgJoint.data[i] = joint[i];
-
-    Rigid eefector = getPosition();
-
-    Eigen::Vector3d pos = eefector.center;
-    Eigen::Quaterniond quat = eefector.orientation;
-
-    geometry_msgs::msg::Pose msgPos;
-    msgPos.position.x=pos[0];
-    msgPos.position.y=pos[1];
-    msgPos.position.z=pos[2];
-
-    msgPos.orientation.x=quat.x();
-    msgPos.orientation.y=quat.y();
-    msgPos.orientation.z=quat.z();
-    msgPos.orientation.w=quat.w();
-
-    p_robot_pose_pub->publish(msgPos);
-    p_robot_joints_pub->publish(msgJoint);
-  }
-
-
+private:
+    rclcpp::TimerBase::SharedPtr m_update_timer;
 
 };
 

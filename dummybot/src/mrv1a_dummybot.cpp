@@ -3,8 +3,11 @@
 int main(int argc, char* argv[])
 {
     rclcpp::init(argc, argv);
+
     rclcpp::NodeOptions options;
-    rclcpp::spin(std::make_shared<robot::MRV1A_dummybot>(options));
+    auto node = std::make_shared<robot::MRV1A_dummybot>(options);
+    node->init();
+    rclcpp::spin(node);
     rclcpp::shutdown();
     return 0;
 }
