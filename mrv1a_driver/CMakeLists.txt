@@ -30,6 +30,7 @@ set(required_dependencies
         "sensor_msgs"
         "geometry_msgs"
         "ros2_robot"
+        "mrv1a_model"
         )
 ament_auto_find_build_dependencies(REQUIRED ${required_dependencies})
 
@@ -46,8 +47,8 @@ file(GLOB_RECURSE SOURCE_FILES
 
 
 add_executable(${PROJECT_NAME} ${SOURCE_FILES} ${HEADER_FILES})
-ament_target_dependencies(${PROJECT_NAME} ros2_robot rclcpp std_msgs geometry_msgs sensor_msgs)
-target_link_libraries(${PROJECT_NAME} robotLib usb-1.0 Threads::Threads)
+ament_target_dependencies(${PROJECT_NAME} ${required_dependencies})
+target_link_libraries(${PROJECT_NAME} usb-1.0 Threads::Threads)
 install(TARGETS
         ${PROJECT_NAME}
         DESTINATION lib/${PROJECT_NAME})

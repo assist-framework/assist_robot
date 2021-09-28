@@ -44,7 +44,7 @@ file(GLOB_RECURSE SOURCE_FILES
 
 
 add_executable(${PROJECT_NAME} ${SOURCE_FILES} ${HEADER_FILES})
-ament_target_dependencies(${PROJECT_NAME} rclcpp std_msgs geometry_msgs sensor_msgs ros2_robot mrv1a_model )
+ament_target_dependencies(${PROJECT_NAME} ${required_dependencies})
 target_link_libraries(${PROJECT_NAME} )
 
 install(TARGETS ${PROJECT_NAME}

@@ -124,7 +124,7 @@ public:
     });
   }
 
-  void init() {
+  virtual void init() {
     moveJoint(wrapAngles(getJoint()));
   }
 
@@ -135,9 +135,7 @@ public:
 
   virtual const Joint & getJoint() = 0;
 
-  virtual Rigid getPosition() {
-      return directModel(getJoint());
-  }
+  virtual Rigid getPosition() = 0;
 
 protected:
   Rigid directModel(const Joint & q) {

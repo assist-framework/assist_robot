@@ -7,9 +7,9 @@ from launch_ros.actions import Node
 def generate_launch_description():
     ld = LaunchDescription()
     ld.add_action(Node(
-        package='ros2_robot_mrv1a_driver',
-        name='mrv1a_driver',
-        executable='ros2_robot_mrv1a_driver',
+        package='mrv1a_driver',
+        name='defaultRobot',
+        executable='mrv1a_driver',
         namespace='robot',
         output='screen',
         parameters=[
