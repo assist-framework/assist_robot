@@ -35,6 +35,8 @@ public:
     rclcpp::Client<ros2_robot_msgs::srv::RobotModel>::SharedPtr s_client;
     rclcpp::Subscription<std_msgs::msg::Float64MultiArray>::SharedPtr r_joints_sub;
 
+    rclcpp::Publisher<std_msgs::msg::Float64MultiArray>::SharedPtr r_joints_pub;
+
     Gui(const char * name, const rclcpp::NodeOptions &options) : Node(name,options) {
         s_client = this->create_client<ros2_robot_msgs::srv::RobotModel>(rclcpp::expand_topic_or_service_name("service/model", get_name(), get_namespace()));
 
@@ -81,6 +83,9 @@ public:
           m_actualJoints.resize(msg->data.size());
           for (unsigned i=0;i<msg->data.size();i++) m_actualJoints[i] = msg->data[i];
         });
+
+
+        r_joints_pub = this->create_publisher<std_msgs::msg::Float64MultiArray>(rclcpp::expand_topic_or_service_name("input/joint", get_name(), get_namespace()), 1);
     }
 
     void initVisual() {
@@ -219,7 +224,7 @@ public:
 
     void keyboard(unsigned char key, int /*x*/, int /*y*/) {
 //        switch (key) {
-//        case ' ': {
+//        case '+': {
 
 //            break;
 //        }
@@ -263,6 +268,16 @@ public:
     }
 
     void special(int key, int /*x*/, int /*y*/) {
+        if (key>=GLUT_KEY_F1 && key<=GLUT_KEY_F12) {
+            std_msgs::msg::Float64MultiArray msgJoint;
+
+            msgJoint.data.resize(m_actualJoints.size());
+            for(unsigned i=0;i<m_actualJoints.size();i++) msgJoint.data[i]=m_actualJoints[i];
+            msgJoint.data[GLUT_KEY_F1-key]+=0.01;
+
+            r_joints_pub->publish(msgJoint);
+        }
+
 //        if (key >= GLUT_KEY_F1 && key < GLUT_KEY_F1 + DisplayFlag::Nflag)
 //        {
 //            DisplayFlag::DisplayMode mode = (DisplayFlag::DisplayMode) (key-GLUT_KEY_F1);
