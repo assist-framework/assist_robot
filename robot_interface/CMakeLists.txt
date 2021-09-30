@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.5)
-project(ros2_robot)
+project(robot_interface)
 
 # Default to C++17
 if (NOT CMAKE_CXX_STANDARD)
@@ -13,7 +13,7 @@ endif ()
 find_package(Eigen3 REQUIRED )
 include_directories(${EIGEN3_INCLUDE_DIR})
 
-find_package(ros2_robot_msgs REQUIRED)
+find_package(robot_msgs REQUIRED)
 
 # find dependencies
 find_package(ament_cmake REQUIRED)
@@ -24,7 +24,7 @@ set(required_dependencies
         "std_msgs"
         "sensor_msgs"
         "geometry_msgs"
-        "ros2_robot_msgs"
+        "robot_msgs"
         )
 ament_auto_find_build_dependencies(REQUIRED ${required_dependencies})
 
@@ -46,7 +46,6 @@ target_include_directories(${PROJECT_NAME} INTERFACE
         "$<INSTALL_INTERFACE:include>"
         )
 
-#ament_target_dependencies(${PROJECT_NAME} rclcpp std_msgs geometry_msgs sensor_msgs ros2_robot_msgs)
 target_link_libraries(${PROJECT_NAME} INTERFACE)
 
 install(TARGETS ${PROJECT_NAME}

@@ -12,7 +12,7 @@
 #include <GL/freeglut_ext.h>
 #include <Rigid.h>
 #include <memory>
-#include <ros2_robot_msgs/srv/robot_model.hpp>
+#include <robot_msgs/srv/robot_model.hpp>
 #include <rclcpp/rclcpp.hpp>
 #include <rcl_interfaces/msg/set_parameters_result.hpp>
 #include <geometry_msgs/msg/pose.hpp>
@@ -32,7 +32,7 @@ using namespace std::chrono_literals;
 
 class Gui : public rclcpp::Node {
 public:
-    rclcpp::Client<ros2_robot_msgs::srv::RobotModel>::SharedPtr s_client;
+    rclcpp::Client<robot_msgs::srv::RobotModel>::SharedPtr s_client;
     rclcpp::Subscription<std_msgs::msg::Float64MultiArray>::SharedPtr r_joints_sub;
 
     rclcpp::Publisher<std_msgs::msg::Float64MultiArray>::SharedPtr r_joints_pub;
@@ -51,9 +51,9 @@ public:
         std::string topic_robot_joint = robot + std::string("___output_joint");
         std::string topic_command_joint = joint_command + std::string("___input_joint");
 
-        s_client = this->create_client<ros2_robot_msgs::srv::RobotModel>(topic_robot_model);
+        s_client = this->create_client<robot_msgs::srv::RobotModel>(topic_robot_model);
 
-        auto request = std::make_shared<ros2_robot_msgs::srv::RobotModel::Request>();
+        auto request = std::make_shared<robot_msgs::srv::RobotModel::Request>();
 
         while (!s_client->wait_for_service(1s)) {
           if (!rclcpp::ok()) {
@@ -64,7 +64,7 @@ public:
         }
 
         s_client->async_send_request(request,
-        [=](rclcpp::Client<ros2_robot_msgs::srv::RobotModel>::SharedFuture future) {
+        [=](rclcpp::Client<robot_msgs::srv::RobotModel>::SharedFuture future) {
             auto result = future.get();
 
             m_actualJoints.resize(result->theta.size());

@@ -17,7 +17,7 @@ include_directories(${EIGEN3_INCLUDE_DIR})
 find_package(ament_cmake REQUIRED)
 find_package(ament_cmake_auto REQUIRED)
 
-find_package(ros2_robot REQUIRED)
+find_package(robot_interface REQUIRED)
 
 find_package(Boost COMPONENTS thread chrono REQUIRED)
 find_package(Threads REQUIRED)
@@ -29,7 +29,7 @@ set(required_dependencies
         "std_msgs"
         "sensor_msgs"
         "geometry_msgs"
-        "ros2_robot"
+        "robot_interface"
         "mrv1a_model"
         )
 ament_auto_find_build_dependencies(REQUIRED ${required_dependencies})

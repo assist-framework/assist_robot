@@ -17,7 +17,7 @@ static void _special(int key, int x, int y) { s_gui->special(key,x,y); }
 static void glut_loop() {
     char *myargv [1];
     int myargc=1;
-    myargv [0]=strdup ("ros2_robot");
+    myargv [0]=strdup ("robot_gui");
     glutInit(&myargc, myargv);
 //    glutInit(0, NULL);
 

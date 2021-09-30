@@ -13,7 +13,7 @@ endif ()
 find_package( Eigen3 REQUIRED )
 include_directories(${EIGEN3_INCLUDE_DIR})
 
-find_package(ros2_robot REQUIRED)
+find_package(robot_interface REQUIRED)
 find_package(mrv1a_model REQUIRED)
 
 # find dependencies
@@ -27,7 +27,7 @@ set(required_dependencies
         "std_msgs"
         "sensor_msgs"
         "geometry_msgs"
-        "ros2_robot"
+        "robot_interface"
         "mrv1a_model"
         )
 ament_auto_find_build_dependencies(REQUIRED ${required_dependencies})

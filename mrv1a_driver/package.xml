@@ -11,7 +11,7 @@
     <depend>std_msgs</depend>
     <depend>sensor_msgs</depend>
     <depend>geometry_msgs</depend>
-    <depend>ros2_robot</depend>
+    <depend>robot_interface</depend>
     <depend>mrv1a_model</depend>
 
     <export>

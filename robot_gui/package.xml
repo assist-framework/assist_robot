@@ -9,8 +9,8 @@
 
     <depend>rclcpp</depend>
     <depend>std_msgs</depend>
-    <depend>ros2_robot</depend>
-    <depend>ros2_robot_msgs</depend>
+    <depend>robot_interface</depend>
+    <depend>robot_msgs</depend>
 
     <export>
         <build_type>ament_cmake</build_type>

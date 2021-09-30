@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.5)
-project(ros2_robot_msgs)
+project(robot_msgs)
 
 
 if(NOT CMAKE_CXX_STANDARD)

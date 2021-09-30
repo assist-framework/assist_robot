@@ -8,9 +8,9 @@ add_compile_options(-Wall -Wextra -Wpedantic)
 find_package(Eigen3 REQUIRED )
 include_directories(${EIGEN3_INCLUDE_DIR})
 
-find_package(ros2_robot REQUIRED)
-find_package(ros2_robot_msgs REQUIRED)
-include_directories(${ros2_robot_msgs_INCLUDE_DIRS})
+find_package(robot_interface REQUIRED)
+find_package(robot_msgs REQUIRED)
+include_directories(${robot_msgs_INCLUDE_DIRS})
 
 # find dependencies
 find_package(ament_cmake REQUIRED)
@@ -19,8 +19,8 @@ find_package(ament_cmake_auto REQUIRED)
 set(required_dependencies
         "rclcpp"
         "std_msgs"
-        "ros2_robot"
-        "ros2_robot_msgs"
+        "robot_interface"
+        "robot_msgs"
         )
 ament_auto_find_build_dependencies(REQUIRED ${required_dependencies})
 

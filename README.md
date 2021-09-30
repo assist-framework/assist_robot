@@ -1,2 +1,2 @@
-# ros2_robot
+# robot_msgs
 

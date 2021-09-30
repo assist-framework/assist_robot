@@ -12,7 +12,7 @@
 #include <iostream>
 #include <filesystem>
 #include <Rigid.h>
-#include <ros2_robot_msgs/srv/robot_model.hpp>
+#include <robot_msgs/srv/robot_model.hpp>
 
 namespace robot {
 
@@ -29,7 +29,7 @@ public:
   rclcpp::Publisher<geometry_msgs::msg::Pose>::SharedPtr p_robot_pose_pub;
   rclcpp::Publisher<std_msgs::msg::Float64MultiArray>::SharedPtr p_robot_joints_pub;
 
-  rclcpp::Service<ros2_robot_msgs::srv::RobotModel>::SharedPtr s_robot_model;
+  rclcpp::Service<robot_msgs::srv::RobotModel>::SharedPtr s_robot_model;
 
 
 //  OnSetParametersCallbackHandle::SharedPtr callback_handle_;
@@ -72,8 +72,8 @@ public:
     p_robot_pose_pub   = this->create_publisher<geometry_msgs::msg::Pose>(topic_output_pos.c_str(), 1);
     p_robot_joints_pub = this->create_publisher<std_msgs::msg::Float64MultiArray>(topic_output_joint.c_str(), 1);
 
-    s_robot_model = this->create_service<ros2_robot_msgs::srv::RobotModel>(service_model.c_str(),
-    [=](const std::shared_ptr<ros2_robot_msgs::srv::RobotModel::Request> /*request*/, std::shared_ptr<ros2_robot_msgs::srv::RobotModel::Response> msgModel) {
+    s_robot_model = this->create_service<robot_msgs::srv::RobotModel>(service_model.c_str(),
+    [=](const std::shared_ptr<robot_msgs::srv::RobotModel::Request> /*request*/, std::shared_ptr<robot_msgs::srv::RobotModel::Response> msgModel) {
        for (unsigned i=0;i<MODEL::size;i++) {
            msgModel->theta.push_back(MODEL::Theta[i]);
            msgModel->alpha.push_back(MODEL::Alpha[i]);
@@ -82,7 +82,7 @@ public:
        }
 
        for (unsigned i=0;i<MODEL::nmesh;i++) {
-           ros2_robot_msgs::msg::RobotMesh msgMesh;
+           robot_msgs::msg::RobotMesh msgMesh;
 
            for (unsigned j=0;j<MODEL::n_positions[i];j++) {
                msgMesh.position.push_back(MODEL::positions[i][j]);
