@@ -22,7 +22,7 @@ public:
   void publish() override {
     std_msgs::msg::Float64MultiArray msgJoint;
 
-    const Eigen::VectorXd & joint = getJoint();
+    const Eigen::VectorXd & joint = getJoints();
 
     msgJoint.data.resize(joint.size());
     for (unsigned i=0;i<joint.size();i++) msgJoint.data[i] = joint[i];
@@ -30,7 +30,7 @@ public:
     p_robot_joints_pub->publish(msgJoint);
   }
 
-  virtual const RobotInterface::Joint & getJoint() = 0;
+  virtual const RobotInterface::Joint & getJoints() = 0;
 
 };
 

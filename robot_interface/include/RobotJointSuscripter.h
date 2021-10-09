@@ -15,7 +15,7 @@ public:
     [=](const std_msgs::msg::Float64MultiArray::SharedPtr msg) {
       RobotInterface::Joint joint;
       for (unsigned i=0;i<msg->data.size();i++) joint[i] = msg->data[i];
-      moveJoint(robot->wrapAngles(joint));
+      moveJoint(joint);
     });
   }
 

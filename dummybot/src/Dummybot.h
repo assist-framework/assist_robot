@@ -17,9 +17,7 @@ public:
   , RobotJointPublisher(this)
   , RobotPosPublisher(this)
   , RobotJointSuscripter(this)
-  , RobotPosSuscripter(this) {
-      m_actualJoint.resize(m_model->getSize());
-  }
+  , RobotPosSuscripter(this) {}
 
   void movePosition(const Eigen::Vector3d& targetPosition, const Eigen::Quaterniond& targetOrientation) override {
       RobotInterface::TargetDof targetDof(6,true);
@@ -39,26 +37,25 @@ public:
 
       RobotInterface::Joint toMove = RobotInterface::iterativeInverseModel(maxIt,translationError,rotationError,dx,
                                                                            targetPosition,targetOrientation,
-                                                                           m_model,m_actualJoint,
+                                                                           m_model,getJoints(),
                                                                            targetDof,jointDof);
 
       moveJoint(toMove);
   }
 
   void moveJoint(const RobotInterface::Joint & joint) override {
-      m_actualJoint = joint;
-  }
-
-  const RobotInterface::Joint & getJoint() override {
-      return m_actualJoint;
+      setActualJoints(joint);
   }
 
   Rigid getPosition() override {
-      return RobotInterface::directModel(this->m_model,getJoint());
+      return RobotInterface::directModel(this->m_model,getJoints());
   }
 
-private:
-  RobotInterface::Joint m_actualJoint;
+  const RobotInterface::Joint & getJoints() {
+      return getActualJoints();
+  }
+
+
 };
 
 }

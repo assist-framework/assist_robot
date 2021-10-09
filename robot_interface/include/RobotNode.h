@@ -30,6 +30,9 @@ public:
     this->declare_parameter<double>("epsilon", 0.001);
     this->declare_parameter<double>("rotationError", 0.0001);
 
+    m_actualJoints.resize(m->getSize());
+    setActualJoints(m_actualJoints); // check that the model fits constraints
+
     std::string service_model = get_name() + std::string("___model");//rclcpp::expand_topic_or_service_name("input/joints", get_name(), get_namespace())
 
     s_robot_model = this->create_service<robot_msgs::srv::RobotModel>(service_model.c_str(),std::bind(&RobotNode::sendModel,this,std::placeholders::_1,std::placeholders::_2));
@@ -38,33 +41,35 @@ public:
 
   void addPublisher(Publisher * p) { m_publishers.push_back(p); }
 
-  RobotInterface::Joint wrapAngles(const RobotInterface::Joint & angles) {
-      RobotInterface::Joint wrappedAngles = angles;
-      // Unwrap resulting angles
-      for (unsigned i = 0; i < angles.size(); i++) {
-          if (angles[i]<m_model->getMinValues(i)) wrappedAngles[i] = m_model->getMinValues(i);
-          else if (angles[i]>m_model->getMaxValues(i)) wrappedAngles[i] = m_model->getMaxValues(i);
-          else wrappedAngles[i] = angles[i];
 
-//          if (wrappedAngles[i] > 0)
-//              wrappedAngles[i] = fmod(wrappedAngles[i], 2 * M_PI);
-//          else
-//              wrappedAngles[i] = -fmod(-wrappedAngles[i], 2 * M_PI);
-//          if (wrappedAngles[i] > M_PI)
-//              wrappedAngles[i] -= 2 * M_PI;
-//          else if (wrappedAngles[i] < -M_PI) {
-//              wrappedAngles[i] += 2 * M_PI;
-//          }
-
-
-      }
-      return wrappedAngles;
-  }
 
 protected:
     rclcpp::TimerBase::SharedPtr m_update_timer;
     std::vector<Publisher*> m_publishers;
     const Model * m_model;
+
+    const RobotInterface::Joint & getActualJoints() {
+        return m_actualJoints;
+    }
+
+    void setActualJoints(const RobotInterface::Joint & angles) {
+        // Unwrap resulting angles
+        for (unsigned i = 0; i < angles.size(); i++) {
+            if (angles[i]<m_model->getMinValues(i)) m_actualJoints[i] = m_model->getMinValues(i);
+            else if (angles[i]>m_model->getMaxValues(i)) m_actualJoints[i] = m_model->getMaxValues(i);
+            else m_actualJoints[i] = angles[i];
+
+  //          if (wrappedAngles[i] > 0)
+  //              wrappedAngles[i] = fmod(wrappedAngles[i], 2 * M_PI);
+  //          else
+  //              wrappedAngles[i] = -fmod(-wrappedAngles[i], 2 * M_PI);
+  //          if (wrappedAngles[i] > M_PI)
+  //              wrappedAngles[i] -= 2 * M_PI;
+  //          else if (wrappedAngles[i] < -M_PI) {
+  //              wrappedAngles[i] += 2 * M_PI;
+  //          }
+        }
+    }
 
 private:
     void timer_publish() {
@@ -97,6 +102,7 @@ private:
       }
     }
 
+    RobotInterface::Joint m_actualJoints;
 };
 
 }
