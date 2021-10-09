@@ -66,8 +66,7 @@ struct Rigid {
       res[3*4+3]=1;
     }
 
-
-    static Rigid getLinkTransformation(double theta, double alpha, double offset, double length, double q) {
+    static inline Rigid getLinkTransformation(double theta, double alpha, double offset, double length, double q) {
         double ct = cos(q + theta);
         double st = sin(q + theta);
         double ca = cos(alpha);
@@ -97,8 +96,6 @@ struct Rigid {
 
         return Rigid(position,orientation);
     }
-
-
 };
 
 }

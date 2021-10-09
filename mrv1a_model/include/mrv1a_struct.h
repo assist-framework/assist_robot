@@ -1,8 +1,10 @@
 #pragma once
 
+#include <RobotInterface.h>
+
 namespace robot {
 
-struct MRVA1Model {
+struct MRVA1Model_struct {
 
     constexpr static unsigned size = 6;
 
@@ -43,5 +45,7 @@ struct MRVA1Model {
 
 
 };
+
+
 
 }
