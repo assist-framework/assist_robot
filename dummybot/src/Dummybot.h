@@ -13,7 +13,7 @@ class Dummybot : public RobotNode, public RobotJointPublisher, public RobotPosPu
 public:
 
   Dummybot(const rclcpp::NodeOptions &options)
-  : RobotNode("Dummybot", MRV1A::getModel(), options)
+  : RobotNode("Dummybot", MRV1AModel::getModel(), options)
   , RobotJointPublisher(this)
   , RobotPosPublisher(this)
   , RobotJointSuscripter(this)

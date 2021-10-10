@@ -171,7 +171,7 @@ class MRV1A_driver : public RobotNode, public RobotJointPublisher, public RobotP
 public:
 
     MRV1A_driver(const rclcpp::NodeOptions &options)
-    : RobotNode("MRV1A_driver", MRV1A::getModel(), options)
+    : RobotNode("MRV1A_driver", MRV1AModel::getModel(), options)
     , RobotJointPublisher(this)
     , RobotPosPublisher(this)
     , RobotJointSuscripter(this)
