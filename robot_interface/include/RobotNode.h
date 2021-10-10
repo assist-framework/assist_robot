@@ -85,7 +85,7 @@ private:
           msgModel->length.push_back(m_model->getLength(i));
       }
 
-      for (unsigned i=0;i<m_model->getnmesh();i++) {
+      for (unsigned i=0;i<=m_model->getSize();i++) {
           robot_msgs::msg::RobotMesh msgMesh;
 
           ModelMesh mesh = m_model->getMesh(i);

@@ -5,7 +5,7 @@
 #include <RobotPosPublisher.h>
 #include <RobotJointSuscripter.h>
 #include <RobotPosSuscripter.h>
-#include <mrv1a_model.h>
+#include <mrv1a.h>
 
 namespace robot {
 

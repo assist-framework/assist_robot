@@ -13,11 +13,13 @@ endif ()
 find_package( Eigen3 REQUIRED )
 include_directories(${EIGEN3_INCLUDE_DIR})
 
+
 # find dependencies
 find_package(ament_cmake REQUIRED)
 find_package(ament_cmake_auto REQUIRED)
 
 find_package(robot_interface REQUIRED)
+find_package(mrv1a_model REQUIRED )
 
 find_package(Boost COMPONENTS thread chrono REQUIRED)
 find_package(Threads REQUIRED)
