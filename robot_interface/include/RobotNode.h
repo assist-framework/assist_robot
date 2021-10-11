@@ -19,59 +19,66 @@ public:
 
 class RobotNode : public rclcpp::Node {
 public:
-  rclcpp::Service<robot_msgs::srv::RobotModel>::SharedPtr s_robot_model;
+    rclcpp::Service<robot_msgs::srv::RobotModel>::SharedPtr s_robot_model;
 
-  RobotNode(const char * name, const Model * m, const rclcpp::NodeOptions &options)
-  : Node(name,options)
-  , m_model(m) {
+    RobotNode(const char * name, const Model * m, const rclcpp::NodeOptions &options)
+    : Node(name,options)
+    , m_model(m) {
 
-    this->declare_parameter<int>("maxIt", 100);
-    this->declare_parameter<double>("dx", 0.001);
-    this->declare_parameter<double>("epsilon", 0.001);
-    this->declare_parameter<double>("rotationError", 0.0001);
+        this->declare_parameter<int>("maxIt", 100);
+        this->declare_parameter<double>("dx", 0.001);
+        this->declare_parameter<double>("epsilon", 0.001);
+        this->declare_parameter<double>("rotationError", 0.0001);
 
-    m_actualJoints.resize(m->getSize());
-    setActualJoints(m_actualJoints); // check that the model fits constraints
+        std::string service_model = get_name() + std::string("___model");//rclcpp::expand_topic_or_service_name("input/joints", get_name(), get_namespace())
 
-    std::string service_model = get_name() + std::string("___model");//rclcpp::expand_topic_or_service_name("input/joints", get_name(), get_namespace())
-
-    s_robot_model = this->create_service<robot_msgs::srv::RobotModel>(service_model.c_str(),std::bind(&RobotNode::sendModel,this,std::placeholders::_1,std::placeholders::_2));
-    m_update_timer = create_wall_timer(30ms,std::bind(&RobotNode::timer_publish,this));
-  }
-
-  void addPublisher(Publisher * p) { m_publishers.push_back(p); }
+        s_robot_model = this->create_service<robot_msgs::srv::RobotModel>(service_model.c_str(),std::bind(&RobotNode::sendModel,this,std::placeholders::_1,std::placeholders::_2));
 
 
-
-protected:
-    rclcpp::TimerBase::SharedPtr m_update_timer;
-    std::vector<Publisher*> m_publishers;
-    const Model * m_model;
-
-    const RobotInterface::Joint & getActualJoints() {
-        return m_actualJoints;
+//        time
+//        std::chrono::milliseconds chrono(time);
+//        m_update_timer = create_wall_timer(chrono,std::bind(&RobotNode::timer_publish,this));
+        m_update_timer = create_wall_timer(30ms,std::bind(&RobotNode::timer_publish,this));
     }
 
-    void setActualJoints(const RobotInterface::Joint & angles) {
-        // Unwrap resulting angles
-        for (unsigned i = 0; i < angles.size(); i++) {
-            if (angles[i]<m_model->getMinValues(i)) m_actualJoints[i] = m_model->getMinValues(i);
-            else if (angles[i]>m_model->getMaxValues(i)) m_actualJoints[i] = m_model->getMaxValues(i);
-            else m_actualJoints[i] = angles[i];
+    unsigned getSize() {
+      return m_model->getSize();
+    }
 
-  //          if (wrappedAngles[i] > 0)
-  //              wrappedAngles[i] = fmod(wrappedAngles[i], 2 * M_PI);
-  //          else
-  //              wrappedAngles[i] = -fmod(-wrappedAngles[i], 2 * M_PI);
-  //          if (wrappedAngles[i] > M_PI)
-  //              wrappedAngles[i] -= 2 * M_PI;
-  //          else if (wrappedAngles[i] < -M_PI) {
-  //              wrappedAngles[i] += 2 * M_PI;
-  //          }
-        }
+    const Model * getModel() {
+      return m_model;
+    }
+
+    void addPublisher(Publisher * p) { m_publishers.push_back(p); }
+
+protected:
+    RobotInterface::Joint validateJoints(const RobotInterface::Joint & angles) {
+      RobotInterface::Joint validatedJoints;
+      // Unwrap resulting angles
+      for (unsigned i = 0; i < angles.size(); i++) {
+          if (angles[i]<m_model->getMinValues(i)) validatedJoints[i] = m_model->getMinValues(i);
+          else if (angles[i]>m_model->getMaxValues(i)) validatedJoints[i] = m_model->getMaxValues(i);
+          else validatedJoints[i] = angles[i];
+
+    //          if (wrappedAngles[i] > 0)
+    //              wrappedAngles[i] = fmod(wrappedAngles[i], 2 * M_PI);
+    //          else
+    //              wrappedAngles[i] = -fmod(-wrappedAngles[i], 2 * M_PI);
+    //          if (wrappedAngles[i] > M_PI)
+    //              wrappedAngles[i] -= 2 * M_PI;
+    //          else if (wrappedAngles[i] < -M_PI) {
+    //              wrappedAngles[i] += 2 * M_PI;
+    //          }
+      }
+
+      return validatedJoints;
     }
 
 private:
+    const Model * m_model;
+    std::vector<Publisher*> m_publishers;
+    rclcpp::TimerBase::SharedPtr m_update_timer;
+
     void timer_publish() {
       for (unsigned i=0;i<m_publishers.size();i++)
         m_publishers[i]->publish();
@@ -101,8 +108,6 @@ private:
           msgModel->meshes.push_back(msgMesh);
       }
     }
-
-    RobotInterface::Joint m_actualJoints;
 };
 
 }

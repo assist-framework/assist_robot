@@ -8,8 +8,6 @@
 
 namespace robot {
 
-using namespace std::chrono_literals;
-
 class RobotInterface {
 public:
   typedef Eigen::VectorXd Joint;

@@ -30,7 +30,7 @@ public:
     p_robot_joints_pub->publish(msgJoint);
   }
 
-  virtual const RobotInterface::Joint & getJoints() = 0;
+  virtual const RobotInterface::Joint getJoints() = 0;
 
 };
 

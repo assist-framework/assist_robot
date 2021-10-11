@@ -238,22 +238,22 @@ public:
 
         RobotInterface::Joint toMove = RobotInterface::iterativeInverseModel(maxIt,translationError,rotationError,dx,
                                                                              targetPosition,targetOrientation,
-                                                                             m_model,getJoints(),
+                                                                             getModel(),getJoints(),
                                                                              targetDof,jointDof);
 
         moveJoint(toMove);
     }
 
     void moveJoint(const RobotInterface::Joint & joint) override {
-        setActualJoints(joint);
+//        setActualJoints(joint);
     }
 
-    const RobotInterface::Joint & getJoints() override {
-        return getActualJoints();
+    const RobotInterface::Joint getJoints() override {
+//        return getActualJoints();
     }
 
     virtual Rigid getPosition() override {
-        return RobotInterface::directModel(this->m_model,getJoints());
+        return RobotInterface::directModel(getModel(),getJoints());
     }
 
 
@@ -339,7 +339,7 @@ public:
         joints[4]=MXTrecv.dat.jnt.j5;
         joints[5]=MXTrecv.dat.jnt.j6;
 
-        setActualJoints(joints);
+//        setActualJoints(joints);
 
     }
 
