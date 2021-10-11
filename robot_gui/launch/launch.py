@@ -13,8 +13,7 @@ def generate_launch_description():
         namespace='robot',
         output='screen',
         parameters=[
-            {'joint_command': 'joint_interpolator'},
-            {'robot': 'defaultRobot'}
+            {'robot': 'Geomagic_driver'}
             ]
     ))
     return ld

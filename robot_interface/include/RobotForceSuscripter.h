@@ -12,10 +12,11 @@ class RobotForceSuscripter {
 public:
   rclcpp::Subscription<geometry_msgs::msg::Vector3>::SharedPtr r_force_sub;
 
-  RobotForceSuscripter(RobotNode * robot) {
-    std::string topic_name = robot->get_name() + std::string("___input_force");//rclcpp::expand_topic_or_service_name("input/joints", get_name(), get_namespace())
+  RobotForceSuscripter(RobotNode * node) {
+    std::string topic_name = node->get_name() + std::string("/input/force");
+//                             rclcpp::expand_topic_or_service_name("input/force", node->get_name(), node->get_namespace());
 
-    r_force_sub = robot->create_subscription<geometry_msgs::msg::Vector3>(topic_name.c_str(), 1,
+    r_force_sub = node->create_subscription<geometry_msgs::msg::Vector3>(topic_name.c_str(), 1,
     [=](const geometry_msgs::msg::Vector3::SharedPtr msg) {
       Eigen::Vector3d force;
       force[0] = msg->x;

@@ -8,10 +8,11 @@ class RobotJointSuscripter {
 public:
   rclcpp::Subscription<std_msgs::msg::Float64MultiArray>::SharedPtr r_target_joints_sub;
 
-  RobotJointSuscripter(RobotNode * robot) {
-    std::string topic_input_joint = robot->get_name() + std::string("___input_joint");//rclcpp::expand_topic_or_service_name("input/joints", get_name(), get_namespace())
+  RobotJointSuscripter(RobotNode * node) {
+    std::string topic_name = node->get_name() + std::string("/input/joint");
+//                             rclcpp::expand_topic_or_service_name("input/joint", node->get_name(), node->get_namespace());
 
-    r_target_joints_sub = robot->create_subscription<std_msgs::msg::Float64MultiArray>(topic_input_joint.c_str(), 1,
+    r_target_joints_sub = node->create_subscription<std_msgs::msg::Float64MultiArray>(topic_name.c_str(), 1,
     [=](const std_msgs::msg::Float64MultiArray::SharedPtr msg) {
       RobotInterface::Joint joint;
       for (unsigned i=0;i<msg->data.size();i++) joint[i] = msg->data[i];

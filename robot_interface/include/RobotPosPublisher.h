@@ -13,8 +13,10 @@ public:
   rclcpp::Publisher<geometry_msgs::msg::Pose>::SharedPtr p_robot_pose_pub;
 
   RobotPosPublisher(RobotNode * node) {
-    std::string topic_output_pos = node->get_name() + std::string("___output_pos");//rclcpp::expand_topic_or_service_name("input/joints", get_name(), get_namespace())
-    p_robot_pose_pub   = node->create_publisher<geometry_msgs::msg::Pose>(topic_output_pos.c_str(), 1);
+    std::string topic_name = node->get_name() + std::string("/output/pos");
+//                             rclcpp::expand_topic_or_service_name("output/pos", node->get_name(), node->get_namespace());
+
+    p_robot_pose_pub = node->create_publisher<geometry_msgs::msg::Pose>(topic_name.c_str(), 1);
 
     node->addPublisher(this);
   }

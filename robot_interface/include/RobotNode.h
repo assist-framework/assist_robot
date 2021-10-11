@@ -30,7 +30,8 @@ public:
         this->declare_parameter<double>("epsilon", 0.001);
         this->declare_parameter<double>("rotationError", 0.0001);
 
-        std::string service_model = get_name() + std::string("___model");//rclcpp::expand_topic_or_service_name("input/joints", get_name(), get_namespace())
+        std::string service_model = get_name() + std::string("/model");//rclcpp::expand_topic_or_service_name("input/joints", get_name(), get_namespace())
+//                                    rclcpp::expand_topic_or_service_name("/model", get_name(), get_namespace());
 
         s_robot_model = this->create_service<robot_msgs::srv::RobotModel>(service_model.c_str(),std::bind(&RobotNode::sendModel,this,std::placeholders::_1,std::placeholders::_2));
 

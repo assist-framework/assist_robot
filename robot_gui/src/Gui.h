@@ -35,21 +35,21 @@ public:
     rclcpp::Client<robot_msgs::srv::RobotModel>::SharedPtr s_client;
     rclcpp::Subscription<std_msgs::msg::Float64MultiArray>::SharedPtr r_joints_sub;
 
-    rclcpp::Publisher<std_msgs::msg::Float64MultiArray>::SharedPtr r_joints_pub;
+//    rclcpp::Publisher<std_msgs::msg::Float64MultiArray>::SharedPtr r_joints_pub;
 
     Gui(const char * name, const rclcpp::NodeOptions &options) : Node(name,options) {
         this->declare_parameter<std::string>("robot","defaultRobot");
         std::string robot = get_parameter("robot").as_string();
 
-        this->declare_parameter<std::string>("model","defaultRobot");
-        std::string model = get_parameter("model").as_string();
+//        this->declare_parameter<std::string>("model","defaultRobot");
+//        std::string model = get_parameter("model").as_string();
 
-        this->declare_parameter<std::string>("joint_command","defaultRobot");
-        std::string joint_command = get_parameter("joint_command").as_string();
+//        this->declare_parameter<std::string>("joint_command","defaultRobot");
+//        std::string joint_command = get_parameter("joint_command").as_string();
 
-        std::string topic_robot_model = model + std::string("___model");
-        std::string topic_robot_joint = robot + std::string("___output_joint");
-        std::string topic_command_joint = joint_command + std::string("___input_joint");
+        std::string topic_robot_model = std::string("/") + robot + std::string("/model");
+        std::string topic_robot_joint = std::string("/") + robot + std::string("/output/joint");
+//        std::string topic_command_joint = joint_command + std::string("___input_joint");
 
         s_client = this->create_client<robot_msgs::srv::RobotModel>(topic_robot_model);
 
@@ -60,7 +60,7 @@ public:
             RCLCPP_ERROR(rclcpp::get_logger("rclcpp"), "Interrupted while waiting for the service. Exiting.");
             return;
           }
-          RCLCPP_INFO(rclcpp::get_logger("rclcpp"), "service not available, waiting again...");
+          RCLCPP_INFO(rclcpp::get_logger("rclcpp"), "service " +  topic_robot_model + " not available, waiting again...");
         }
 
         s_client->async_send_request(request,
@@ -98,7 +98,7 @@ public:
         });
 
 
-        r_joints_pub = this->create_publisher<std_msgs::msg::Float64MultiArray>(topic_command_joint, 1);
+//        r_joints_pub = this->create_publisher<std_msgs::msg::Float64MultiArray>(topic_command_joint, 1);
     }
 
     void initVisual() {
@@ -236,103 +236,30 @@ public:
     }
 
     void keyboard(unsigned char key, int /*x*/, int /*y*/) {
-//        switch (key) {
-//        case '+': {
 
-//            break;
+//        if (key>='1' && key<'1'+m_actualJoints.size()) {
+//            std_msgs::msg::Float64MultiArray msgJoint;
+
+//            msgJoint.data.resize(m_actualJoints.size());
+//            for(unsigned i=0;i<m_actualJoints.size();i++) msgJoint.data[i]=m_actualJoints[i];
+//            msgJoint.data[key-'1']-=0.2;
+
+//            r_joints_pub->publish(msgJoint);
 //        }
-//        case 8: // DEL
-//        case '0':
-//            glut_gui->m_simulation.reset_camera();
-//    //        if (pause_animation) glutPostRedisplay();
-//            break;
-//        case 27: // ESC
-//            if (!fullscreen) {
-//                exit(0);
-//                break;
-//            }
-//        case '\r': // ENTER
-//            fullscreen = !fullscreen;
-//            if (fullscreen)
-//            {
-//                prev_win_x = glutGet(GLUT_WINDOW_X);
-//                prev_win_y = glutGet(GLUT_WINDOW_Y);
-//                prev_width = glutGet(GLUT_WINDOW_WIDTH);
-//                prev_height = glutGet(GLUT_WINDOW_HEIGHT);
-//                glutFullScreen();
-//            }
-//            else
-//            {
-//                glutReshapeWindow(prev_width,  prev_height);
-//                glutPositionWindow(prev_win_x, prev_win_y);
-//            }
-//            break;
-//        case '+': // ENTER
-//            glut_gui->m_simulation.addPickingStiffness(10);
-//            break;
-//        case '-': // ENTER
-//            glut_gui->m_simulation.addPickingStiffness(-10);
-//            break;
-//        case 's': // STEP
-//            pause_animation = true;
-//            glut_gui->m_simulation.step();
-//    //        glutPostRedisplay();
-//        }
-
-        if (key>='1' && key<'1'+m_actualJoints.size()) {
-            std_msgs::msg::Float64MultiArray msgJoint;
-
-            msgJoint.data.resize(m_actualJoints.size());
-            for(unsigned i=0;i<m_actualJoints.size();i++) msgJoint.data[i]=m_actualJoints[i];
-            msgJoint.data[key-'1']-=0.2;
-
-            r_joints_pub->publish(msgJoint);
-        }
 
     }
 
     void special(int key, int /*x*/, int /*y*/) {
-        if (key>=GLUT_KEY_F1 && key<GLUT_KEY_F1+m_actualJoints.size()) {
-            std_msgs::msg::Float64MultiArray msgJoint;
+//        if (key>=GLUT_KEY_F1 && key<GLUT_KEY_F1+m_actualJoints.size()) {
+//            std_msgs::msg::Float64MultiArray msgJoint;
 
-            msgJoint.data.resize(m_actualJoints.size());
-            for(unsigned i=0;i<m_actualJoints.size();i++) msgJoint.data[i]=m_actualJoints[i];
-            msgJoint.data[key-GLUT_KEY_F1]+=0.2;
+//            msgJoint.data.resize(m_actualJoints.size());
+//            for(unsigned i=0;i<m_actualJoints.size();i++) msgJoint.data[i]=m_actualJoints[i];
+//            msgJoint.data[key-GLUT_KEY_F1]+=0.2;
 
-            r_joints_pub->publish(msgJoint);
-        }
-
-
-//        if (key >= GLUT_KEY_F1 && key < GLUT_KEY_F1 + DisplayFlag::Nflag)
-//        {
-//            DisplayFlag::DisplayMode mode = (DisplayFlag::DisplayMode) (key-GLUT_KEY_F1);
-//            glut_gui->m_displayFlag.switchMode(mode);
-//            return;
+//            r_joints_pub->publish(msgJoint);
 //        }
 
-//        switch (key)
-//        {
-//        case GLUT_KEY_UP:
-//            glut_gui->m_simulation.translateCamera(0,10);
-//            break;
-//        case GLUT_KEY_DOWN:
-//            glut_gui->m_simulation.translateCamera(0,-10);
-//            break;
-//        case GLUT_KEY_LEFT:
-//            glut_gui->m_simulation.translateCamera(50,0);
-//            break;
-//        case GLUT_KEY_RIGHT:
-//            glut_gui->m_simulation.translateCamera(-50,0);
-//            break;
-//        case GLUT_KEY_PAGE_UP:
-//            glut_gui->m_simulation.rotateCamera(0,25);
-//            break;
-//        case GLUT_KEY_PAGE_DOWN:
-//            glut_gui->m_simulation.rotateCamera(0,-25);
-//            break;
-//        default:
-//            ;
-//        }
     }
 
     void mouse(int button, int state, int x, int y) {

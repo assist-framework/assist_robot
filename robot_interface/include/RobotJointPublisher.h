@@ -14,8 +14,11 @@ public:
   rclcpp::Publisher<std_msgs::msg::Float64MultiArray>::SharedPtr p_robot_joints_pub;
 
   RobotJointPublisher(RobotNode * node) {
-    std::string topic_output_joint = node->get_name() + std::string("___output_joint");//rclcpp::expand_topic_or_service_name("input/joints", get_name(), get_namespace())
-    p_robot_joints_pub = node->create_publisher<std_msgs::msg::Float64MultiArray>(topic_output_joint.c_str(), 1);
+    std::string topic_name = node->get_name() + std::string("/output/joint");
+//                             rclcpp::expand_topic_or_service_name("output/joint", node->get_name(), node->get_namespace());
+
+    p_robot_joints_pub = node->create_publisher<std_msgs::msg::Float64MultiArray>(topic_name.c_str(), 1);
+
     node->addPublisher(this);
   }
 
