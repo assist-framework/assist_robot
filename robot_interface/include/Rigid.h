@@ -71,8 +71,8 @@ struct Rigid {
         double st = sin(q + theta);
         double ca = cos(alpha);
         double sa = sin(alpha);
-        double d  = offset;
         double a  = length;
+        double d  = offset;
 
         Eigen::Matrix3d M;
         M(0,0) = ct;
