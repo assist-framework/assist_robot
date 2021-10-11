@@ -235,7 +235,60 @@ public:
         else if (m_camera_mode == 2) zoomCamera(dx,dy);
     }
 
+
+//    unsigned switcase = 0;
+//    int mult_theta[6] = {0,0,0,5,5,5} ;
+//    int mult_alpha[6] = {0,-5,0,5,-5,5} ;
+////    int mult_offset[6] = {0,0,0,133,0,0} ;
+////    int mult_length[6] = {0,0,133,0,0,0} ;
+
+
+//    void doJob(char key, char c, int id, int inc) {
+//        if (key == c) {
+//            if (switcase == 0) mult_theta[id] += inc;
+//            else if (switcase == 1) mult_alpha[id] += inc;
+////            else if (switcase == 2) mult_offset[id] += inc;
+////            else if (switcase == 3) mult_length[id] += inc;
+//        }
+//    }
+
     void keyboard(unsigned char key, int /*x*/, int /*y*/) {
+//        if (key=='0' ) switcase = 0;
+//        if (key=='1' ) switcase = 1;
+//        if (key=='2' ) switcase = 2;
+//        if (key=='3' ) switcase = 3;
+
+//        doJob(key,'a',0,1);
+//        doJob(key,'q',0,-1);
+
+//        doJob(key,'z',1,1);
+//        doJob(key,'s',1,-1);
+
+//        doJob(key,'e',2,1);
+//        doJob(key,'d',2,-1);
+
+//        doJob(key,'r',3,1);
+//        doJob(key,'f',3,-1);
+
+//        doJob(key,'t',4,1);
+//        doJob(key,'g',4,-1);
+
+//        doJob(key,'y',5,1);
+//        doJob(key,'h',5,-1);
+
+//        if (switcase == 0) std::cout << "****CHANGE THETA****" << std::endl;
+//        else if (switcase == 1) std::cout << "****CHANGE ALPHA****" << std::endl;
+
+//        std::cout << "mult_theta = " << mult_theta[0] << " " << mult_theta[1] << " "<< mult_theta[2] << " "<< mult_theta[3] << " "<< mult_theta[4] << " "<< mult_theta[5] << std::endl;
+//        std::cout << "mult_alpha = " << mult_alpha[0] << " " << mult_alpha[1] << " "<< mult_alpha[2] << " "<< mult_alpha[3] << " "<< mult_alpha[4] << " "<< mult_alpha[5] << std::endl;
+
+//        for (unsigned i=0;i<6;i++) {
+//            theta[i] = mult_theta[i] * M_PI/10.0;
+//            alpha[i] = mult_alpha[i] * M_PI/10.0;
+//        }
+
+
+
 
 //        if (key>='1' && key<'1'+m_actualJoints.size()) {
 //            std_msgs::msg::Float64MultiArray msgJoint;
@@ -318,7 +371,7 @@ public:
 
         //  glDisable(GL_LIGHTING);
         glEnable(GL_LIGHTING);
-        glEnable(GL_CULL_FACE);
+//        glEnable(GL_CULL_FACE);
 
         drawMesh(meshes[0].position,meshes[0].triangles);
         for (unsigned i=1;i<meshes.size();i++) {
@@ -329,7 +382,7 @@ public:
         }
 
         glDisable(GL_LIGHTING);
-        glDisable(GL_CULL_FACE);
+//        glDisable(GL_CULL_FACE);
 
         glPopMatrix();
 
