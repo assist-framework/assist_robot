@@ -178,18 +178,25 @@ public:
     , RobotPosSuscripter(this) {
         this->declare_parameter<int>("port", 10000);
         this->declare_parameter<std::string>("ip_address", "192.168.122.200");
+
+        m_actualJoints.resize(6);
+        m_targetJoints.resize(6);
+
+        init_connection();
+
+        m_update_timer = create_wall_timer(30ms,std::bind(&MRV1A_driver::send_robot,this));
     }
 
-    void init() {
+    void init_connection() {
         std::string p_ip = get_parameter("ip_address").as_string();
         int p_port = get_parameter("port").get_value<int>();
 
         //DATA
-        IOSendType = MXT_IO_NULL;
-        IORecvType = MXT_IO_IN;
-        IOBitMask=0xffff;
-        IOBitData=0;
-        IOBitTop = 16;
+//        IOSendType = MXT_IO_NULL;
+//        IORecvType = MXT_IO_IN;
+//        IOBitMask=0xffff;
+//        IOBitData=0;
+//        IOBitTop = 16;
         //IOBitMask = IOBitData = 65535;
         counter = 0;
 
@@ -208,9 +215,6 @@ public:
             return ;
         }
 
-        //    FD_ZERO(&SockSet);      // SockSet initialization
-        //    FD_SET(destSocket, &SockSet);       // Socket registration
-
         struct timeval tv;
         tv.tv_sec = 0;
         tv.tv_usec = 100000;
@@ -218,6 +222,40 @@ public:
             std::cerr << "ERROR: setsockopt unsuccessful " << err << std::endl;
             return ;
         }
+
+
+        counter++;  // Count up only when communication is successful
+
+        memset(&MXTsend, 0, sizeof(MXTsend));
+
+        MXTsend.Command = MXT_CMD_NULL;
+        MXTsend.SendType = MXT_TYP_NULL;
+        MXTsend.RecvType = MXT_TYP_JOINT;
+
+        MXTsend.SendIOType = MXT_IO_NULL;
+        MXTsend.RecvIOType = MXT_IO_NULL;
+
+        MXTsend.CCount = counter;
+
+        int status=sendto(destSocket, (char*) &MXTsend, sizeof(MXTCMD), NO_FLAGS_SET, (struct sockaddr *) &destSockAddr, sizeof(destSockAddr));
+        if (status != sizeof(MXTCMD)) {
+            std::cerr<<"ERROR: sendto unsuccessful in first send; Robot" <<std::endl;
+            return ;
+        }
+        status=recvfrom(destSocket, (char *) &MXTrecv, MAXBUFLEN, NO_FLAGS_SET, NULL ,NULL);
+        if (status == SOCKET_ERROR) {
+            std::cerr<<"ERROR: recvfrom unsuccessful in first recv; Robot"<<std::endl;
+            return ;
+        }
+
+        m_actualJoints.resize(6);
+        m_actualJoints[0]=MXTrecv.dat.jnt.j1;
+        m_actualJoints[1]=MXTrecv.dat.jnt.j2;
+        m_actualJoints[2]=MXTrecv.dat.jnt.j3;
+        m_actualJoints[3]=MXTrecv.dat.jnt.j4;
+        m_actualJoints[4]=MXTrecv.dat.jnt.j5;
+        m_actualJoints[5]=MXTrecv.dat.jnt.j6;
+        m_targetJoints = m_actualJoints;
     }
 
     void movePosition(const Eigen::Vector3d& targetPosition, const Eigen::Quaterniond& targetOrientation) override {
@@ -245,11 +283,11 @@ public:
     }
 
     void moveJoint(const RobotInterface::Joint & joint) override {
-//        setActualJoints(joint);
+        m_targetJoints = joint;
     }
 
     const RobotInterface::Joint getJoints() override {
-//        return getActualJoints();
+        return m_actualJoints;
     }
 
     virtual Rigid getPosition() override {
@@ -257,11 +295,31 @@ public:
     }
 
 
+    void send_robot(){
+//        double norm = sqrt((m_actualJoints[0] - m_targetJoints[0])*(m_actualJoints[0] - m_targetJoints[0]) +
+//                           (m_actualJoints[1] - m_targetJoints[1])*(m_actualJoints[1] - m_targetJoints[1]) +
+//                           (m_actualJoints[2] - m_targetJoints[2])*(m_actualJoints[2] - m_targetJoints[2]) +
+//                           (m_actualJoints[3] - m_targetJoints[3])*(m_actualJoints[3] - m_targetJoints[3]) +
+//                           (m_actualJoints[4] - m_targetJoints[4])*(m_actualJoints[4] - m_targetJoints[4]) +
+//                           (m_actualJoints[5] - m_targetJoints[5])*(m_actualJoints[5] - m_targetJoints[5]));
+
+//        if (norm < 0.001) return;
+
+////        if (! transmissionJoints(m_targetJoints)) init_connection();
+
+//        std::cout << "NORM=" << norm << std::endl;
+//        std::cout << "ACTUAL=" << m_actualJoints.transpose() << std::endl;
+//        std::cout << "TARGET=" << m_targetJoints.transpose() << std::endl;
+        transmissionJoints(m_targetJoints);
+//        m_targetJoints = m_actualJoints;
+//        m_actualJoints = m_targetJoints;
+    }
+
     ///
     /// \brief MRV1ARobotDriver::transmissionData
     ///second and following data transmission to the robot
     ///
-    void transmissionData(RobotInterface::Joint moveTo){
+    bool transmissionJoints(const RobotInterface::Joint & target) {
         counter++;  // Count up only when communication is successful
 
         memset(&MXTsend, 0, sizeof(MXTsend));
@@ -272,84 +330,113 @@ public:
         MXTsend.SendType = MXT_TYP_JOINT;
         MXTsend.RecvType = MXT_TYP_JOINT;
 
-        switch(MXTsend.SendType) {
-        case MXT_TYP_JOINT:
-            //std::cout << "SEND JOINT " << m_actualAngles << std::endl;
-            MXTsend.dat.jnt.j1 = (float)(moveTo[0]);
-            MXTsend.dat.jnt.j2 = (float)(moveTo[1]);
-            MXTsend.dat.jnt.j3 = (float)(moveTo[2]);
-            MXTsend.dat.jnt.j4 = (float)(moveTo[3]);
-            MXTsend.dat.jnt.j5 = (float)(moveTo[4]);
-            MXTsend.dat.jnt.j6 = (float)(moveTo[5]);
-            break;
-        case MXT_TYP_POSE:
-            //printf("Control position \n");
-            MXTsend.dat.pos.w.x = (float)(moveTo[0]);
-            MXTsend.dat.pos.w.y = (float)(moveTo[1]);
-            MXTsend.dat.pos.w.z = (float)(moveTo[2]);
+        //std::cout << "SEND JOINT " << m_actualAngles << std::endl;
+        MXTsend.dat.jnt.j1 = (float)target[0];
+        MXTsend.dat.jnt.j2 = (float)target[1];
+        MXTsend.dat.jnt.j3 = (float)target[2];
+        MXTsend.dat.jnt.j4 = (float)target[3];
+        MXTsend.dat.jnt.j5 = (float)target[4];
+        MXTsend.dat.jnt.j6 = (float)target[5];
 
-            MXTsend.dat.pos.w.a = (float)(moveTo[3]);
-            MXTsend.dat.pos.w.b = (float)(moveTo[4]);
-            MXTsend.dat.pos.w.c = (float)(moveTo[5]);
-            MXTsend.dat.pos.w.l1 = m_pos.w.l1;
-            MXTsend.dat.pos.w.l2 = m_pos.w.l1;
-            MXTsend.dat.pos.sflg1 = m_pos.sflg1;
-            MXTsend.dat.pos.sflg2 = m_pos.sflg2;
-
-            break;
-        case MXT_TYP_PULSE:
-            //        printf("Control pulsation \n");
-            //        memcpy(&MXTsend.dat.pls, &pls_now, sizeof(PULSE));
-            //        MXTsend.dat.pls.p1 += (long)((delta*ratio)*10);
-            break;
-        default:
-            break;
-        }
-
-        MXTsend.SendIOType = IOSendType;
-        MXTsend.RecvIOType = IORecvType;
-        MXTsend.BitTop = IOBitTop;
-        MXTsend.BitMask = IOBitMask;
-        MXTsend.IoData = IOBitData;
+        MXTsend.SendIOType = MXT_IO_NULL;
+        MXTsend.RecvIOType = MXT_IO_IN;
+        MXTsend.BitTop = 16;
+        MXTsend.BitMask = 0xffff;
+        MXTsend.IoData = 0;
         MXTsend.CCount = counter;
 
         int status=sendto(destSocket, (char *) &MXTsend, sizeof(MXTCMD), NO_FLAGS_SET, (struct sockaddr *) &destSockAddr, sizeof(destSockAddr));
         if (status != sizeof(MXTCMD)) {
             std::cerr<<"ERROR: sendto unsuccessful" <<std::endl;
-            return;
+            return false;
         }
 
         memset(&MXTrecv, 0, sizeof(MXTrecv));
-
-        //    FD_ZERO(&SockSet);      // SockSet initialization
-        //    FD_SET(destSocket, &SockSet);       // Socket registration
-
         status=recvfrom(destSocket, (char *) &MXTrecv, MAXBUFLEN, NO_FLAGS_SET, NULL ,NULL);
 
         if (status == SOCKET_ERROR) {
             std::cerr<<"ERROR: recvfrom unsuccessful"<<std::endl;
-            return;
+            return false;
         }
 
-        RobotInterface::Joint joints;
-        joints[0]=MXTrecv.dat.jnt.j1;
-        joints[1]=MXTrecv.dat.jnt.j2;
-        joints[2]=MXTrecv.dat.jnt.j3;
-        joints[3]=MXTrecv.dat.jnt.j4;
-        joints[4]=MXTrecv.dat.jnt.j5;
-        joints[5]=MXTrecv.dat.jnt.j6;
+        m_actualJoints[0]=MXTrecv.dat.jnt.j1;
+        m_actualJoints[1]=MXTrecv.dat.jnt.j2;
+        m_actualJoints[2]=MXTrecv.dat.jnt.j3;
+        m_actualJoints[3]=MXTrecv.dat.jnt.j4;
+        m_actualJoints[4]=MXTrecv.dat.jnt.j5;
+        m_actualJoints[5]=MXTrecv.dat.jnt.j6;
 
-//        setActualJoints(joints);
+        return true;
+    }
 
+
+    bool transmissionPos(float x,float y,float z, float rx, float ry, float rz){
+        counter++;  // Count up only when communication is successful
+
+        memset(&MXTsend, 0, sizeof(MXTsend));
+
+        // Second and following times
+        MXTsend.Command = MXT_CMD_MOVE;
+
+        MXTsend.SendType = MXT_TYP_POSE;
+        MXTsend.RecvType = MXT_TYP_JOINT;
+
+        //printf("Control position \n");
+        MXTsend.dat.pos.w.x = x;
+        MXTsend.dat.pos.w.y = y;
+        MXTsend.dat.pos.w.z = z;
+
+        MXTsend.dat.pos.w.a = rx;
+        MXTsend.dat.pos.w.b = ry;
+        MXTsend.dat.pos.w.c = rz;
+        MXTsend.dat.pos.w.l1 = m_pos.w.l1;
+        MXTsend.dat.pos.w.l2 = m_pos.w.l1;
+        MXTsend.dat.pos.sflg1 = m_pos.sflg1;
+        MXTsend.dat.pos.sflg2 = m_pos.sflg2;
+
+        MXTsend.SendIOType = MXT_IO_OUT;
+        MXTsend.RecvIOType = MXT_IO_IN;
+        MXTsend.BitTop = 16;
+        MXTsend.BitMask = 0xffff;
+        MXTsend.IoData = 0;
+        MXTsend.CCount = counter;
+
+        int status=sendto(destSocket, (char *) &MXTsend, sizeof(MXTCMD), NO_FLAGS_SET, (struct sockaddr *) &destSockAddr, sizeof(destSockAddr));
+        if (status != sizeof(MXTCMD)) {
+            std::cerr<<"ERROR: sendto unsuccessful" <<std::endl;
+            return false;
+        }
+
+        memset(&MXTrecv, 0, sizeof(MXTrecv));
+        status=recvfrom(destSocket, (char *) &MXTrecv, MAXBUFLEN, NO_FLAGS_SET, NULL ,NULL);
+
+        if (status == SOCKET_ERROR) {
+            std::cerr<<"ERROR: recvfrom unsuccessful"<<std::endl;
+            return false;
+        }
+
+        m_actualJoints[0]=MXTrecv.dat.jnt.j1;
+        m_actualJoints[1]=MXTrecv.dat.jnt.j2;
+        m_actualJoints[2]=MXTrecv.dat.jnt.j3;
+        m_actualJoints[3]=MXTrecv.dat.jnt.j4;
+        m_actualJoints[4]=MXTrecv.dat.jnt.j5;
+        m_actualJoints[5]=MXTrecv.dat.jnt.j6;
+
+        return true;
     }
 
 
 private:
+    rclcpp::TimerBase::SharedPtr m_update_timer;
+
+    RobotInterface::Joint m_actualJoints;
+    RobotInterface::Joint m_targetJoints;
+
     sockaddr_in destSockAddr;
     SOCKET destSocket;
-    unsigned short IOSendType; // Send input/output signal data designation
-    unsigned short IORecvType; // Reply input/output signal data designation
-    unsigned int IOBitTop, IOBitMask,IOBitData;
+//    unsigned short IOSendType; // Send input/output signal data designation
+//    unsigned short IORecvType; // Reply input/output signal data designation
+//    unsigned int IOBitTop, IOBitMask,IOBitData;
     MXTCMD MXTsend, MXTrecv;
     unsigned long counter;
     POSE m_pos;

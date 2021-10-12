@@ -15,7 +15,9 @@ public:
     r_target_joints_sub = node->create_subscription<std_msgs::msg::Float64MultiArray>(topic_name.c_str(), 1,
     [=](const std_msgs::msg::Float64MultiArray::SharedPtr msg) {
       RobotInterface::Joint joint;
+      joint.resize(msg->data.size());
       for (unsigned i=0;i<msg->data.size();i++) joint[i] = msg->data[i];
+//      moveJoint(node->validateJoints(joint));
       moveJoint(joint);
     });
   }

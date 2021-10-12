@@ -45,8 +45,5 @@ target_link_libraries(${PROJECT_NAME} glut GL GLU GLEW Threads::Threads )
 install(TARGETS ${PROJECT_NAME}
         DESTINATION lib/${PROJECT_NAME})
 
-install(DIRECTORY launch
-        DESTINATION share/${PROJECT_NAME})
-
 ament_export_dependencies(${required_dependencies})
 ament_auto_package()

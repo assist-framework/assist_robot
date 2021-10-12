@@ -52,24 +52,21 @@ public:
 
     void addPublisher(Publisher * p) { m_publishers.push_back(p); }
 
-protected:
+
     RobotInterface::Joint validateJoints(const RobotInterface::Joint & angles) {
       RobotInterface::Joint validatedJoints;
+      validatedJoints.resize(m_model->getSize());
       // Unwrap resulting angles
+
+      if (angles.size() != m_model->getSize()) {
+          std::cerr << "ERROR reveied a joint command with incorrect size" << std::endl;
+          return validatedJoints;
+      }
+
       for (unsigned i = 0; i < angles.size(); i++) {
           if (angles[i]<m_model->getMinValues(i)) validatedJoints[i] = m_model->getMinValues(i);
           else if (angles[i]>m_model->getMaxValues(i)) validatedJoints[i] = m_model->getMaxValues(i);
           else validatedJoints[i] = angles[i];
-
-    //          if (wrappedAngles[i] > 0)
-    //              wrappedAngles[i] = fmod(wrappedAngles[i], 2 * M_PI);
-    //          else
-    //              wrappedAngles[i] = -fmod(-wrappedAngles[i], 2 * M_PI);
-    //          if (wrappedAngles[i] > M_PI)
-    //              wrappedAngles[i] -= 2 * M_PI;
-    //          else if (wrappedAngles[i] < -M_PI) {
-    //              wrappedAngles[i] += 2 * M_PI;
-    //          }
       }
 
       return validatedJoints;

@@ -38,9 +38,9 @@ public:
 
 //    rclcpp::Publisher<std_msgs::msg::Float64MultiArray>::SharedPtr r_joints_pub;
 
-    Gui(const char * name, const rclcpp::NodeOptions &options) : Node(name,options) {
-        this->declare_parameter<std::string>("robot","defaultRobot");
-        std::string robot = get_parameter("robot").as_string();
+    Gui(const char * name, const char * robot, const rclcpp::NodeOptions &options) : Node(name,options) {
+//        this->declare_parameter<std::string>("robot","defaultRobot");
+//        std::string robot = get_parameter("robot").as_string();
 
 //        this->declare_parameter<std::string>("model","defaultRobot");
 //        std::string model = get_parameter("model").as_string();
