@@ -59,70 +59,57 @@ public:
   }
 
   static inline Rigid getLinkTransformation(double theta, double alpha, double offset, double length, double q) {
-      Eigen::Matrix4d DH = compute_dh_Matrix(theta,alpha,offset,length);
+//      Eigen::Matrix4d DH = compute_dh_Matrix(theta,alpha,offset,length);
 
-      const double ct = cos(q);
-      const double st = sin(q);
-
-      Eigen::Matrix3d M;
-
-      M(0,0) =  DH(0,0)*ct + DH(0,1)*st;
-      M(0,1) = -DH(0,0)*st + DH(0,1)*ct;
-      M(0,2) =  DH(0,2);
-
-      M(1,0) =  DH(1,0)*ct + DH(1,1)*st;
-      M(1,1) = -DH(1,0)*st + DH(1,1)*ct;
-      M(1,2) =  DH(1,2);
-
-      M(2,0) =  DH(2,0)*ct + DH(2,1)*st;
-      M(2,1) = -DH(2,0)*st + DH(2,1)*ct;
-      M(2,2) =  DH(2,2);
-
-
-//      M1[0][3] =  M[0][3];
-//      M1[1][3] =  M[1][3];
-//      M1[2][3] =  M[2][3];
-
-      Eigen::Vector3d position;
-//      position[0] =  DH(3,0)*ct + DH(3,1)*st;
-//      position[1] = -DH(3,0)*st + DH(3,1)*ct;
-//      position[2] =  DH(3,2);
-
-      position[0] =  DH(0,3);
-      position[1] =  DH(1,3);
-      position[2] =  DH(2,3);
-
-
-//      std::cout << DH << std::endl << std::endl;
-
-
-//      M1[3][3] =  M[3][3];
-
-
-//      double ct = cos(q + theta);
-//      double st = sin(q + theta);
-//      double ca = cos(alpha);
-//      double sa = sin(alpha);
-//      double a  = length;
-//      double d  = offset;
+//      const double ct = cos(q);
+//      const double st = sin(q);
 
 //      Eigen::Matrix3d M;
-//      M(0,0) = ct;
-//      M(0,1) = -st * ca;
-//      M(0,2) = st * sa;
 
-//      M(1,0) = st;
-//      M(1,1) = ct * ca;
-//      M(1,2) = -ct * sa;
+//      M(0,0) =  DH(0,0)*ct + DH(0,1)*st;
+//      M(0,1) = -DH(0,0)*st + DH(0,1)*ct;
+//      M(0,2) =  DH(0,2);
 
-//      M(2,0) = 0;
-//      M(2,1) = sa;
-//      M(2,2) = ca;
+//      M(1,0) =  DH(1,0)*ct + DH(1,1)*st;
+//      M(1,1) = -DH(1,0)*st + DH(1,1)*ct;
+//      M(1,2) =  DH(1,2);
+
+//      M(2,0) =  DH(2,0)*ct + DH(2,1)*st;
+//      M(2,1) = -DH(2,0)*st + DH(2,1)*ct;
+//      M(2,2) =  DH(2,2);
 
 //      Eigen::Vector3d position;
-//      position[0] = a * ct;
-//      position[1] = a * st;
-//      position[2] = d;
+//      position[0] =  DH(0,3);
+//      position[1] =  DH(1,3);
+//      position[2] =  DH(2,3);
+
+
+
+
+      double ct = cos(q + theta);
+      double st = sin(q + theta);
+      double ca = cos(alpha);
+      double sa = sin(alpha);
+      double a  = length;
+      double d  = offset;
+
+      Eigen::Matrix3d M;
+      M(0,0) = ct;
+      M(0,1) = -st * ca;
+      M(0,2) = st * sa;
+
+      M(1,0) = st;
+      M(1,1) = ct * ca;
+      M(1,2) = -ct * sa;
+
+      M(2,0) = 0;
+      M(2,1) = sa;
+      M(2,2) = ca;
+
+      Eigen::Vector3d position;
+      position[0] = a * ct;
+      position[1] = a * st;
+      position[2] = d;
 
       Eigen::Quaterniond orientation(M);
 

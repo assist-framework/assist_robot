@@ -13,8 +13,8 @@ def generate_launch_description():
         namespace='robot',
         output='screen',
         parameters=[
-            {'robot': 'Geomagic_driver'}
-#            {'robot': 'Dummybot'}
+#            {'robot': 'Geomagic_driver'}
+            {'robot': 'Dummybot'}
             ]
     ))
     return ld
