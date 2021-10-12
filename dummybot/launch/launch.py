@@ -8,7 +8,7 @@ def generate_launch_description():
     ld = LaunchDescription()
     ld.add_action(Node(
         package='dummybot',
-        name='defaultRobot',
+        name='dummybot',
         executable='dummybot',
         namespace='robot',
         output='screen',

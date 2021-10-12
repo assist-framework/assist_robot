@@ -14,6 +14,7 @@ def generate_launch_description():
         output='screen',
         parameters=[
             {'robot': 'Geomagic_driver'}
+#            {'robot': 'Dummybot'}
             ]
     ))
     return ld

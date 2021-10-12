@@ -55,47 +55,9 @@ struct Rigid {
         return res;
     }
 
-    void writeOpenGlMatrix(double * res) const {
-      Eigen::Matrix3d M = orientation.toRotationMatrix();
-      for (unsigned j=0;j<3;j++) {
-          res[3*4+j]=center(j);
-          res[j*4+3]=0;
-          for (unsigned i=0;i<3;i++)
-              res[i*4+j] = M(j,i);
-      }
-      res[3*4+3]=1;
-    }
 
-    static inline Rigid getLinkTransformation(double theta, double alpha, double offset, double length, double q) {
-        double ct = cos(q + theta);
-        double st = sin(q + theta);
-        double ca = cos(alpha);
-        double sa = sin(alpha);
-        double a  = length;
-        double d  = offset;
 
-        Eigen::Matrix3d M;
-        M(0,0) = ct;
-        M(0,1) = -st * ca;
-        M(0,2) = st * sa;
 
-        M(1,0) = st;
-        M(1,1) = ct * ca;
-        M(1,2) = -ct * sa;
-
-        M(2,0) = 0;
-        M(2,1) = sa;
-        M(2,2) = ca;
-
-        Eigen::Vector3d position;
-        position[0] = a * ct;
-        position[1] = a * st;
-        position[2] = d;
-
-        Eigen::Quaterniond orientation(M);
-
-        return Rigid(position,orientation);
-    }
 };
 
 }

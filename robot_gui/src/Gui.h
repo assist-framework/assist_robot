@@ -20,6 +20,7 @@
 #include <sensor_msgs/msg/joint_state.hpp>
 #include <std_msgs/msg/string.hpp>
 #include <std_msgs/msg/float64_multi_array.hpp>
+#include <RobotInterface.h>
 
 #if !defined(GLUT_WHEEL_UP)
 #  define GLUT_WHEEL_UP   3
@@ -96,6 +97,13 @@ public:
           m_actualJoints.resize(msg->data.size());
           for (unsigned i=0;i<msg->data.size();i++) m_actualJoints[i] = msg->data[i];
         });
+
+
+//        for (unsigned i=0;i<m_actualJoints.size();i++) {
+//            Rigid M1 = RobotInterface::getLinkTransformation(theta[i],alpha[i],offset[i],length[i],m_actualJoints[i]);
+
+//        }
+
 
 
 //        r_joints_pub = this->create_publisher<std_msgs::msg::Float64MultiArray>(topic_command_joint, 1);
@@ -336,6 +344,24 @@ public:
         }
     }
 
+    void writeOpenGlMatrix(Rigid R, double * res) const {
+      Eigen::Matrix3d M = R.orientation.toRotationMatrix();
+      for (unsigned j=0;j<3;j++) {
+          for (unsigned i=0;i<3;i++)
+              res[i*4+j] = M(j,i);
+      }
+
+      res[3*4+0]=R.center(0);
+      res[3*4+1]=R.center(1);
+      res[3*4+2]=R.center(2);
+
+
+      res[0*4+3]=0;
+      res[1*4+3]=0;
+      res[2*4+3]=0;
+      res[3*4+3]=1;
+    }
+
     void display() {
         double first_time = glutGet(GLUT_ELAPSED_TIME);
 
@@ -358,7 +384,7 @@ public:
 
 //        m_robot->draw();
 
-        double N[4][4];
+
         glMatrixMode(GL_MODELVIEW);
         glPushMatrix();
 
@@ -374,11 +400,24 @@ public:
 //        glEnable(GL_CULL_FACE);
 
         drawMesh(meshes[0].position,meshes[0].triangles);
-        for (unsigned i=1;i<meshes.size();i++) {
-            Rigid M1 = Rigid::getLinkTransformation(theta[i - 1],alpha[i - 1],offset[i - 1],length[i - 1],m_actualJoints[i - 1]);
-            M1.writeOpenGlMatrix((double*)N);
+        for (unsigned i=0;i<m_actualJoints.size();i++) {
+            Rigid M1 = RobotInterface::getLinkTransformation(theta[i],alpha[i],offset[i],length[i],m_actualJoints[i]);
+//            Rigid M1 = RobotInterface::getLinkTransformation(theta[i],alpha[i],offset[i],length[i],0.1);
+
+            double N[4][4];
+            writeOpenGlMatrix(M1,(double*)N);
             glMultMatrixd((double*)N);
-            drawMesh(meshes[i].position,meshes[i].triangles);
+
+//            std::cout << "[";
+//            for (unsigned k=0;k<4;k++) {
+//                for (unsigned l=0;l<4;l++) {
+//                    std::cout << N[k][l] << " ";
+//                }
+//                std::cout << ",";
+//            }
+//            std::cout << std::endl;
+
+            drawMesh(meshes[i+1].position,meshes[i+1].triangles);
         }
 
         glDisable(GL_LIGHTING);
@@ -489,13 +528,13 @@ public:
         m_minBBox = Eigen::Vector3d(std::numeric_limits<double>::max(),std::numeric_limits<double>::max(),std::numeric_limits<double>::max());
         m_maxBBox = Eigen::Vector3d(std::numeric_limits<double>::min(),std::numeric_limits<double>::min(),std::numeric_limits<double>::min());
         internalBBox(meshes[0].position,T);
-        for (unsigned i=1;i<meshes.size();i++) {
-            Rigid M1 = Rigid::getLinkTransformation(theta[i - 1],alpha[i - 1],offset[i - 1],length[i - 1],m_actualJoints[i - 1]);
+        for (unsigned i=0;i<m_actualJoints.size();i++) {
+            Rigid M1 = RobotInterface::getLinkTransformation(theta[i],alpha[i],offset[i],length[i],m_actualJoints[i]);
 
             T.center = T.center + T.orientation * M1.center;
             T.orientation = T.orientation * M1.orientation;
 
-            internalBBox(meshes[i].position,T);
+            internalBBox(meshes[i+1].position,T);
         }
     }
 
