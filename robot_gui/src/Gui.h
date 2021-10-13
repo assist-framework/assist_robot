@@ -96,9 +96,18 @@ public:
         if (rclcpp::spin_until_future_complete(node, future) != rclcpp::FutureReturnCode::SUCCESS) {
             RCLCPP_ERROR(rclcpp::get_logger("rclcpp"), "Failed to call service add_two_ints");
         }
+        readModel(future.get());
 
-//        [=](rclcpp::Client<robot_msgs::srv::RobotModel>::SharedFuture future) {
-        auto result = future.get();
+        r_joints_sub = node->create_subscription<std_msgs::msg::Float64MultiArray>(topic_robot_joint, 1,
+        [=](const std_msgs::msg::Float64MultiArray::SharedPtr msg) {
+          m_actualJoints.resize(msg->data.size());
+          for (unsigned i=0;i<msg->data.size();i++) m_actualJoints[i] = msg->data[i];
+        });
+    }
+
+    template<class MESSAGE>
+    void readModel(MESSAGE & message) {
+        auto result = message.get();
 
         m_actualJoints.resize(result->theta.size());
         for (unsigned i=0;i<m_actualJoints.size();i++) m_actualJoints[i] = 0.0;
@@ -124,12 +133,6 @@ public:
             for (unsigned j=0;j<mesh.triangles.size();j++) mesh.triangles[j] = result->meshes[i].triangles[j];
         }
 
-
-        r_joints_sub = node->create_subscription<std_msgs::msg::Float64MultiArray>(topic_robot_joint, 1,
-        [=](const std_msgs::msg::Float64MultiArray::SharedPtr msg) {
-          m_actualJoints.resize(msg->data.size());
-          for (unsigned i=0;i<msg->data.size();i++) m_actualJoints[i] = msg->data[i];
-        });
     }
 
     void internalBBox(BBox & res, const std::vector<double> & X, const Rigid & M1) {
