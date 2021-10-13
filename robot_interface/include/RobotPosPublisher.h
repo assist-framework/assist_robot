@@ -12,7 +12,8 @@ public:
 
   rclcpp::Publisher<geometry_msgs::msg::Pose>::SharedPtr p_robot_pose_pub;
 
-  RobotPosPublisher(RobotNode * node) {
+  RobotPosPublisher(RobotNode * node)
+  : m_node(node) {
     std::string topic_name = node->get_name() + std::string("/output/pos");
 //                             rclcpp::expand_topic_or_service_name("output/pos", node->get_name(), node->get_namespace());
 
@@ -28,9 +29,9 @@ public:
     Eigen::Vector3d pos = eefector.center;
     Eigen::Quaterniond quat = eefector.orientation;
 
-    msgPos.position.x=pos[0];
-    msgPos.position.y=pos[1];
-    msgPos.position.z=pos[2];
+    msgPos.position.x=pos[0] * m_node->getScale();
+    msgPos.position.y=pos[1] * m_node->getScale();
+    msgPos.position.z=pos[2] * m_node->getScale();
 
     msgPos.orientation.x=quat.x();
     msgPos.orientation.y=quat.y();
@@ -41,6 +42,9 @@ public:
   }
 
   virtual Rigid getPosition() = 0;
+
+private:
+    RobotNode * m_node;
 };
 
 }

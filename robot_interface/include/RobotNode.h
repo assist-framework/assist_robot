@@ -35,11 +35,32 @@ public:
 
         s_robot_model = this->create_service<robot_msgs::srv::RobotModel>(service_model.c_str(),std::bind(&RobotNode::sendModel,this,std::placeholders::_1,std::placeholders::_2));
 
-
-//        time
-//        std::chrono::milliseconds chrono(time);
-//        m_update_timer = create_wall_timer(chrono,std::bind(&RobotNode::timer_publish,this));
         m_update_timer = create_wall_timer(30ms,std::bind(&RobotNode::timer_publish,this));
+
+
+        this->declare_parameter("positionBase");
+        this->set_parameters({rclcpp::Parameter("positionBase", std::vector<double>({0, 0, 0, 0, 0, 0, 1}))});
+
+        this->declare_parameter<double>("scale", 1);
+    }
+
+    double getScale() {
+        double scale = 1.0;
+        this->get_parameter("scale", scale);
+        return scale;
+    }
+
+    Rigid getPositionBase() {
+        rclcpp::Parameter param;
+        this->get_parameter("positionBase", param);
+        std::vector<double> data = param.as_double_array();
+        if (data.size() != 7) {
+            std::cerr << "Error cannot read parameter positionBase " << std::endl;
+            return Rigid();
+        }
+
+        return Rigid(Eigen::Vector3d(data[0],data[1],data[2]),
+                     Eigen::Quaterniond(data[3],data[4],data[5],data[6]));
     }
 
     unsigned getSize() {

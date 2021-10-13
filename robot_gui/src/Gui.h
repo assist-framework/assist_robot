@@ -76,7 +76,7 @@ public:
     rclcpp::Client<robot_msgs::srv::RobotModel>::SharedPtr s_client;
     rclcpp::Subscription<std_msgs::msg::Float64MultiArray>::SharedPtr r_joints_sub;
 
-    Robot(const char * robot, rclcpp::Node * node) {
+    Robot(const char * robot, std::shared_ptr<rclcpp::Node> node) {
         std::string topic_robot_model = std::string("/") + robot + std::string("/model");
         std::string topic_robot_joint = std::string("/") + robot + std::string("/output/joint");
 
@@ -92,31 +92,35 @@ public:
           RCLCPP_INFO(rclcpp::get_logger("rclcpp"), "service " +  topic_robot_model + " not available, waiting again...");
         }
 
-        s_client->async_send_request(request,
-        [=](rclcpp::Client<robot_msgs::srv::RobotModel>::SharedFuture future) {
-            auto result = future.get();
+        auto future = s_client->async_send_request(request);
+        if (rclcpp::spin_until_future_complete(node, future) != rclcpp::FutureReturnCode::SUCCESS) {
+            RCLCPP_ERROR(rclcpp::get_logger("rclcpp"), "Failed to call service add_two_ints");
+        }
 
-            m_actualJoints.resize(result->theta.size());
-            theta.resize(result->theta.size());
-            alpha.resize(result->alpha.size());
-            offset.resize(result->offset.size());
-            length.resize(result->length.size());
+//        [=](rclcpp::Client<robot_msgs::srv::RobotModel>::SharedFuture future) {
+        auto result = future.get();
 
-            for (unsigned i=0;i<theta.size();i++) theta[i] = result->theta[i];
-            for (unsigned i=0;i<alpha.size();i++) alpha[i] = result->alpha[i];
-            for (unsigned i=0;i<offset.size();i++) offset[i] = result->offset[i];
-            for (unsigned i=0;i<length.size();i++) length[i] = result->length[i];
+        m_actualJoints.resize(result->theta.size());
+        theta.resize(result->theta.size());
+        alpha.resize(result->alpha.size());
+        offset.resize(result->offset.size());
+        length.resize(result->length.size());
 
-            meshes.resize(result->meshes.size());
-            for (unsigned i=0;i<result->meshes.size();i++) {
-                Mesh & mesh = meshes[i];
-                mesh.position.resize(result->meshes[i].position.size());
-                mesh.triangles.resize(result->meshes[i].triangles.size());
+        for (unsigned i=0;i<theta.size();i++) theta[i] = result->theta[i];
+        for (unsigned i=0;i<alpha.size();i++) alpha[i] = result->alpha[i];
+        for (unsigned i=0;i<offset.size();i++) offset[i] = result->offset[i];
+        for (unsigned i=0;i<length.size();i++) length[i] = result->length[i];
 
-                for (unsigned j=0;j<mesh.position.size();j++) mesh.position[j] = result->meshes[i].position[j];
-                for (unsigned j=0;j<mesh.triangles.size();j++) mesh.triangles[j] = result->meshes[i].triangles[j];
-            }
-        });
+        meshes.resize(result->meshes.size());
+        for (unsigned i=0;i<result->meshes.size();i++) {
+            Mesh & mesh = meshes[i];
+            mesh.position.resize(result->meshes[i].position.size());
+            mesh.triangles.resize(result->meshes[i].triangles.size());
+
+            for (unsigned j=0;j<mesh.position.size();j++) mesh.position[j] = result->meshes[i].position[j];
+            for (unsigned j=0;j<mesh.triangles.size();j++) mesh.triangles[j] = result->meshes[i].triangles[j];
+        }
+
 
         r_joints_sub = node->create_subscription<std_msgs::msg::Float64MultiArray>(topic_robot_joint, 1,
         [=](const std_msgs::msg::Float64MultiArray::SharedPtr msg) {
@@ -128,8 +132,7 @@ public:
     void internalBBox(BBox & res, const std::vector<double> & X, const Rigid & M1) {
         for (unsigned j=0;j<X.size();j+=3) {
             Eigen::Vector3d pos(X[j],X[j+1],X[j+2]);
-            Eigen::Vector3d pos_robot_frame = M1.orientation * pos + M1.center;
-            res.include(pos_robot_frame);
+            res.include(M1.orientation * pos + M1.center);
         }
     }
 
@@ -169,6 +172,8 @@ public:
     }
 
     void draw() {
+        if (meshes.empty()) return;
+
         glMatrixMode(GL_MODELVIEW);
         glPushMatrix();
 
@@ -182,21 +187,9 @@ public:
         meshes[0].draw();
         for (unsigned i=0;i<m_actualJoints.size();i++) {
             Rigid M1 = RobotInterface::getLinkTransformation(theta[i],alpha[i],offset[i],length[i],m_actualJoints[i]);
-//            Rigid M1 = RobotInterface::getLinkTransformation(theta[i],alpha[i],offset[i],length[i],0.1);
-
             double N[4][4];
             writeOpenGlMatrix(M1,(double*)N);
             glMultMatrixd((double*)N);
-
-//            std::cout << "[";
-//            for (unsigned k=0;k<4;k++) {
-//                for (unsigned l=0;l<4;l++) {
-//                    std::cout << N[k][l] << " ";
-//                }
-//                std::cout << ",";
-//            }
-//            std::cout << std::endl;
-
             meshes[i+1].draw();
         }
 
@@ -216,21 +209,12 @@ private:
     Eigen::VectorXd m_actualJoints;
 };
 
-class Gui : public rclcpp::Node {
+class Gui {
 public:
 
-//    rclcpp::Publisher<std_msgs::msg::Float64MultiArray>::SharedPtr r_joints_pub;
-
-    Gui(const char * name, std::vector<const char *> robots, const rclcpp::NodeOptions &options) : Node(name,options) {
-
-        for (unsigned i=0;i<robots.size();i++) {
-            Robot r(robots[i],this);
-            m_robots.push_back(r);
-            m_BBox.include(r.computeBBox());
-        }
-
-        for (unsigned i=0;i<m_robots.size();i++) {
-        }
+    void addRobot(std::shared_ptr<Robot> r) {
+        m_robots.push_back(r);
+        m_BBox.include(r->computeBBox());
     }
 
     void initVisual() {
@@ -410,9 +394,7 @@ public:
 
         glClear ( GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT );
 
-        for (unsigned i=0;i<m_robots.size();i++) {
-            m_robots[i].draw();
-        }
+        for (unsigned i=0;i<m_robots.size();i++) m_robots[i]->draw();
 
         glColor3f(1.0,0.0,1.0);
         glBegin(GL_LINES);
@@ -510,7 +492,7 @@ private:
     Eigen::Vector3d m_light0_position;
     Eigen::Vector3d m_light1_position;
     BBox m_BBox;
-    std::vector<Robot> m_robots;
+    std::vector<std::shared_ptr<Robot> > m_robots;
 };
 
 }
