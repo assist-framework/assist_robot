@@ -16,7 +16,8 @@ public:
 
   static inline Rigid directModel(const Model * M,const Joint & q) {
       Rigid T = Rigid(Eigen::Vector3d(0,0,0), Eigen::Quaterniond(1,0,0,0));
-      for (unsigned i = 0; i < q.size(); i++) T *= RobotInterface::getLinkTransformation(M->getTheta(i),
+      for (unsigned i = 0; i < q.size(); i++) T *= RobotInterface::getLinkTransformation(M->isModified(),
+                                                                                         M->getTheta(i),
                                                                                          M->getAlpha(i),
                                                                                          M->getOffset(i),
                                                                                          M->getLength(i),
@@ -24,7 +25,7 @@ public:
       return T;
   }
 
-  static inline Rigid getLinkTransformation(double theta, double alpha, double offset, double length, double q) {
+  static inline Rigid getLinkTransformation(bool mod, double theta, double alpha, double offset, double length, double q) {
 //      Eigen::Matrix4d DH = compute_dh_Matrix(theta,alpha,offset,length);
 
       const double dh_ct = cos(theta);
@@ -38,51 +39,63 @@ public:
       const double st = sin(q);
 
       Eigen::Matrix3d M;
-
-      M(0,0) =  dh_ct*ct + (-dh_st*dh_ca)*st;
-      M(0,1) = -dh_ct*st + (-dh_st*dh_ca)*ct;
-      M(0,2) =  dh_st*dh_sa;
-
-      M(1,0) =  dh_st*ct + (dh_ct*dh_ca)*st;
-      M(1,1) = -dh_st*st + (dh_ct*dh_ca)*ct;
-      M(1,2) = -dh_ct*dh_sa;
-
-      M(2,0) =  0*ct + dh_sa*st;
-      M(2,1) = -0*st + dh_sa*ct;
-      M(2,2) =  dh_ca;
-
       Eigen::Vector3d position;
-      position[0] =  dh_a*dh_ct;
-      position[1] =  dh_a*dh_st;
-      position[2] =  dh_d;
 
+      if (! mod) { //// THIS IS THE NORMAL VERSION OF DH
+        M(0,0) =  dh_ct*ct + (-dh_st*dh_ca)*st;
+        M(0,1) = -dh_ct*st + (-dh_st*dh_ca)*ct;
+        M(0,2) =  dh_st*dh_sa;
 
+        M(1,0) =  dh_st*ct + (dh_ct*dh_ca)*st;
+        M(1,1) = -dh_st*st + (dh_ct*dh_ca)*ct;
+        M(1,2) = -dh_ct*dh_sa;
 
+        M(2,0) =  0*ct + dh_sa*st;
+        M(2,1) = -0*st + dh_sa*ct;
+        M(2,2) =  dh_ca;
 
-//      double ct = cos(q) * cos(theta) - sin(q) * sin(theta);
-//      double st = sin(q) * sin(theta) + cos(q) * sin(theta);
-//      double ca = cos(alpha);
-//      double sa = sin(alpha);
-//      double a  = length;
-//      double d  = offset;
+        position[0] =  dh_a*dh_ct;
+        position[1] =  dh_a*dh_st;
+        position[2] =  dh_d;
+      } else { //// THIS IS THE MODIFIED VERSION OF DH
+        M(0,0) =   ct*dh_ct - st*dh_st;
+        M(0,1) = -(st * dh_ct + dh_st*ct) * dh_ca;
+        M(0,2) =  (st * dh_ct + dh_st*ct) * dh_sa;
 
-//      Eigen::Matrix3d M;
-//      M(0,0) = ct;
-//      M(0,1) = -st * ca;
-//      M(0,2) = st * sa;
+        M(1,0) = st * dh_ct + dh_st*ct;
+        M(1,1) =  (ct*dh_ct - st*dh_st) * dh_ca;
+        M(1,2) = -(ct*dh_ct - st*dh_st) * dh_sa;
 
-//      M(1,0) = st;
-//      M(1,1) = ct * ca;
-//      M(1,2) = -ct * sa;
+        M(2,0) = 0;
+        M(2,1) = dh_sa;
+        M(2,2) = dh_ca;
+
+        position[0] = dh_d * (ct * dh_ct - st * dh_st);
+        position[1] = dh_d * (st * dh_ct + dh_st * ct);
+        position[2] = dh_a;
+      }
+
+      ///THE FOLLOWING IS EQUIVALENT TO THE PREVIOUS ONE BUT MORE EFFICIENT ==> IT SHOULD BE THE FINAL CODE
+
+//      double dhm_ct = cos(q + theta);
+//      double dhm_st = sin(q + theta);
+
+//      M(0,0) = dhm_ct;
+//      M(0,1) = -dhm_st * dh_ca;
+//      M(0,2) = dhm_st * dh_sa;
+
+//      M(1,0) = dhm_st;
+//      M(1,1) = dhm_ct * dh_ca;
+//      M(1,2) = -dhm_ct * dh_sa;
 
 //      M(2,0) = 0;
-//      M(2,1) = sa;
-//      M(2,2) = ca;
+//      M(2,1) = dh_sa;
+//      M(2,2) = dh_ca;
 
-//      Eigen::Vector3d position;
-//      position[0] = a * ct;
-//      position[1] = a * st;
-//      position[2] = d;
+//      position[0] = dh_d * dhm_ct;
+//      position[1] = dh_d * dhm_st;
+//      position[2] = dh_a;
+
 
       Eigen::Quaterniond orientation(M);
 

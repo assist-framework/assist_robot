@@ -19,7 +19,7 @@ public:
   , RobotJointSuscripter(this)
   , RobotPosSuscripter(this) {
       m_actualJoints.resize(getSize());
-
+      for (unsigned i=0;i<getSize();i++) m_actualJoints[i] = 0.0;
   }
 
   void movePosition(const Eigen::Vector3d& targetPosition, const Eigen::Quaterniond& targetOrientation) override {

@@ -11,6 +11,10 @@ public:
       return 6;
     }
 
+    bool isModified() const override {
+        return true;
+    }
+
     double getTheta(int i) const override {
       constexpr static double Theta[6] = {0.0, -M_PI / 2, M_PI / 2, 0.0, 0.0, 0.0};
       return Theta[i];

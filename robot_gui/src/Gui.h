@@ -101,6 +101,9 @@ public:
         auto result = future.get();
 
         m_actualJoints.resize(result->theta.size());
+        for (unsigned i=0;i<m_actualJoints.size();i++) m_actualJoints[i] = 0.0;
+
+        modified = result->modified;
         theta.resize(result->theta.size());
         alpha.resize(result->alpha.size());
         offset.resize(result->offset.size());
@@ -142,7 +145,7 @@ public:
         Rigid T;
         internalBBox(res,meshes[0].position,T);
         for (unsigned i=0;i<m_actualJoints.size();i++) {
-            Rigid M1 = RobotInterface::getLinkTransformation(theta[i],alpha[i],offset[i],length[i],m_actualJoints[i]);
+            Rigid M1 = RobotInterface::getLinkTransformation(modified,theta[i],alpha[i],offset[i],length[i],m_actualJoints[i]);
 
             T.center = T.center + T.orientation * M1.center;
             T.orientation = T.orientation * M1.orientation;
@@ -186,7 +189,7 @@ public:
 
         meshes[0].draw();
         for (unsigned i=0;i<m_actualJoints.size();i++) {
-            Rigid M1 = RobotInterface::getLinkTransformation(theta[i],alpha[i],offset[i],length[i],m_actualJoints[i]);
+            Rigid M1 = RobotInterface::getLinkTransformation(modified,theta[i],alpha[i],offset[i],length[i],m_actualJoints[i]);
             double N[4][4];
             writeOpenGlMatrix(M1,(double*)N);
             glMultMatrixd((double*)N);
@@ -199,7 +202,7 @@ public:
 
 private:
 
-
+    bool modified;
     std::vector<double> theta;
     std::vector<double> alpha;
     std::vector<double> offset;

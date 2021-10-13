@@ -3,6 +3,7 @@
 
 std_msgs/Header header
 ---
+bool modified
 float32[] theta
 float32[] alpha
 float32[] offset

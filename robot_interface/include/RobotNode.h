@@ -104,6 +104,7 @@ private:
     }
 
     void sendModel(const std::shared_ptr<robot_msgs::srv::RobotModel::Request> /*request*/, std::shared_ptr<robot_msgs::srv::RobotModel::Response> msgModel) {
+      msgModel->modified=m_model->isModified();
       for (unsigned i=0;i<m_model->getSize();i++) {
           msgModel->theta.push_back(m_model->getTheta(i));
           msgModel->alpha.push_back(m_model->getAlpha(i));

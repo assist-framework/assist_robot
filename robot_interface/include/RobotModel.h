@@ -27,6 +27,9 @@ struct ModelMesh {
 class Model {
 public:
 
+  //Temporary function to change the behavior if the denhavit is modified
+  virtual bool isModified() const = 0;
+
   virtual double getTheta(int i) const = 0;
 
   virtual double getAlpha(int i) const = 0;
