@@ -31,28 +31,56 @@ namespace robot {
 
 using namespace std::chrono_literals;
 
-class Gui : public rclcpp::Node {
+struct BBox {
+    Eigen::Vector3d minBBox;
+    Eigen::Vector3d maxBBox;
+
+    BBox() {
+        minBBox = Eigen::Vector3d(std::numeric_limits<double>::max(),std::numeric_limits<double>::max(),std::numeric_limits<double>::max());
+        maxBBox = Eigen::Vector3d(std::numeric_limits<double>::min(),std::numeric_limits<double>::min(),std::numeric_limits<double>::min());
+    }
+
+    void include (double x,double y,double z) {
+        if (minBBox[0]>x) minBBox[0] = x;
+        if (minBBox[1]>y) minBBox[1] = y;
+        if (minBBox[2]>z) minBBox[2] = z;
+
+        if (maxBBox[0]<x) maxBBox[0] = x;
+        if (maxBBox[1]<y) maxBBox[1] = y;
+        if (maxBBox[2]<z) maxBBox[2] = z;
+    }
+
+    void include(const Eigen::Vector3d & P) {
+        include(P[0],P[1],P[2]);
+    }
+
+    void include(const BBox & bbox) {
+        include(bbox.minBBox);
+        include(bbox.maxBBox);
+    }
+};
+
+class Mesh {
+public:
+    std::vector<double> position;
+    std::vector<unsigned> triangles;
+
+    void draw () {
+        glVertexPointer(3, GL_DOUBLE, 0, &position[0]);
+        glDrawElements(GL_TRIANGLES, triangles.size(), GL_UNSIGNED_INT, &triangles[0]);
+    }
+};
+
+class Robot {
 public:
     rclcpp::Client<robot_msgs::srv::RobotModel>::SharedPtr s_client;
     rclcpp::Subscription<std_msgs::msg::Float64MultiArray>::SharedPtr r_joints_sub;
 
-//    rclcpp::Publisher<std_msgs::msg::Float64MultiArray>::SharedPtr r_joints_pub;
-
-    Gui(const char * name, const char * robot, const rclcpp::NodeOptions &options) : Node(name,options) {
-//        this->declare_parameter<std::string>("robot","defaultRobot");
-//        std::string robot = get_parameter("robot").as_string();
-
-//        this->declare_parameter<std::string>("model","defaultRobot");
-//        std::string model = get_parameter("model").as_string();
-
-//        this->declare_parameter<std::string>("joint_command","defaultRobot");
-//        std::string joint_command = get_parameter("joint_command").as_string();
-
+    Robot(const char * robot, rclcpp::Node * node) {
         std::string topic_robot_model = std::string("/") + robot + std::string("/model");
         std::string topic_robot_joint = std::string("/") + robot + std::string("/output/joint");
-//        std::string topic_command_joint = joint_command + std::string("___input_joint");
 
-        s_client = this->create_client<robot_msgs::srv::RobotModel>(topic_robot_model);
+        s_client = node->create_client<robot_msgs::srv::RobotModel>(topic_robot_model);
 
         auto request = std::make_shared<robot_msgs::srv::RobotModel::Request>();
 
@@ -81,37 +109,133 @@ public:
 
             meshes.resize(result->meshes.size());
             for (unsigned i=0;i<result->meshes.size();i++) {
-                robot::Gui::Mesh & mesh = meshes[i];
+                Mesh & mesh = meshes[i];
                 mesh.position.resize(result->meshes[i].position.size());
                 mesh.triangles.resize(result->meshes[i].triangles.size());
 
                 for (unsigned j=0;j<mesh.position.size();j++) mesh.position[j] = result->meshes[i].position[j];
                 for (unsigned j=0;j<mesh.triangles.size();j++) mesh.triangles[j] = result->meshes[i].triangles[j];
             }
-
-            computeBBox();
         });
 
-        r_joints_sub = this->create_subscription<std_msgs::msg::Float64MultiArray>(topic_robot_joint, 1,
+        r_joints_sub = node->create_subscription<std_msgs::msg::Float64MultiArray>(topic_robot_joint, 1,
         [=](const std_msgs::msg::Float64MultiArray::SharedPtr msg) {
           m_actualJoints.resize(msg->data.size());
           for (unsigned i=0;i<msg->data.size();i++) m_actualJoints[i] = msg->data[i];
         });
+    }
+
+    void internalBBox(BBox & res, const std::vector<double> & X, const Rigid & M1) {
+        for (unsigned j=0;j<X.size();j+=3) {
+            Eigen::Vector3d pos(X[j],X[j+1],X[j+2]);
+            Eigen::Vector3d pos_robot_frame = M1.orientation * pos + M1.center;
+            res.include(pos_robot_frame);
+        }
+    }
+
+    BBox computeBBox() {
+        BBox res;
+
+        Rigid T;
+        internalBBox(res,meshes[0].position,T);
+        for (unsigned i=0;i<m_actualJoints.size();i++) {
+            Rigid M1 = RobotInterface::getLinkTransformation(theta[i],alpha[i],offset[i],length[i],m_actualJoints[i]);
+
+            T.center = T.center + T.orientation * M1.center;
+            T.orientation = T.orientation * M1.orientation;
+
+            internalBBox(res,meshes[i+1].position,T);
+        }
+
+        return res;
+    }
+
+    void writeOpenGlMatrix(Rigid R, double * res) const {
+      Eigen::Matrix3d M = R.orientation.toRotationMatrix();
+      for (unsigned j=0;j<3;j++) {
+          for (unsigned i=0;i<3;i++)
+              res[i*4+j] = M(j,i);
+      }
+
+      res[3*4+0]=R.center(0);
+      res[3*4+1]=R.center(1);
+      res[3*4+2]=R.center(2);
 
 
-//        for (unsigned i=0;i<m_actualJoints.size();i++) {
-//            Rigid M1 = RobotInterface::getLinkTransformation(theta[i],alpha[i],offset[i],length[i],m_actualJoints[i]);
+      res[0*4+3]=0;
+      res[1*4+3]=0;
+      res[2*4+3]=0;
+      res[3*4+3]=1;
+    }
 
-//        }
+    void draw() {
+        glMatrixMode(GL_MODELVIEW);
+        glPushMatrix();
+
+        //  glDisable(GL_LIGHTING);
+        glEnable(GL_LIGHTING);
+//        glEnable(GL_CULL_FACE);
+//        glDisable(GL_LIGHTING);
+//        glDisable(GL_CULL_FACE);
+        glColor3f(1.0,1.0,1.0);
+
+        meshes[0].draw();
+        for (unsigned i=0;i<m_actualJoints.size();i++) {
+            Rigid M1 = RobotInterface::getLinkTransformation(theta[i],alpha[i],offset[i],length[i],m_actualJoints[i]);
+//            Rigid M1 = RobotInterface::getLinkTransformation(theta[i],alpha[i],offset[i],length[i],0.1);
+
+            double N[4][4];
+            writeOpenGlMatrix(M1,(double*)N);
+            glMultMatrixd((double*)N);
+
+//            std::cout << "[";
+//            for (unsigned k=0;k<4;k++) {
+//                for (unsigned l=0;l<4;l++) {
+//                    std::cout << N[k][l] << " ";
+//                }
+//                std::cout << ",";
+//            }
+//            std::cout << std::endl;
+
+            meshes[i+1].draw();
+        }
+
+        glPopMatrix();
+//        glDisable(GL_LIGHTING);
+    }
+
+private:
 
 
+    std::vector<double> theta;
+    std::vector<double> alpha;
+    std::vector<double> offset;
+    std::vector<double> length;
+    std::vector<Mesh> meshes;
 
-//        r_joints_pub = this->create_publisher<std_msgs::msg::Float64MultiArray>(topic_command_joint, 1);
+    Eigen::VectorXd m_actualJoints;
+};
+
+class Gui : public rclcpp::Node {
+public:
+
+//    rclcpp::Publisher<std_msgs::msg::Float64MultiArray>::SharedPtr r_joints_pub;
+
+    Gui(const char * name, std::vector<const char *> robots, const rclcpp::NodeOptions &options) : Node(name,options) {
+
+        for (unsigned i=0;i<robots.size();i++) {
+            Robot r(robots[i],this);
+            m_robots.push_back(r);
+            m_BBox.include(r.computeBBox());
+        }
+
+        for (unsigned i=0;i<m_robots.size();i++) {
+        }
     }
 
     void initVisual() {
-        Eigen::Vector3d min = m_minBBox;// = box.getMinBBox();
-        Eigen::Vector3d max = m_maxBBox;// = box.getMaxBBox();
+        Eigen::Vector3d min = m_BBox.minBBox;// = box.getMinBBox();
+        Eigen::Vector3d max = m_BBox.maxBBox;// = box.getMaxBBox();
 
         double simulation_size = (max-min).norm();
         Eigen::Vector3d simulation_center = (min + max) * 0.5f;
@@ -243,86 +367,6 @@ public:
         else if (m_camera_mode == 2) zoomCamera(dx,dy);
     }
 
-
-//    unsigned switcase = 0;
-//    int mult_theta[6] = {0,0,0,5,5,5} ;
-//    int mult_alpha[6] = {0,-5,0,5,-5,5} ;
-////    int mult_offset[6] = {0,0,0,133,0,0} ;
-////    int mult_length[6] = {0,0,133,0,0,0} ;
-
-
-//    void doJob(char key, char c, int id, int inc) {
-//        if (key == c) {
-//            if (switcase == 0) mult_theta[id] += inc;
-//            else if (switcase == 1) mult_alpha[id] += inc;
-////            else if (switcase == 2) mult_offset[id] += inc;
-////            else if (switcase == 3) mult_length[id] += inc;
-//        }
-//    }
-
-    void keyboard(unsigned char key, int /*x*/, int /*y*/) {
-//        if (key=='0' ) switcase = 0;
-//        if (key=='1' ) switcase = 1;
-//        if (key=='2' ) switcase = 2;
-//        if (key=='3' ) switcase = 3;
-
-//        doJob(key,'a',0,1);
-//        doJob(key,'q',0,-1);
-
-//        doJob(key,'z',1,1);
-//        doJob(key,'s',1,-1);
-
-//        doJob(key,'e',2,1);
-//        doJob(key,'d',2,-1);
-
-//        doJob(key,'r',3,1);
-//        doJob(key,'f',3,-1);
-
-//        doJob(key,'t',4,1);
-//        doJob(key,'g',4,-1);
-
-//        doJob(key,'y',5,1);
-//        doJob(key,'h',5,-1);
-
-//        if (switcase == 0) std::cout << "****CHANGE THETA****" << std::endl;
-//        else if (switcase == 1) std::cout << "****CHANGE ALPHA****" << std::endl;
-
-//        std::cout << "mult_theta = " << mult_theta[0] << " " << mult_theta[1] << " "<< mult_theta[2] << " "<< mult_theta[3] << " "<< mult_theta[4] << " "<< mult_theta[5] << std::endl;
-//        std::cout << "mult_alpha = " << mult_alpha[0] << " " << mult_alpha[1] << " "<< mult_alpha[2] << " "<< mult_alpha[3] << " "<< mult_alpha[4] << " "<< mult_alpha[5] << std::endl;
-
-//        for (unsigned i=0;i<6;i++) {
-//            theta[i] = mult_theta[i] * M_PI/10.0;
-//            alpha[i] = mult_alpha[i] * M_PI/10.0;
-//        }
-
-
-
-
-//        if (key>='1' && key<'1'+m_actualJoints.size()) {
-//            std_msgs::msg::Float64MultiArray msgJoint;
-
-//            msgJoint.data.resize(m_actualJoints.size());
-//            for(unsigned i=0;i<m_actualJoints.size();i++) msgJoint.data[i]=m_actualJoints[i];
-//            msgJoint.data[key-'1']-=0.2;
-
-//            r_joints_pub->publish(msgJoint);
-//        }
-
-    }
-
-    void special(int key, int /*x*/, int /*y*/) {
-//        if (key>=GLUT_KEY_F1 && key<GLUT_KEY_F1+m_actualJoints.size()) {
-//            std_msgs::msg::Float64MultiArray msgJoint;
-
-//            msgJoint.data.resize(m_actualJoints.size());
-//            for(unsigned i=0;i<m_actualJoints.size();i++) msgJoint.data[i]=m_actualJoints[i];
-//            msgJoint.data[key-GLUT_KEY_F1]+=0.2;
-
-//            r_joints_pub->publish(msgJoint);
-//        }
-
-    }
-
     void mouse(int button, int state, int x, int y) {
         m_camera_mode = -1;
         motion(x,y);
@@ -344,23 +388,7 @@ public:
         }
     }
 
-    void writeOpenGlMatrix(Rigid R, double * res) const {
-      Eigen::Matrix3d M = R.orientation.toRotationMatrix();
-      for (unsigned j=0;j<3;j++) {
-          for (unsigned i=0;i<3;i++)
-              res[i*4+j] = M(j,i);
-      }
 
-      res[3*4+0]=R.center(0);
-      res[3*4+1]=R.center(1);
-      res[3*4+2]=R.center(2);
-
-
-      res[0*4+3]=0;
-      res[1*4+3]=0;
-      res[2*4+3]=0;
-      res[3*4+3]=1;
-    }
 
     void display() {
         double first_time = glutGet(GLUT_ELAPSED_TIME);
@@ -382,59 +410,16 @@ public:
 
         glClear ( GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT );
 
-//        m_robot->draw();
-
-
-        glMatrixMode(GL_MODELVIEW);
-        glPushMatrix();
-
-        glColor3f(1.0,1.0,1.0);
-
-        auto drawMesh = [=](const std::vector<double> & X,std::vector<unsigned> & T) {
-            glVertexPointer(3, GL_DOUBLE, 0, &X[0]);
-            glDrawElements(GL_TRIANGLES, T.size(), GL_UNSIGNED_INT, &T[0]);
-        };
-
-        //  glDisable(GL_LIGHTING);
-        glEnable(GL_LIGHTING);
-//        glEnable(GL_CULL_FACE);
-
-        drawMesh(meshes[0].position,meshes[0].triangles);
-        for (unsigned i=0;i<m_actualJoints.size();i++) {
-            Rigid M1 = RobotInterface::getLinkTransformation(theta[i],alpha[i],offset[i],length[i],m_actualJoints[i]);
-//            Rigid M1 = RobotInterface::getLinkTransformation(theta[i],alpha[i],offset[i],length[i],0.1);
-
-            double N[4][4];
-            writeOpenGlMatrix(M1,(double*)N);
-            glMultMatrixd((double*)N);
-
-//            std::cout << "[";
-//            for (unsigned k=0;k<4;k++) {
-//                for (unsigned l=0;l<4;l++) {
-//                    std::cout << N[k][l] << " ";
-//                }
-//                std::cout << ",";
-//            }
-//            std::cout << std::endl;
-
-            drawMesh(meshes[i+1].position,meshes[i+1].triangles);
+        for (unsigned i=0;i<m_robots.size();i++) {
+            m_robots[i].draw();
         }
 
-        glDisable(GL_LIGHTING);
-//        glDisable(GL_CULL_FACE);
-
-        glPopMatrix();
-
-
-        glDisable(GL_LIGHTING);
         glColor3f(1.0,0.0,1.0);
         glBegin(GL_LINES);
         glLineWidth(5);
 
-//        const Eigen::Vector3d & min = s_robot->d_bbox.getValue().getMinBBox();
-//        const Eigen::Vector3d & max = s_robot->d_bbox.getValue().getMaxBBox();
-        Eigen::Vector3d min = m_minBBox;// = box.getMinBBox();
-        Eigen::Vector3d max = m_maxBBox;// = box.getMaxBBox();
+        Eigen::Vector3d min = m_BBox.minBBox;// = box.getMinBBox();
+        Eigen::Vector3d max = m_BBox.maxBBox;// = box.getMaxBBox();
 
         glVertex3d(min[0],min[1],min[2]);
         glVertex3d(min[0],min[1],max[2]);
@@ -493,8 +478,8 @@ public:
 
     void reshape(int w, int h) {
 //        DrawBBox box = m_robot->getDrawBBox();
-        const Eigen::Vector3d min = m_minBBox;// = box.getMinBBox();
-        const Eigen::Vector3d max = m_maxBBox;// = box.getMaxBBox();
+        const Eigen::Vector3d min = m_BBox.minBBox;// = box.getMinBBox();
+        const Eigen::Vector3d max = m_BBox.maxBBox;// = box.getMaxBBox();
 
         double simulation_size = (max-min).norm();
 
@@ -508,35 +493,7 @@ public:
         glMatrixMode   ( GL_MODELVIEW );  // Select The Model View Matrix
     }
 
-    void computeBBox() {
-        auto internalBBox = [=](const std::vector<double> & X, const Rigid & M1) {
-            for (unsigned j=0;j<X.size();j+=3) {
-                Eigen::Vector3d pos(X[j],X[j+1],X[j+2]);
-                Eigen::Vector3d pos_robot_frame = M1.orientation * pos + M1.center;
 
-                if (m_minBBox[0]>pos_robot_frame[0]) m_minBBox[0] = pos_robot_frame[0];
-                if (m_minBBox[1]>pos_robot_frame[1]) m_minBBox[1] = pos_robot_frame[1];
-                if (m_minBBox[2]>pos_robot_frame[2]) m_minBBox[2] = pos_robot_frame[2];
-
-                if (m_maxBBox[0]<pos_robot_frame[0]) m_maxBBox[0] = pos_robot_frame[0];
-                if (m_maxBBox[1]<pos_robot_frame[1]) m_maxBBox[1] = pos_robot_frame[1];
-                if (m_maxBBox[2]<pos_robot_frame[2]) m_maxBBox[2] = pos_robot_frame[2];
-            }
-        };
-
-        Rigid T;
-        m_minBBox = Eigen::Vector3d(std::numeric_limits<double>::max(),std::numeric_limits<double>::max(),std::numeric_limits<double>::max());
-        m_maxBBox = Eigen::Vector3d(std::numeric_limits<double>::min(),std::numeric_limits<double>::min(),std::numeric_limits<double>::min());
-        internalBBox(meshes[0].position,T);
-        for (unsigned i=0;i<m_actualJoints.size();i++) {
-            Rigid M1 = RobotInterface::getLinkTransformation(theta[i],alpha[i],offset[i],length[i],m_actualJoints[i]);
-
-            T.center = T.center + T.orientation * M1.center;
-            T.orientation = T.orientation * M1.orientation;
-
-            internalBBox(meshes[i+1].position,T);
-        }
-    }
 
 
 
@@ -552,23 +509,8 @@ private:
     int m_window_height = 600;
     Eigen::Vector3d m_light0_position;
     Eigen::Vector3d m_light1_position;
-
-    struct Mesh {
-        std::vector<double> position;
-        std::vector<unsigned> triangles;
-    };
-
-    std::vector<double> theta;
-    std::vector<double> alpha;
-    std::vector<double> offset;
-    std::vector<double> length;
-    std::vector<Mesh> meshes;
-
-    Eigen::VectorXd m_actualJoints;
-
-    Eigen::Vector3d m_minBBox;
-    Eigen::Vector3d m_maxBBox;
-
+    BBox m_BBox;
+    std::vector<Robot> m_robots;
 };
 
 }

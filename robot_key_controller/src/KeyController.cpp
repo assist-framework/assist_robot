@@ -5,7 +5,7 @@ int main(int argc, char* argv[]) {
     rclcpp::NodeOptions options;
 
     if (argc != 2) {
-        std::cerr << "You need to specify the robot to draw" << std::endl;
+        std::cerr << "You need to specify the robot to listen" << std::endl;
         return 0;
     }
 
