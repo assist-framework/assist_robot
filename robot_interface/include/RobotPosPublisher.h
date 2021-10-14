@@ -29,9 +29,9 @@ public:
     Eigen::Vector3d pos = eefector.center;
     Eigen::Quaterniond quat = eefector.orientation;
 
-    msgPos.position.x=pos[0] * m_node->getScale();
-    msgPos.position.y=pos[1] * m_node->getScale();
-    msgPos.position.z=pos[2] * m_node->getScale();
+    msgPos.position.x=pos[0];
+    msgPos.position.y=pos[1];
+    msgPos.position.z=pos[2];
 
     msgPos.orientation.x=quat.x();
     msgPos.orientation.y=quat.y();

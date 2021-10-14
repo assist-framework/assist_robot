@@ -38,17 +38,17 @@ public:
         m_update_timer = create_wall_timer(30ms,std::bind(&RobotNode::timer_publish,this));
 
 
-        this->declare_parameter("positionBase");
-        this->set_parameters({rclcpp::Parameter("positionBase", std::vector<double>({0, 0, 0, 0, 0, 0, 1}))});
+//        this->declare_parameter("positionBase");
+//        this->set_parameters({rclcpp::Parameter("positionBase", std::vector<double>({0, 0, 0, 0, 0, 0, 1}))});
 
-        this->declare_parameter<double>("scale", 1);
+//        this->declare_parameter<double>("scale", 1);
     }
 
-    double getScale() {
-        double scale = 1.0;
-        this->get_parameter("scale", scale);
-        return scale;
-    }
+//    double getScale() {
+//        double scale = 1.0;
+//        this->get_parameter("scale", scale);
+//        return scale;
+//    }
 
     Rigid getPositionBase() {
         rclcpp::Parameter param;
