@@ -28,12 +28,19 @@ file(GLOB_RECURSE SOURCE_FILES
     "src/*.cpp"
 )
 
-find_package(rclcpp REQUIRED)
-find_package(ros2_lib REQUIRED)
-
 add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES})
-ament_target_dependencies(${PROJECT_NAME} ${required_dependencies})
 target_link_libraries(${PROJECT_NAME} )
+
+target_include_directories(${PROJECT_NAME} PUBLIC
+    "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src>"
+    "$<INSTALL_INTERFACE:src>"
+)
+
+ament_target_dependencies(${PROJECT_NAME} ${required_dependencies})
+ament_export_targets(${PROJECT_NAME}Targets HAS_LIBRARY_TARGET)
+ament_export_dependencies(${required_dependencies})
+
+
 
 install(
   DIRECTORY src/
@@ -48,8 +55,5 @@ install(
   RUNTIME DESTINATION bin
   INCLUDES DESTINATION src
 )
-
-
-ament_export_dependencies(${required_dependencies})
 
 ament_auto_package()
