@@ -86,6 +86,9 @@ public:
         draw_mesh(0);
         for (unsigned i=0;i<MODEL::size();i++) {
             Rigid M1 = directModel(d_actualJoints.getValue());
+
+//            std::cout << i << "=" << M1.orientation.x() << " "<< M1.orientation.y() << " "<< M1.orientation.z() << " "<< M1.orientation.w() << std::endl;
+
             double N[4][4];
             writeOpenGlMatrix(M1,(double*)N);
             glMultMatrixd((double*)N);
@@ -107,7 +110,6 @@ public:
       res[3*4+1]=R.center(1);
       res[3*4+2]=R.center(2);
 
-
       res[0*4+3]=0;
       res[1*4+3]=0;
       res[2*4+3]=0;
@@ -116,7 +118,7 @@ public:
 
     inline Rigid directModel(const Joint & q) {
         Rigid T = Rigid(Eigen::Vector3d(0,0,0), Eigen::Quaterniond(1,0,0,0));
-        for (unsigned i = 0; i < q.size(); i++) T *= RobotInterface::getLinkTransformation(MODEL::getTheta(i),
+        for (unsigned i = 0; i < MODEL::size(); i++) T *= RobotInterface::getLinkTransformation(MODEL::getTheta(i),
                                                                                            MODEL::getAlpha(i),
                                                                                            MODEL::getOffset(i),
                                                                                            MODEL::getLength(i),
@@ -125,6 +127,7 @@ public:
     }
 
     inline Rigid getLinkTransformation(double theta, double alpha, double offset, double length, double q) {
+        std::cout << theta << " " << alpha << " " << offset << " " << length << " " << q << std::endl;
       const double dh_ct = cos(theta);
       const double dh_st = sin(theta);
       const double dh_ca = cos(alpha);
@@ -193,8 +196,19 @@ public:
 //      position[1] = dh_d * dhm_st;
 //      position[2] = dh_a;
 
+//      for (unsigned j=0;j<3;j++) {
+//          for (unsigned i=0;i<3;i++)
+//              std::cout << M(j,i) << " ";
+//          std::cout << std::endl;
+//      }
+
+//      std::cout << std::endl;
+//      std::cout << std::endl;
 
       Eigen::Quaterniond orientation(M);
+
+      std::cout << orientation.x() << " "<< orientation.y() << " "<< orientation.z() << " "<< orientation.w() << std::endl;
+
       return Rigid(position,orientation);
   }
 
@@ -237,7 +251,7 @@ public:
           Eigen::VectorXd mdq = invJ * Fx;  // mdq = -dq
 
           int disp = 0;
-          for (unsigned i = 0; i < q.size(); ++i) {
+          for (unsigned i = 0; i < MODEL::size(); ++i) {
               if (d_jointDof.getValue()[i]) {
                   q[i] -= mdq(disp++);
               }
@@ -260,7 +274,7 @@ private:
   inline Eigen::MatrixXd jacobian(const Joint & q, const Eigen::Vector3d& eePosition, const Eigen::Quaterniond & eeOrientation) {
       int JLin = 0, JCol = 0;
 
-      for (unsigned i = 0; i < q.size(); ++i) {
+      for (unsigned i = 0; i < MODEL::size(); ++i) {
           if (d_targetDof.getValue()[i]) ++JLin;
           if (d_jointDof.getValue()[i]) ++JCol;
       }
@@ -268,14 +282,14 @@ private:
 
       // End Effector
       Joint q2;
-      for (unsigned i = 0; i < q.size(); i++) q2[i] = q[i];
+      for (unsigned i = 0; i < MODEL::size(); i++) q2[i] = q[i];
 
 //      double dx = 0.001;
 //      this->get_parameter("dx", dx);
 
       // Loop to implement next column of J
       int j0 = 0;
-      for (unsigned j = 0; j < q.size(); ++j) {
+      for (unsigned j = 0; j < MODEL::size(); ++j) {
           if (d_jointDof.getValue()[j]) {
               q2[j] += d_dx.getValue();
               Rigid eeRigid = directModel(q2);
@@ -325,7 +339,7 @@ private:
 
   inline Eigen::VectorXd eigenVector(const Eigen::Vector3d& T, const Eigen::Quaterniond & R) {
       int JLin = 0;
-      for (unsigned i = 0; i < d_targetDof.getValue().size(); ++i) {
+      for (unsigned i = 0; i < MODEL::size(); ++i) {
           if (d_targetDof.getValue()[i]) JLin++;
       }
 
