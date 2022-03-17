@@ -8,7 +8,6 @@
 #include <ros2_robot/mrv1a/mesh4.h>
 #include <ros2_robot/mrv1a/mesh5.h>
 #include <ros2_robot/mrv1a/mesh6.h>
-#include <ros2_robot/RobotModel.h>
 
 namespace ros2::robot {
 

@@ -3,8 +3,8 @@
 #include <Eigen/Core>
 #include <Eigen/Dense>
 #include <Eigen/Geometry>
-#include <ros2_robot/Rigid.h>
 #include <sofa/core/objectmodel/BaseObject.h>
+#include <sofa/type/RigidTypes.h>
 #include <GL/gl.h>
 
 namespace ros2::robot {
@@ -15,6 +15,11 @@ public:
     typedef sofa::type::Vec<MODEL::size(),double> Joint;
     typedef sofa::type::Vec<6,bool> TargetDof;
     typedef sofa::type::Vec<MODEL::size(),bool> JointDof;
+
+    typedef sofa::type::Vector3 Vector3;
+    typedef sofa::type::Rigid3dTypes Rigid;
+    typedef sofa::type::Quatd Quat;
+    typedef sofa::type::Mat3x3d Matrix3d;
 
     sofa::Data<unsigned> d_maxIt;
     sofa::Data<double> d_translationError;
@@ -42,8 +47,8 @@ public:
         unsigned szX = MODEL::getMeshPositionSize(meshId);
 
         for (unsigned j=0;j<szX;j+=3) {
-            Eigen::Vector3d pos(X[j],X[j+1],X[j+2]);
-            Eigen::Vector3d pos_in_space = M1.orientation * pos + M1.center;
+            Vector3 pos(X[j],X[j+1],X[j+2]);
+            Vector3 pos_in_space = M1.getOrientation().rotate(pos) + M1.getCenter();
             res.include(sofa::type::Vector3(pos_in_space[0],pos_in_space[1],pos_in_space[2]));
         }
     }
@@ -55,8 +60,8 @@ public:
         for (unsigned i=0;i<MODEL::size();i++) {
             Rigid M1 = directModel(d_actualJoints.getValue());
 
-            T.center = T.center + T.orientation * M1.center;
-            T.orientation = T.orientation * M1.orientation;
+            T.getCenter() = T.getCenter() + T.getOrientation().rotate(M1.getCenter());
+            T.getOrientation() = T.getOrientation() * M1.getOrientation();
 
             internalBBox(bbox,i+1,T);
         }
@@ -85,9 +90,7 @@ public:
 
         draw_mesh(0);
         for (unsigned i=0;i<MODEL::size();i++) {
-            Rigid M1 = directModel(d_actualJoints.getValue());
-
-//            std::cout << i << "=" << M1.orientation.x() << " "<< M1.orientation.y() << " "<< M1.orientation.z() << " "<< M1.orientation.w() << std::endl;
+            Rigid M1 = RobotInterface::getLinkTransformation(i,d_actualJoints.getValue()[i]);
 
             double N[4][4];
             writeOpenGlMatrix(M1,(double*)N);
@@ -100,15 +103,17 @@ public:
     }
 
     void writeOpenGlMatrix(Rigid R, double * res) const {
-      Eigen::Matrix3d M = R.orientation.toRotationMatrix();
+      Matrix3d M;
+      R.getOrientation().toMatrix(M);
+
       for (unsigned j=0;j<3;j++) {
           for (unsigned i=0;i<3;i++)
               res[i*4+j] = M(j,i);
       }
 
-      res[3*4+0]=R.center(0);
-      res[3*4+1]=R.center(1);
-      res[3*4+2]=R.center(2);
+      res[3*4+0]=R.getCenter()[0];
+      res[3*4+1]=R.getCenter()[1];
+      res[3*4+2]=R.getCenter()[2];
 
       res[0*4+3]=0;
       res[1*4+3]=0;
@@ -117,17 +122,20 @@ public:
     }
 
     inline Rigid directModel(const Joint & q) {
-        Rigid T = Rigid(Eigen::Vector3d(0,0,0), Eigen::Quaterniond(1,0,0,0));
-        for (unsigned i = 0; i < MODEL::size(); i++) T *= RobotInterface::getLinkTransformation(MODEL::getTheta(i),
-                                                                                           MODEL::getAlpha(i),
-                                                                                           MODEL::getOffset(i),
-                                                                                           MODEL::getLength(i),
-                                                                                           q[i]);
+        Rigid T = Rigid(Vector3(0,0,0), Quat(0,0,0,1));
+        for (unsigned i = 0; i < MODEL::size(); i++) {
+            T *= RobotInterface::getLinkTransformation(i,q[i]);
+        }
+
         return T;
     }
 
-    inline Rigid getLinkTransformation(double theta, double alpha, double offset, double length, double q) {
-        std::cout << theta << " " << alpha << " " << offset << " " << length << " " << q << std::endl;
+    inline Rigid getLinkTransformation(unsigned i, double q) {
+      double theta = MODEL::getTheta(i);
+      double alpha = MODEL::getAlpha(i);
+      double offset = MODEL::getOffset(i);
+      double length = MODEL::getLength(i);
+
       const double dh_ct = cos(theta);
       const double dh_st = sin(theta);
       const double dh_ca = cos(alpha);
@@ -138,8 +146,8 @@ public:
       const double ct = cos(q);
       const double st = sin(q);
 
-      Eigen::Matrix3d M;
-      Eigen::Vector3d position;
+      Matrix3d M;
+      Vector3 position;
 
       if (! MODEL::isModified()) { //// THIS IS THE NORMAL VERSION OF DH
         M(0,0) =  dh_ct*ct + (-dh_st*dh_ca)*st;
@@ -205,19 +213,18 @@ public:
 //      std::cout << std::endl;
 //      std::cout << std::endl;
 
-      Eigen::Quaterniond orientation(M);
-
-      std::cout << orientation.x() << " "<< orientation.y() << " "<< orientation.z() << " "<< orientation.w() << std::endl;
+      Quat orientation;
+      orientation.fromMatrix(M);
 
       return Rigid(position,orientation);
   }
 
-  Joint iterativeInverseModel(const Eigen::Vector3d& targetPosition, const Eigen::Quaterniond& targetOrientation,Joint q) {
+  Joint iterativeInverseModel(const Vector3 & targetPosition, const Quat & targetOrientation, const Joint & q_param) {
       unsigned it     = 0;
       double tr_error = 0.0;
       double rotError = 0.0;
 
-      Eigen::Quaterniond invTargetOrientation = targetOrientation.inverse();
+      Quat invTargetOrientation = targetOrientation.inverse();
 
 //      unsigned maxIt = 100;
 //      this->get_parameter("maxIteration", maxIt);
@@ -228,16 +235,18 @@ public:
 //      double rotationError = 0.0001;
 //      this->get_parameter("rotationError", rotationError);
 
+      Joint q = q_param;
+
       while (it < d_maxIt.getValue()) {
           Rigid eeRigid = directModel(q);
-          Eigen::Vector3d eePosition = eeRigid.center;
-          Eigen::Quaterniond eeOrientation = eeRigid.orientation;
+          Vector3 eePosition = eeRigid.getCenter();
+          Quat eeOrientation = eeRigid.getOrientation();
 
           // Error calculations:
-          Eigen::Vector3d trError = targetPosition - eePosition;
+          Vector3 trError = targetPosition - eePosition;
           tr_error      = trError.norm();
           // tr_error= computeTranslationError(trError, targetDof);
-          Eigen::Quaterniond rot_error = eeOrientation * invTargetOrientation;
+          Quat rot_error = eeOrientation * invTargetOrientation;
           rotError       = computeRotationError(rot_error);
 
           if (tr_error < d_translationError.getValue() && rotError < d_rotationError.getValue()) return q;
@@ -271,7 +280,7 @@ private:
    * Finite differences Jacobian computation
    * @return Jacobian Matrix dx/dq
    */
-  inline Eigen::MatrixXd jacobian(const Joint & q, const Eigen::Vector3d& eePosition, const Eigen::Quaterniond & eeOrientation) {
+  inline Eigen::MatrixXd jacobian(const Joint & q, const Vector3 & eePosition, const Quat & eeOrientation) {
       int JLin = 0, JCol = 0;
 
       for (unsigned i = 0; i < MODEL::size(); ++i) {
@@ -293,11 +302,11 @@ private:
           if (d_jointDof.getValue()[j]) {
               q2[j] += d_dx.getValue();
               Rigid eeRigid = directModel(q2);
-              Eigen::Vector3d ee_pos  = eeRigid.center;
-              Eigen::Quaterniond ee_Quat = eeRigid.orientation;
+              Vector3 ee_pos  = eeRigid.getCenter();
+              Quat ee_Quat = eeRigid.getOrientation();
 
-              Eigen::Vector3d trans_error = eePosition - ee_pos;
-              Eigen::Quaterniond rot_error = ee_Quat * eeOrientation.inverse();
+              Vector3 trans_error = eePosition - ee_pos;
+              Quat rot_error = ee_Quat * eeOrientation.inverse();
 
               Eigen::VectorXd jline = eigenVector(trans_error, rot_error);
 
@@ -312,7 +321,7 @@ private:
       return J;
   }
 
-  inline double computeTranslationError(const Eigen::Vector3d& v, const TargetDof & targetDof) {
+  inline double computeTranslationError(const Vector3 & v, const TargetDof & targetDof) {
       double t = 0.0;
       if (targetDof[0]) t += v[0] * v[0];
       if (targetDof[1]) t += v[1] * v[1];
@@ -320,8 +329,8 @@ private:
       return t;
   }
 
-  inline double computeRotationError(const Eigen::Quaterniond& R) {
-      Eigen::Vector3d euler = toEulerVector(R);
+  inline double computeRotationError(const Quat & R) {
+      Vector3 euler = toEulerVector(R);
 
       double d0 = (d_targetDof.getValue()[3]) ? cos(euler[0]) : 1.0;
       double d1 = (d_targetDof.getValue()[4]) ? cos(euler[1]) : 1.0;
@@ -337,7 +346,7 @@ private:
       return acos(a);
   }
 
-  inline Eigen::VectorXd eigenVector(const Eigen::Vector3d& T, const Eigen::Quaterniond & R) {
+  inline Eigen::VectorXd eigenVector(const Vector3 & T, const Quat & R) {
       int JLin = 0;
       for (unsigned i = 0; i < MODEL::size(); ++i) {
           if (d_targetDof.getValue()[i]) JLin++;
@@ -350,7 +359,7 @@ private:
       if (d_targetDof.getValue()[1]) Fx(i0++) = T[1];
       if (d_targetDof.getValue()[2]) Fx(i0++) = T[2];
 
-      Eigen::Vector3d euler = toEulerVector(R);
+      Vector3 euler = toEulerVector(R);
 
       if (d_targetDof.getValue()[3]) Fx(i0++) = euler[0];
       if (d_targetDof.getValue()[4]) Fx(i0++) = euler[1];
@@ -359,17 +368,17 @@ private:
       return Fx;
   }
 
-  inline Eigen::Vector3d toEulerVector(const Eigen::Quaterniond & Q) {
-      Eigen::Quaterniond q = Q;
+  inline Vector3 toEulerVector(const Quat & Q) {
+      Quat q = Q;
       q.normalize();
 
       // Cancel numerical drifting by clamping on [-1 ; 1]
-      double y = std::max(double(-1.0), std::min(double(1.0), double(2.)*(q.w()*q.y() - q.z()*q.x())));
+      double y = std::max(double(-1.0), std::min(double(1.0), double(2.)*(q[0]*q[1] - q[2]*q[3])));
 
-      Eigen::Vector3d vEuler;
-      vEuler[0] = atan2(2*(q.w()*q.x() + q.y()*q.z()) , (1-2*(q.x()*q.x() + q.y()*q.y())));   //roll
+      Vector3 vEuler;
+      vEuler[0] = atan2(2*(q[0]*q[3] + q[1]*q[2]) , (1-2*(q[3]*q[3] + q[1]*q[1])));   //roll
       vEuler[1] = asin(y); // pitch
-      vEuler[2] = atan2(2*(q.w()*q.z() + q.x()*q.y()) , (1-2*(q.y()*q.y() + q.z()*q.z())));   //yaw
+      vEuler[2] = atan2(2*(q[0]*q[2] + q[3]*q[1]) , (1-2*(q[1]*q[1] + q[2]*q[2])));   //yaw
       return vEuler;
   }
 

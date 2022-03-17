@@ -247,10 +247,7 @@ public:
         m_targetJoints = actualJoints;
     }
 
-    void movePosition(const Eigen::Vector3d& targetPosition, const Eigen::Quaterniond& targetOrientation) {
-        RobotInterface::TargetDof targetDof(6,true);
-        RobotInterface::JointDof jointDof(6,true);
-
+    void movePosition(const Vector3 & targetPosition, const Quat & targetOrientation) {
         RobotInterface::Joint toMove = iterativeInverseModel(targetPosition,targetOrientation,d_actualJoints.getValue());
 
         moveJoint(toMove);
