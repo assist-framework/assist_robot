@@ -114,7 +114,7 @@ public:
       res[3*4+3]=1;
     }
 
-    static inline Rigid directModel(const Joint & q) {
+    inline Rigid directModel(const Joint & q) {
         Rigid T = Rigid(Eigen::Vector3d(0,0,0), Eigen::Quaterniond(1,0,0,0));
         for (unsigned i = 0; i < q.size(); i++) T *= RobotInterface::getLinkTransformation(MODEL::getTheta(i),
                                                                                            MODEL::getAlpha(i),
@@ -124,7 +124,7 @@ public:
         return T;
     }
 
-    static inline Rigid getLinkTransformation(double theta, double alpha, double offset, double length, double q) {
+    inline Rigid getLinkTransformation(double theta, double alpha, double offset, double length, double q) {
       const double dh_ct = cos(theta);
       const double dh_st = sin(theta);
       const double dh_ca = cos(alpha);
@@ -298,7 +298,7 @@ private:
       return J;
   }
 
-  static inline double computeTranslationError(const Eigen::Vector3d& v, const TargetDof & targetDof) {
+  inline double computeTranslationError(const Eigen::Vector3d& v, const TargetDof & targetDof) {
       double t = 0.0;
       if (targetDof[0]) t += v[0] * v[0];
       if (targetDof[1]) t += v[1] * v[1];
@@ -345,7 +345,7 @@ private:
       return Fx;
   }
 
-  static inline Eigen::Vector3d toEulerVector(const Eigen::Quaterniond & Q) {
+  inline Eigen::Vector3d toEulerVector(const Eigen::Quaterniond & Q) {
       Eigen::Quaterniond q = Q;
       q.normalize();
 
@@ -359,7 +359,7 @@ private:
       return vEuler;
   }
 
-  static inline Eigen::MatrixXd pinv(const Eigen::MatrixXd& J) {
+  inline Eigen::MatrixXd pinv(const Eigen::MatrixXd& J) {
       size_t non_redundant_dofs = std::min(J.rows(), J.cols());
       Eigen::JacobiSVD<Eigen::MatrixXd> svd;
       svd.compute(J, Eigen::ComputeThinU | Eigen::ComputeThinV);
