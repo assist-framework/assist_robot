@@ -3,8 +3,6 @@
 
 namespace sofa::ros2_robot {
 
-SOFA_DECL_CLASS(URDFLoader)
-
 int URDFLoaderClass = core::RegisterObject("URDFLoader")
 .add<URDFLoader>();
 
