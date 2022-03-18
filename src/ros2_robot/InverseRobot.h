@@ -6,11 +6,12 @@
 #include <sofa/core/objectmodel/BaseObject.h>
 #include <sofa/type/RigidTypes.h>
 #include <GL/gl.h>
+#include <sofa/core/objectmodel/DataCallback.h>
 
 namespace ros2::robot {
 
 template<class MODEL>
-class RobotInterface : public sofa::core::objectmodel::BaseObject {
+class InverseRobot : public sofa::core::objectmodel::BaseObject {
 public:
     typedef sofa::type::Vec<MODEL::size(),double> Joint;
     typedef sofa::type::Vec<6,bool> TargetDof;
@@ -29,102 +30,41 @@ public:
     sofa::Data<sofa::type::Vec<6,bool> > d_targetDof;
     sofa::Data<sofa::type::Vec<MODEL::size(),bool> > d_jointDof;
 
-    sofa::Data<Joint> d_actualJoints;
+    sofa::Data<Joint> d_inJoints;
+    sofa::Data<Rigid> d_inPosition;
+    sofa::Data<Joint> d_outJoints;
 
-    RobotInterface()
+    sofa::core::objectmodel::DataCallback c_joint;
+
+    InverseRobot()
     : d_maxIt(initData(&d_maxIt, (unsigned) 100, "maxIteration", "max Iteration for inverse model"))
     , d_translationError(initData(&d_translationError, 0.001, "translationError", "Translation error for inverse model"))
     , d_rotationError(initData(&d_rotationError, 0.0001, "rotationError", "Rotation error for inverse model"))
     , d_dx(initData(&d_dx, 0.001, "dx", "Dx used to build the Jacobian"))
-    , d_targetDof(initData(&d_jointDof, sofa::type::Vec<6,bool>(true), "targetDof", "Target Dofs"))
-    , d_jointDof(initData(&d_jointDof, sofa::type::Vec<MODEL::size(),bool>(true), "jointDof", "Joint Dofs"))
-    , d_actualJoints(initData(&d_actualJoints, "actualJoints", "Actual Joints of the robot"))
-    {}
+    , d_targetDof(initData(&d_targetDof, sofa::type::Vec<6,bool>(true), "targetDof", "Target Dofs"))
+    , d_jointDof(initData(&d_jointDof, sofa::type::Vec<MODEL::size(),bool>(true), "jointDof", "Target Dofs"))
+    , d_inJoints(initData(&d_inJoints, Joint(), "inJoint", "Joint input (used ad initialization)"))
+    , d_inPosition(initData(&d_inPosition, Rigid(), "inPos", "Joint Dofs"))
+    , d_outJoints(initData(&d_outJoints, Joint(), "outJoint", "Joint Dofs"))
+    {
+        c_joint.addInput(&d_inPosition);
+        c_joint.addCallback(std::bind(&InverseRobot::updateJoints,this));
+    }
 
+    void updateJoints() {
+        Joint inJoint = d_inJoints.getValue();
+        Rigid inPos = d_inPosition.getValue();
 
-    void internalBBox(sofa::type::BoundingBox & res, unsigned meshId, const Rigid & M1) {
-        const double * X = MODEL::getMeshPositions(meshId);
-        unsigned szX = MODEL::getMeshPositionSize(meshId);
-
-        for (unsigned j=0;j<szX;j+=3) {
-            Vector3 pos(X[j],X[j+1],X[j+2]);
-            Vector3 pos_in_space = M1.getOrientation().rotate(pos) + M1.getCenter();
-            res.include(sofa::type::Vector3(pos_in_space[0],pos_in_space[1],pos_in_space[2]));
+        if (iterativeInverseModel(inPos.getCenter(),inPos.getOrientation(),inJoint)) {
+            d_inJoints.setValue(inJoint);
+            d_outJoints.setValue(inJoint);
         }
-    }
-
-    void computeBBox(sofa::type::BoundingBox & bbox) override {
-        Rigid T;
-
-        internalBBox(bbox,0,T);
-        for (unsigned i=0;i<MODEL::size();i++) {
-            Rigid M1 = directModel(d_actualJoints.getValue());
-
-            T.getCenter() = T.getCenter() + T.getOrientation().rotate(M1.getCenter());
-            T.getOrientation() = T.getOrientation() * M1.getOrientation();
-
-            internalBBox(bbox,i+1,T);
-        }
-    }
-
-    void draw_mesh(unsigned meshId) {
-        const double * position = MODEL::getMeshPositions(meshId);
-        unsigned ntriangles = MODEL::getMeshTriangleSize(meshId);
-        const unsigned * triangles = MODEL::getMeshTriangles(meshId);
-
-        glVertexPointer(3, GL_DOUBLE, 0, position);
-        glDrawElements(GL_TRIANGLES, ntriangles, GL_UNSIGNED_INT, triangles);
-    }
-
-    void draw(const sofa::core::visual::VisualParams * /*flag*/) override {
-        glMatrixMode(GL_MODELVIEW);
-        glPushMatrix();
-
-//          glDisable(GL_LIGHTING);
-//        glEnable(GL_LIGHTING);
-//        glEnable(GL_CULL_FACE);
-//        glDisable(GL_LIGHTING);
-//        glDisable(GL_CULL_FACE);
-
-        glColor3f(1.0,1.0,1.0);
-
-        draw_mesh(0);
-        for (unsigned i=0;i<MODEL::size();i++) {
-            Rigid M1 = RobotInterface::getLinkTransformation(i,d_actualJoints.getValue()[i]);
-
-            double N[4][4];
-            writeOpenGlMatrix(M1,(double*)N);
-            glMultMatrixd((double*)N);
-            draw_mesh(i+1);
-        }
-
-        glPopMatrix();
-//        glDisable(GL_LIGHTING);
-    }
-
-    void writeOpenGlMatrix(Rigid R, double * res) const {
-      Matrix3d M;
-      R.getOrientation().toMatrix(M);
-
-      for (unsigned j=0;j<3;j++) {
-          for (unsigned i=0;i<3;i++)
-              res[i*4+j] = M(j,i);
-      }
-
-      res[3*4+0]=R.getCenter()[0];
-      res[3*4+1]=R.getCenter()[1];
-      res[3*4+2]=R.getCenter()[2];
-
-      res[0*4+3]=0;
-      res[1*4+3]=0;
-      res[2*4+3]=0;
-      res[3*4+3]=1;
     }
 
     inline Rigid directModel(const Joint & q) {
         Rigid T = Rigid(Vector3(0,0,0), Quat(0,0,0,1));
         for (unsigned i = 0; i < MODEL::size(); i++) {
-            T *= RobotInterface::getLinkTransformation(i,q[i]);
+            T *= getLinkTransformation(i,q[i]);
         }
 
         return T;
@@ -219,7 +159,7 @@ public:
       return Rigid(position,orientation);
   }
 
-  Joint iterativeInverseModel(const Vector3 & targetPosition, const Quat & targetOrientation, const Joint & q_param) {
+  bool iterativeInverseModel(const Vector3 & targetPosition, const Quat & targetOrientation, Joint & q) {
       unsigned it     = 0;
       double tr_error = 0.0;
       double rotError = 0.0;
@@ -235,8 +175,6 @@ public:
 //      double rotationError = 0.0001;
 //      this->get_parameter("rotationError", rotationError);
 
-      Joint q = q_param;
-
       while (it < d_maxIt.getValue()) {
           Rigid eeRigid = directModel(q);
           Vector3 eePosition = eeRigid.getCenter();
@@ -249,7 +187,7 @@ public:
           Quat rot_error = eeOrientation * invTargetOrientation;
           rotError       = computeRotationError(rot_error);
 
-          if (tr_error < d_translationError.getValue() && rotError < d_rotationError.getValue()) return q;
+          if (tr_error < d_translationError.getValue() && rotError < d_rotationError.getValue()) return true;
 
           // Jacobian Computation:
           Eigen::MatrixXd J    = jacobian(q, eePosition, eeOrientation);
@@ -267,10 +205,10 @@ public:
           }
           it++;
       }
+
       // q = old_q;
       std::cerr << "No convergence after " << it << " of iterations of inverse model, TranslationError = " << tr_error << "   rot Error = " << rotError << std::endl;
-
-      return q;
+      return false;
   }
 
 
