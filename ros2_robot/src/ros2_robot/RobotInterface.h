@@ -9,9 +9,11 @@
 
 namespace ros2::robot {
 
-template<class MODEL>
+template<class TMODEL>
 class RobotInterface : public sofa::core::objectmodel::BaseObject {
 public:
+    typedef TMODEL MODEL;
+
     typedef sofa::type::Vec<MODEL::size(),double> Joint;
     typedef sofa::type::Vec<6,bool> TargetDof;
     typedef sofa::type::Vec<MODEL::size(),bool> JointDof;

@@ -24,7 +24,8 @@ public:
     typedef sofa::type::Quatd Quat;
     typedef sofa::type::Mat3x3d Matrix3d;
 
-    virtual const Joint & getJoints() const = 0;
+    RobotViewer(ROBOT * robot)
+    : sofa::core::visual::TVisualModel<ROBOT>(robot) {}
 
     void internalBBox(sofa::type::BoundingBox & res, unsigned meshId, const Rigid & M1) {
         const double * X = MODEL_MESH::getMeshPositions(meshId);
@@ -37,12 +38,12 @@ public:
         }
     }
 
-    void computeBBox(sofa::type::BoundingBox & bbox) override {
+    virtual void computeBBox(ROBOT * robot, sofa::type::BoundingBox & bbox) override {
         Rigid T;
 
         internalBBox(bbox,0,T);
         for (unsigned i=0;i<MODEL::size();i++) {
-            Rigid M1 = directModel(getJoints());
+            Rigid M1 = robot->directModel(robot->getJoints());
 
             T.getCenter() = T.getCenter() + T.getOrientation().rotate(M1.getCenter());
             T.getOrientation() = T.getOrientation() * M1.getOrientation();
@@ -60,7 +61,7 @@ public:
         glDrawElements(GL_TRIANGLES, ntriangles, GL_UNSIGNED_INT, triangles);
     }
 
-    void draw(const sofa::core::visual::VisualParams * /*flag*/) override {
+    virtual void draw(ROBOT * robot, const sofa::core::visual::VisualParams * /*flag*/) override {
         glMatrixMode(GL_MODELVIEW);
         glPushMatrix();
 
@@ -74,7 +75,7 @@ public:
 
         draw_mesh(0);
         for (unsigned i=0;i<MODEL::size();i++) {
-            Rigid M1 = getLinkTransformation(i,getJoints()[i]);
+            Rigid M1 = robot->getLinkTransformation(i,robot->getJoints()[i]);
 
             double N[4][4];
             M1.writeOpenGlMatrix((double*)N);
