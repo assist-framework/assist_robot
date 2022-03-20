@@ -1,17 +1,16 @@
-#pragma once
+ #pragma once
 
 #include <Eigen/Core>
 #include <Eigen/Dense>
 #include <Eigen/Geometry>
 #include <sofa/core/objectmodel/BaseObject.h>
 #include <sofa/type/RigidTypes.h>
-#include <GL/gl.h>
 #include <sofa/core/objectmodel/DataCallback.h>
 
 namespace ros2::robot {
 
 template<class MODEL>
-class RobotViewer : public sofa::core::objectmodel::BaseObject {
+class RobotInterface : public sofa::core::objectmodel::BaseObject {
 public:
     typedef sofa::type::Vec<MODEL::size(),double> Joint;
     typedef sofa::type::Vec<6,bool> TargetDof;
@@ -22,69 +21,9 @@ public:
     typedef sofa::type::Quatd Quat;
     typedef sofa::type::Mat3x3d Matrix3d;
 
+    SOFA_CLASS(SOFA_TEMPLATE(RobotInterface,MODEL),sofa::core::objectmodel::BaseObject);
+
     virtual const Joint & getJoints() const = 0;
-
-    void internalBBox(sofa::type::BoundingBox & res, unsigned meshId, const Rigid & M1) {
-        const double * X = MODEL::getMeshPositions(meshId);
-        unsigned szX = MODEL::getMeshPositionSize(meshId);
-
-        for (unsigned j=0;j<szX;j+=3) {
-            Vector3 pos(X[j],X[j+1],X[j+2]);
-            Vector3 pos_in_space = M1.getOrientation().rotate(pos) + M1.getCenter();
-            res.include(sofa::type::Vector3(pos_in_space[0],pos_in_space[1],pos_in_space[2]));
-        }
-    }
-
-    void computeBBox(sofa::type::BoundingBox & bbox) override {
-        Rigid T;
-
-        internalBBox(bbox,0,T);
-        for (unsigned i=0;i<MODEL::size();i++) {
-            Rigid M1 = directModel(getJoints());
-
-            T.getCenter() = T.getCenter() + T.getOrientation().rotate(M1.getCenter());
-            T.getOrientation() = T.getOrientation() * M1.getOrientation();
-
-            internalBBox(bbox,i+1,T);
-        }
-    }
-
-    void draw_mesh(unsigned meshId) {
-        const double * position = MODEL::getMeshPositions(meshId);
-        unsigned ntriangles = MODEL::getMeshTriangleSize(meshId);
-        const unsigned * triangles = MODEL::getMeshTriangles(meshId);
-
-        glVertexPointer(3, GL_DOUBLE, 0, position);
-        glDrawElements(GL_TRIANGLES, ntriangles, GL_UNSIGNED_INT, triangles);
-    }
-
-    void draw(const sofa::core::visual::VisualParams * /*flag*/) override {
-        glMatrixMode(GL_MODELVIEW);
-        glPushMatrix();
-
-//          glDisable(GL_LIGHTING);
-        glEnable(GL_LIGHTING);
-//        glEnable(GL_CULL_FACE);
-//        glDisable(GL_LIGHTING);
-//        glDisable(GL_CULL_FACE);
-
-        glColor3f(1.0,1.0,1.0);
-
-        draw_mesh(0);
-        for (unsigned i=0;i<MODEL::size();i++) {
-            Rigid M1 = getLinkTransformation(i,getJoints()[i]);
-
-            double N[4][4];
-            M1.writeOpenGlMatrix((double*)N);
-            glMultMatrixd((double*)N);
-            draw_mesh(i+1);
-        }
-
-        glPopMatrix();
-//        glDisable(GL_LIGHTING);
-    }
-
-
 
     inline Rigid directModel(const Joint & q) {
         Rigid T = Rigid(Vector3(0,0,0), Quat(0,0,0,1));
@@ -183,7 +122,6 @@ public:
 
       return Rigid(position,orientation);
   }
-
 };
 
 }
