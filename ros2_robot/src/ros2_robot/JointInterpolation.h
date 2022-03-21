@@ -4,7 +4,7 @@
 #include <sofa/core/objectmodel/DataFileName.h>
 #include <sofa/core/objectmodel/DataCallback.h>
 
-namespace sofa::ros2_robot {
+namespace sofa::robot {
 
 template<int SIZE>
 class JointInterpolation : public core::objectmodel::BaseObject {
