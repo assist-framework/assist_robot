@@ -160,21 +160,11 @@ public:
   }
 
   bool iterativeInverseModel(const Vector3 & targetPosition, const Quat & targetOrientation, Joint & q) {
-      unsigned it     = 0;
-      double tr_error = 0.0;
-      double rotError = 0.0;
 
       Quat invTargetOrientation = targetOrientation.inverse();
 
-//      unsigned maxIt = 100;
-//      this->get_parameter("maxIteration", maxIt);
-
-//      double translationError = 0.001;
-//      this->get_parameter("epsilon", translationError);
-
-//      double rotationError = 0.0001;
-//      this->get_parameter("rotationError", rotationError);
-
+      double tr_error,rotError;
+      unsigned it = 0;
       while (it < d_maxIt.getValue()) {
           Rigid eeRigid = directModel(q);
           Vector3 eePosition = eeRigid.getCenter();
@@ -182,10 +172,10 @@ public:
 
           // Error calculations:
           Vector3 trError = targetPosition - eePosition;
-          tr_error      = trError.norm();
-          // tr_error= computeTranslationError(trError, targetDof);
+          tr_error = trError.norm();
+//          tr_error= computeTranslationError(trError, targetDof);
           Quat rot_error = eeOrientation * invTargetOrientation;
-          rotError       = computeRotationError(rot_error);
+          rotError = computeRotationError(rot_error);
 
           if (tr_error < d_translationError.getValue() && rotError < d_rotationError.getValue()) return true;
 
@@ -237,25 +227,25 @@ private:
       // Loop to implement next column of J
       int j0 = 0;
       for (unsigned j = 0; j < MODEL::size(); ++j) {
-          if (d_jointDof.getValue()[j]) {
-              q2[j] += d_dx.getValue();
-              Rigid eeRigid = directModel(q2);
-              Vector3 ee_pos  = eeRigid.getCenter();
-              Quat ee_Quat = eeRigid.getOrientation();
+          if (! d_jointDof.getValue()[j]) continue;
+          q2[j] += d_dx.getValue();
+          Rigid eeRigid = directModel(q2);
+          Vector3 ee_pos  = eeRigid.getCenter();
+          Quat ee_Quat = eeRigid.getOrientation();
 
-              Vector3 trans_error = eePosition - ee_pos;
-              Quat rot_error = ee_Quat * eeOrientation.inverse();
+          Vector3 trans_error = eePosition - ee_pos;
+          Quat rot_error = ee_Quat * eeOrientation.inverse();
 
-              Eigen::VectorXd jline = eigenVector(trans_error, rot_error);
+          Eigen::VectorXd jline = eigenVector(trans_error, rot_error);
 
-              for (int i = 0; i < JLin; ++i) {
-                  J(i, j0) = jline(i) / d_dx.getValue();
-              }
-
-              q2[j] = q[j];
-              ++j0;
+          for (int i = 0; i < JLin; ++i) {
+              J(i, j0) = jline(i) / d_dx.getValue();
           }
+
+          q2[j] = q[j];
+          ++j0;
       }
+
       return J;
   }
 
@@ -268,20 +258,24 @@ private:
   }
 
   inline double computeRotationError(const Quat & R) {
-      Vector3 euler = toEulerVector(R);
+      Vector3 euler = R.toEulerVector();
 
-      double d0 = (d_targetDof.getValue()[3]) ? cos(euler[0]) : 1.0;
-      double d1 = (d_targetDof.getValue()[4]) ? cos(euler[1]) : 1.0;
-      double d2 = (d_targetDof.getValue()[5]) ? cos(euler[2]) : 1.0;
+      double error = 0.0;
+      if (d_targetDof.getValue()[3]) error += fabs(euler[0]);
+      if (d_targetDof.getValue()[4]) error += fabs(euler[1]);
+      if (d_targetDof.getValue()[5]) error += fabs(euler[2]);
 
-      double a = 0.5 * (d0 + d1 + d2 - 1);
+      return error;
+//      double d0 = (d_targetDof.getValue()[3]) ? cos(euler[0]) : 1.0;
+//      double d1 = (d_targetDof.getValue()[4]) ? cos(euler[1]) : 1.0;
+//      double d2 = (d_targetDof.getValue()[5]) ? cos(euler[2]) : 1.0;
 
-      if (a > 1.0)
-          a = 1.0;
-      else if (a < -1.0)
-          a = -1.0;
+//      double a = 0.5 * (d0 + d1 + d2 - 1);
 
-      return acos(a);
+//      if (a > 1.0) a = 1.0;
+//      else if (a < -1.0) a = -1.0;
+
+//      return acos(a);
   }
 
   inline Eigen::VectorXd eigenVector(const Vector3 & T, const Quat & R) {
@@ -297,27 +291,13 @@ private:
       if (d_targetDof.getValue()[1]) Fx(i0++) = T[1];
       if (d_targetDof.getValue()[2]) Fx(i0++) = T[2];
 
-      Vector3 euler = toEulerVector(R);
+      Vector3 euler = R.toEulerVector();
 
       if (d_targetDof.getValue()[3]) Fx(i0++) = euler[0];
       if (d_targetDof.getValue()[4]) Fx(i0++) = euler[1];
       if (d_targetDof.getValue()[5]) Fx(i0++) = euler[2];
 
       return Fx;
-  }
-
-  inline Vector3 toEulerVector(const Quat & Q) {
-      Quat q = Q;
-      q.normalize();
-
-      // Cancel numerical drifting by clamping on [-1 ; 1]
-      double y = std::max(double(-1.0), std::min(double(1.0), double(2.)*(q[0]*q[1] - q[2]*q[3])));
-
-      Vector3 vEuler;
-      vEuler[0] = atan2(2*(q[0]*q[3] + q[1]*q[2]) , (1-2*(q[3]*q[3] + q[1]*q[1])));   //roll
-      vEuler[1] = asin(y); // pitch
-      vEuler[2] = atan2(2*(q[0]*q[2] + q[3]*q[1]) , (1-2*(q[1]*q[1] + q[2]*q[2])));   //yaw
-      return vEuler;
   }
 
   inline Eigen::MatrixXd pinv(const Eigen::MatrixXd& J) {
