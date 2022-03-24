@@ -52,13 +52,23 @@ public:
     }
 
     void updateJoints() {
-        Joint inJoint = d_inJoints.getValue();
+        Joint & inJoint = *d_inJoints.beginEdit();
+        Joint & outJoint = *d_outJoints.beginEdit();
+
+        for (unsigned i=0;i<MODEL::size();i++) {
+            if (inJoint[i] < MODEL::getMinValues(i)) inJoint[i] = MODEL::getMinValues(i);
+            else if (inJoint[i] > MODEL::getMaxValues(i)) inJoint[i] = MODEL::getMaxValues(i);
+        }
+
+        outJoint = inJoint;
+        d_inJoints.endEdit();
+
+
         Rigid inPos = d_inPosition.getValue();
 
-        if (iterativeInverseModel(inPos.getCenter(),inPos.getOrientation(),inJoint)) {
-            d_inJoints.setValue(inJoint);
-            d_outJoints.setValue(inJoint);
-        }
+        iterativeInverseModel(inPos.getCenter(),inPos.getOrientation(),outJoint);
+
+        d_outJoints.endEdit();
     }
 
     inline Rigid directModel(const Joint & q) {
@@ -173,11 +183,17 @@ public:
           // Error calculations:
           Vector3 trError = targetPosition - eePosition;
           tr_error = trError.norm();
-//          tr_error= computeTranslationError(trError, targetDof);
           Quat rot_error = eeOrientation * invTargetOrientation;
+
+          std::cout << "OK R TranslationError = " << tr_error << "   rot Error = " << rotError << std::endl;
+          std::cout << "Target Quat = " << targetOrientation << "   Robot Quat = " << eeOrientation << std::endl;
+          std::cout << "QuatErr = " << rot_error << std::endl;
+
           rotError = computeRotationError(rot_error);
 
-          if (tr_error < d_translationError.getValue() && rotError < d_rotationError.getValue()) return true;
+          if (tr_error < d_translationError.getValue() && rotError < d_rotationError.getValue()) {
+              return true;
+          }
 
           // Jacobian Computation:
           Eigen::MatrixXd J    = jacobian(q, eePosition, eeOrientation);
@@ -189,7 +205,7 @@ public:
 
           int disp = 0;
           for (unsigned i = 0; i < MODEL::size(); ++i) {
-              if (d_jointDof.getValue()[i]) {
+              if (d_targetDof.getValue()[i]) {
                   q[i] -= mdq(disp++);
               }
           }
@@ -224,6 +240,8 @@ private:
 //      double dx = 0.001;
 //      this->get_parameter("dx", dx);
 
+      Quat invTargetOrientation = eeOrientation.inverse();
+
       // Loop to implement next column of J
       int j0 = 0;
       for (unsigned j = 0; j < MODEL::size(); ++j) {
@@ -234,7 +252,7 @@ private:
           Quat ee_Quat = eeRigid.getOrientation();
 
           Vector3 trans_error = eePosition - ee_pos;
-          Quat rot_error = ee_Quat * eeOrientation.inverse();
+          Quat rot_error = ee_Quat * invTargetOrientation;
 
           Eigen::VectorXd jline = eigenVector(trans_error, rot_error);
 
@@ -259,6 +277,8 @@ private:
 
   inline double computeRotationError(const Quat & R) {
       Vector3 euler = R.toEulerVector();
+
+      std::cout << "ANGLE X=" << euler[0] << " ANGLE Y=" << euler[1] << " ANGLE Z=" << euler[2] << std::endl;
 
       double error = 0.0;
       if (d_targetDof.getValue()[3]) error += fabs(euler[0]);
@@ -316,6 +336,24 @@ private:
 
       return invJp;
   }
+
+
+
+//  types::MatrixXd pinvDamped(const types::MatrixXd& J, const types::VectorXd& damping) {
+//      size_t                            redundant_dofs     = std::max(J.rows(), J.cols());
+//      size_t                            non_redundant_dofs = std::min(J.rows(), J.cols());
+//      Eigen::JacobiSVD<types::MatrixXd> svd;
+//      svd.compute(J, Eigen::ComputeFullU | Eigen::ComputeFullV);
+//      types::MatrixXd sigma = types::MatrixXd::Zero(redundant_dofs, redundant_dofs);
+//      for (int k = 0; k < non_redundant_dofs; k++) {
+//          if (svd.singularValues()[k] != 0) {
+//              sigma(k, k) = svd.singularValues()[k] / (svd.singularValues()[k] * svd.singularValues()[k] + damping[k]);
+//          }
+//      }
+//      types::MatrixXd invJp = svd.matrixV() * sigma * svd.matrixU().transpose();
+
+//      return invJp;
+//  }
 
 };
 
