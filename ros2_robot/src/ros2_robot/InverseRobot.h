@@ -167,7 +167,7 @@ public:
       while (it < d_maxIt.getValue()) {
           for (unsigned i = 0; i < MODEL::size(); ++i) {
               if (q[i]<MODEL::getMinValues(i)) q[i]=MODEL::getMinValues(i);
-              else if (q[i]<MODEL::getMaxValues(i)) q[i]=MODEL::getMaxValues(i);
+              else if (q[i]>MODEL::getMaxValues(i)) q[i]=MODEL::getMaxValues(i);
           }
 
 
