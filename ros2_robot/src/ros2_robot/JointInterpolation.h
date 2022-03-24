@@ -31,22 +31,14 @@ public:
     void setJoints() {
         m_oldJoints.resize(d_filter.getValue(),d_targetJoints.getValue());
 
-
-        m_oldJoints[m_ptr] = d_targetJoints.getValue();
-        m_ptr++;
         if (m_ptr>=m_oldJoints.size()) m_ptr=0;
-
-
+        m_oldJoints[m_ptr++] = d_targetJoints.getValue();
 
         Joint & out = *d_outJoints.beginEdit();
 
-        for (unsigned i=0;i<SIZE;i++) {
-            out[i]=0;
-            for (unsigned j=0;j<m_oldJoints.size();j++) {
-                out[i]+=m_oldJoints[j][i];
-            }
-            out[i]*=1.0/(double)m_oldJoints.size();
-        }
+        out.clear();
+        for (unsigned j=0;j<m_oldJoints.size();j++) out+=m_oldJoints[j];
+        out*=1.0/(double)m_oldJoints.size();
 
         d_outJoints.endEdit();
     }

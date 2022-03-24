@@ -52,22 +52,11 @@ public:
     }
 
     void updateJoints() {
-        Joint & inJoint = *d_inJoints.beginEdit();
-        Joint & outJoint = *d_outJoints.beginEdit();
-
-        for (unsigned i=0;i<MODEL::size();i++) {
-            if (inJoint[i] < MODEL::getMinValues(i)) inJoint[i] = MODEL::getMinValues(i);
-            else if (inJoint[i] > MODEL::getMaxValues(i)) inJoint[i] = MODEL::getMaxValues(i);
-        }
-
-        outJoint = inJoint;
-        d_inJoints.endEdit();
-
-
         Rigid inPos = d_inPosition.getValue();
 
+        Joint & outJoint = *d_outJoints.beginEdit();
+        outJoint = d_inJoints.getValue();
         iterativeInverseModel(inPos.getCenter(),inPos.getOrientation(),outJoint);
-
         d_outJoints.endEdit();
     }
 
@@ -176,6 +165,12 @@ public:
       double tr_error,rotError;
       unsigned it = 0;
       while (it < d_maxIt.getValue()) {
+          for (unsigned i = 0; i < MODEL::size(); ++i) {
+              if (q[i]<MODEL::getMinValues(i)) q[i]=MODEL::getMinValues(i);
+              else if (q[i]<MODEL::getMaxValues(i)) q[i]=MODEL::getMaxValues(i);
+          }
+
+
           Rigid eeRigid = directModel(q);
           Vector3 eePosition = eeRigid.getCenter();
           Quat eeOrientation = eeRigid.getOrientation();
@@ -185,9 +180,9 @@ public:
           tr_error = trError.norm();
           Quat rot_error = eeOrientation * invTargetOrientation;
 
-          std::cout << "OK R TranslationError = " << tr_error << "   rot Error = " << rotError << std::endl;
-          std::cout << "Target Quat = " << targetOrientation << "   Robot Quat = " << eeOrientation << std::endl;
-          std::cout << "QuatErr = " << rot_error << std::endl;
+//          std::cout << "OK R TranslationError = " << tr_error << "   rot Error = " << rotError << std::endl;
+//          std::cout << "Target Quat = " << targetOrientation << "   Robot Quat = " << eeOrientation << std::endl;
+//          std::cout << "QuatErr = " << rot_error << std::endl;
 
           rotError = computeRotationError(rot_error);
 
@@ -278,7 +273,7 @@ private:
   inline double computeRotationError(const Quat & R) {
       Vector3 euler = R.toEulerVector();
 
-      std::cout << "ANGLE X=" << euler[0] << " ANGLE Y=" << euler[1] << " ANGLE Z=" << euler[2] << std::endl;
+//      std::cout << "ANGLE X=" << euler[0] << " ANGLE Y=" << euler[1] << " ANGLE Z=" << euler[2] << std::endl;
 
       double error = 0.0;
       if (d_targetDof.getValue()[3]) error += fabs(euler[0]);
