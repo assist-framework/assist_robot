@@ -208,7 +208,7 @@ public:
       }
 
       // q = old_q;
-      std::cerr << "No convergence after " << it << " of iterations of inverse model, TranslationError = " << tr_error << "   rot Error = " << rotError << std::endl;
+      sout << "No convergence after " << it << " of iterations of inverse model, TranslationError = " << tr_error << "   rot Error = " << rotError << sendl;
       return false;
   }
 
