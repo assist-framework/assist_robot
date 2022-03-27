@@ -3,4 +3,5 @@
 @PACKAGE_GUARD@
 @PACKAGE_INIT@
 
-find_package(ros2_lib_gl REQUIRED)
+find_package(SofaFramework_gl REQUIRED)
+find_package(ros2_robot REQUIRED)
