@@ -13,39 +13,42 @@ public:
     typedef sofa::type::Vec<SIZE,double> Joint;
 
     sofa::Data<unsigned> d_scheduler;
+    sofa::Data<Joint> d_currentJoints;
     sofa::Data<Joint> d_targetJoints;
-    sofa::Data<unsigned> d_filter;
+    sofa::Data<Joint> d_filter;
     sofa::Data<Joint> d_outJoints;
     sofa::core::objectmodel::DataCallback c_joints;
 
     JointInterpolation()
-    : d_scheduler(initData(&d_scheduler, "scheduler", "Scheduler"))
-    , d_targetJoints(initData(&d_targetJoints, "target", "Target Joints"))
-    , d_filter(initData(&d_filter, (unsigned) 10, "filter", "Filter steps"))
-    , d_outJoints(initData(&d_outJoints, "out", "Output Joints of the robot")){
+    : d_scheduler(initData(&d_scheduler, "scheduler", "Scheduler",sofa::core::objectmodel::DataOption::IN))
+    , d_currentJoints(initData(&d_currentJoints, "current", "Target Joints",sofa::core::objectmodel::DataOption::IN))
+    , d_targetJoints(initData(&d_targetJoints, "target", "Target Joints",sofa::core::objectmodel::DataOption::IN))
+    , d_filter(initData(&d_filter, Joint(0.01), "filter", "Filter steps",sofa::core::objectmodel::DataOption::IN))
+    , d_outJoints(initData(&d_outJoints, "out", "Output Joints of the robot",sofa::core::objectmodel::DataOption::OUT)){
         c_joints.addInput(&d_scheduler);
         c_joints.addCallback([=]() { setJoints(); });
-        m_ptr=0;
     }
 
     void setJoints() {
-        m_oldJoints.resize(d_filter.getValue(),d_targetJoints.getValue());
-
-        if (m_ptr>=m_oldJoints.size()) m_ptr=0;
-        m_oldJoints[m_ptr++] = d_targetJoints.getValue();
-
         Joint & out = *d_outJoints.beginEdit();
 
-        out.clear();
-        for (unsigned j=0;j<m_oldJoints.size();j++) out+=m_oldJoints[j];
-        out*=1.0/(double)m_oldJoints.size();
+        for (unsigned i=0;i<SIZE;i++) {
+            if (d_targetJoints.getValue()[i] < d_currentJoints.getValue()[i]) {
+                if (d_currentJoints.getValue()[i] - d_filter.getValue()[i] < d_targetJoints.getValue()[i])
+                    out[i] = d_targetJoints.getValue()[i];
+                else
+                    out[i] = d_currentJoints.getValue()[i] - d_filter.getValue()[i];
+            } else {
+                if (d_currentJoints.getValue()[i] + d_filter.getValue()[i] > d_targetJoints.getValue()[i])
+                    out[i] = d_targetJoints.getValue()[i];
+                else
+                    out[i] = d_currentJoints.getValue()[i] + d_filter.getValue()[i];
+            }
+        }
 
         d_outJoints.endEdit();
     }
 
-private:
-    std::vector<Joint> m_oldJoints;
-    unsigned m_ptr;
 };
 
 }

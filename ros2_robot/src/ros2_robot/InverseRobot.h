@@ -25,7 +25,7 @@ public:
     sofa::Data<unsigned> d_maxIt;
     sofa::Data<double> d_translationError;
     sofa::Data<double> d_rotationError;
-    sofa::Data<double> d_dx;
+    sofa::Data<Joint> d_dx;
 
     sofa::Data<sofa::type::Vec<6,bool> > d_targetDof;
     sofa::Data<sofa::type::Vec<MODEL::size(),bool> > d_jointDof;
@@ -40,7 +40,7 @@ public:
     : d_maxIt(initData(&d_maxIt, (unsigned) 100, "maxIteration", "max Iteration for inverse model"))
     , d_translationError(initData(&d_translationError, 0.001, "translationError", "Translation error for inverse model"))
     , d_rotationError(initData(&d_rotationError, 0.0001, "rotationError", "Rotation error for inverse model"))
-    , d_dx(initData(&d_dx, 0.001, "dx", "Dx used to build the Jacobian"))
+    , d_dx(initData(&d_dx, Joint(0.001), "dx", "Dx used to build the Jacobian"))
     , d_targetDof(initData(&d_targetDof, sofa::type::Vec<6,bool>(true), "targetDof", "Target Dofs"))
     , d_jointDof(initData(&d_jointDof, sofa::type::Vec<MODEL::size(),bool>(true), "jointDof", "Target Dofs"))
     , d_inJoints(initData(&d_inJoints, Joint(), "inJoint", "Joint input (used ad initialization)"))
@@ -57,6 +57,7 @@ public:
         Joint & outJoint = *d_outJoints.beginEdit();
         outJoint = d_inJoints.getValue();
         iterativeInverseModel(inPos.getCenter(),inPos.getOrientation(),outJoint);
+//        InverseKinematicsModel(inPos.getCenter(),inPos.getOrientation(),outJoint);
         d_outJoints.endEdit();
     }
 
@@ -158,6 +159,62 @@ public:
       return Rigid(position,orientation);
   }
 
+// bool InverseKinematicsModel(const Vector3 & targetPosition, const Quat & targetOrientation, Joint & q) {
+
+
+//    if (MODEL::size() < 6)
+//        return false;
+//    else{
+
+//         Joint j = q;
+
+
+////         static const double Offset[6] ={ 300.0, 0.0, 0.0, 160.0, 0.0, 72.0 };
+////         static const double Length[6] = { 0.0, 250.0, -90.0, 0.0, 0.0, 0.0 };
+////         static const double Alpha[6] = { -M_PI/2, 0.0, M_PI/2, -M_PI/2, M_PI/2, 0.0 };
+////         static const double MinValues[NBJOINTS] = { -150.0*M_PI/180.0, -42.0*M_PI/180.0,   60.0*M_PI/180.0,
+////     l
+//         double theta = MODEL::getTheta(i);
+//         double d = MODEL::getOffset(i);
+//         double a = MODEL::getLength(i);
+//         double alpha = MODEL::getAlpha(i);
+
+
+
+//         double S1 = sin(j[0]), S2 = sin(j[1]), S3 = sin(j[2]), S4 = sin(j[3]), S5 = sin(j[4]), S6 = sin(j[5]);
+//         double C1 = cos(j[0]), C2 = cos(j[1]), C3 = cos(j[2]), C4 = cos(j[3]), C5 = cos(j[4]), C6 = cos(j[5]);
+
+//         double nx =-S6*(C4*S1+S4*(C1*C2*C3-C1*S2*S3))
+//                    -C6*(C5*(S1*S4-C4*(C1*C2*C3-C1*S2*S3))+S5*(C1*C2*S3+C1*C3*S2));
+//         double ny = S6*(C1*C4+S4*(S1*S2*S3-C2*C3*S1))
+//                    +C6*(C5*(C1*S4-C4*(S1*S2*S3-C2*C3*S1))-S5*(C2*S1*S3+C3*S1*S2));
+//         double nz = C6*(S5*(C2*C3-S2*S3)+C4*C5*(C2*S3+C3*S2))-S4*S6(C2*S3+C3*S2);
+
+
+//         double ox = S6*(C5*(S1*S4-C4*(C1*C2*C3-C1*S2*S3))+S5*(C1*C2*S3+C1*C3*S2))
+//                    -C6*(C4*S1+S4*(C1*C2*C3-C1*S2*S3));
+//         double oy =-S6*(C5*(C1*C4-C4*(S1*S2*S3-C2*C3*S1))-S5*(C2*S1*S3+C3*S1*S2))
+//                    +C6*(C4*C1+S4*(S1*S2*S3-C1*C2*C3));
+//         double oz =-S6*(S5*(C2*C3-S2*S3)+C4*C5*(C2*S3+C3*S2))-S4*C6(C2*S3+C3*S2);
+
+//         double ax = S5*(S1*S4-C4*(C1*C2*C3-C1*S2*S3))-C5*(C1*C2*S3+C1*C3*S2);
+//         double ay =-S5*(C1*S4-C4*(S1*S2*S3-C2*C3*S1))-C5*(C2*S1*S3+C3*S1*S2);
+//         double az = C5*(C2*C3-S2*S3)-C4*S5*(C2*S3+C3*S2);
+//         double Px = d[5]*(S5*(S1*S4-C4*(C1*C2*C3-C1*S2*S3))-C5*(C1*C2*S3+C1*C3*S2))
+//                    -d[3]*(C1*C2*S3+C1*C3*S2)+a[1]*C1*C2+a[2]*C1*C2*C3-a[3]*C1*S2*S3;
+//         double Py = a[1]*C2*S1
+//                     -d[5]*(S5*(C1*S4-C4*(S1*S2*S3-C2*C3*S1))+C5*(S1*C2*S3+S1*C3*S2))
+//                     -d[3]*(S1*C2*S3+S1*S2*C3)+a[2]*S1*C2*C3-a[2]*S1*S2*S3;
+//         double Pz = d[0]+d[3]*(C2*C3-S2*S3)+d[5]*(C5*(C2*C3-S2*S3)-C4*S5*(C2*S3+C3*S2))
+//                    +a[1]*S2+a[2]*C2*S3+a[2]*C3*S2;
+
+
+//        return true;
+
+
+//    }
+//  }
+
   bool iterativeInverseModel(const Vector3 & targetPosition, const Quat & targetOrientation, Joint & q) {
 
       Quat invTargetOrientation = targetOrientation.inverse();
@@ -241,7 +298,7 @@ private:
       int j0 = 0;
       for (unsigned j = 0; j < MODEL::size(); ++j) {
           if (! d_jointDof.getValue()[j]) continue;
-          q2[j] += d_dx.getValue();
+          q2[j] += d_dx.getValue()[j];
           Rigid eeRigid = directModel(q2);
           Vector3 ee_pos  = eeRigid.getCenter();
           Quat ee_Quat = eeRigid.getOrientation();
@@ -252,7 +309,7 @@ private:
           Eigen::VectorXd jline = eigenVector(trans_error, rot_error);
 
           for (int i = 0; i < JLin; ++i) {
-              J(i, j0) = jline(i) / d_dx.getValue();
+              J(i, j0) = jline(i) / d_dx.getValue()[j];
           }
 
           q2[j] = q[j];
