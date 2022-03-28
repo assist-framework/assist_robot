@@ -3,4 +3,4 @@
 @PACKAGE_GUARD@
 @PACKAGE_INIT@
 
-find_package(ros2_lib REQUIRED)
+find_package(SofaFramework REQUIRED)
