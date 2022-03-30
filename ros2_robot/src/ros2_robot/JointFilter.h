@@ -22,7 +22,7 @@ public:
     : d_scheduler(initData(&d_scheduler, "scheduler", "Scheduler"))
     , d_targetJoints(initData(&d_targetJoints, "target", "Target Joints"))
     , d_filter(initData(&d_filter, (unsigned) 10, "filter", "Filter steps"))
-    , d_outJoints(initData(&d_outJoints, "out", "Output Joints of the robot")){
+    , d_outJoints(initData(&d_outJoints, "out", "Output Joints of the robot",sofa::core::objectmodel::DataOption::OUT)){
         c_joints.addInput(&d_scheduler);
         c_joints.addCallback([=]() { setJoints(); });
         m_ptr=0;

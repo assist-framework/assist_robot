@@ -15,7 +15,7 @@ public:
     sofa::Data<unsigned> d_scheduler;
     sofa::Data<Joint> d_currentJoints;
     sofa::Data<Joint> d_targetJoints;
-    sofa::Data<Joint> d_filter;
+    sofa::Data<Joint> d_maxdq;
     sofa::Data<Joint> d_outJoints;
     sofa::core::objectmodel::DataCallback c_joints;
 
@@ -23,7 +23,7 @@ public:
     : d_scheduler(initData(&d_scheduler, "scheduler", "Scheduler",sofa::core::objectmodel::DataOption::IN))
     , d_currentJoints(initData(&d_currentJoints, "current", "Target Joints",sofa::core::objectmodel::DataOption::IN))
     , d_targetJoints(initData(&d_targetJoints, "target", "Target Joints",sofa::core::objectmodel::DataOption::IN))
-    , d_filter(initData(&d_filter, Joint(0.01), "filter", "Filter steps",sofa::core::objectmodel::DataOption::IN))
+    , d_maxdq(initData(&d_maxdq, Joint(0.01), "maxdq", "Max qd per step",sofa::core::objectmodel::DataOption::IN))
     , d_outJoints(initData(&d_outJoints, "out", "Output Joints of the robot",sofa::core::objectmodel::DataOption::OUT)){
         c_joints.addInput(&d_scheduler);
         c_joints.addCallback([=]() { setJoints(); });
@@ -34,15 +34,15 @@ public:
 
         for (unsigned i=0;i<SIZE;i++) {
             if (d_targetJoints.getValue()[i] < d_currentJoints.getValue()[i]) {
-                if (d_currentJoints.getValue()[i] - d_filter.getValue()[i] < d_targetJoints.getValue()[i])
+                if (d_currentJoints.getValue()[i] - d_maxdq.getValue()[i] < d_targetJoints.getValue()[i])
                     out[i] = d_targetJoints.getValue()[i];
                 else
-                    out[i] = d_currentJoints.getValue()[i] - d_filter.getValue()[i];
+                    out[i] = d_currentJoints.getValue()[i] - d_maxdq.getValue()[i];
             } else {
-                if (d_currentJoints.getValue()[i] + d_filter.getValue()[i] > d_targetJoints.getValue()[i])
+                if (d_currentJoints.getValue()[i] + d_maxdq.getValue()[i] > d_targetJoints.getValue()[i])
                     out[i] = d_targetJoints.getValue()[i];
                 else
-                    out[i] = d_currentJoints.getValue()[i] + d_filter.getValue()[i];
+                    out[i] = d_currentJoints.getValue()[i] + d_maxdq.getValue()[i];
             }
         }
 
