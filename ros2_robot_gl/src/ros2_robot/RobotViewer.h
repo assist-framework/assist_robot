@@ -3,42 +3,37 @@
 #include <Eigen/Core>
 #include <Eigen/Dense>
 #include <Eigen/Geometry>
-#include <sofa/core/visual/VisualModel.h>
-#include <sofa/type/RigidTypes.h>
+#include <ros2/flow/gl/VisualModel.h>
+#include <ros2/flow/type/RigidTypes.h>
 #include <GL/gl.h>
-#include <sofa/core/objectmodel/DataCallback.h>
+#include <ros2/flow/DataCallback.h>
 
 namespace ros2::robot {
 
 template<class ROBOT,class MODEL_MESH>
-class RobotViewer : public sofa::core::visual::TVisualModel<ROBOT> {
+class RobotViewer : public flow::gl::TVisualModel<ROBOT> {
 public:
     typedef typename ROBOT::MODEL MODEL;
 
-    typedef sofa::type::Vec<MODEL::size(),double> Joint;
-    typedef sofa::type::Vec<6,bool> TargetDof;
-    typedef sofa::type::Vec<MODEL::size(),bool> JointDof;
-
-    typedef sofa::type::Vector3 Vector3;
-    typedef sofa::type::Rigid3dTypes Rigid;
-    typedef sofa::type::Quatd Quat;
-    typedef sofa::type::Mat3x3d Matrix3d;
+    typedef flow::Vec<MODEL::size(),double> Joint;
+    typedef flow::Vec<6,bool> TargetDof;
+    typedef flow::Vec<MODEL::size(),bool> JointDof;
 
     RobotViewer(ROBOT * robot)
-    : sofa::core::visual::TVisualModel<ROBOT>(robot) {}
+    : flow::gl::TVisualModel<ROBOT>(robot) {}
 
-    void internalBBox(sofa::type::BoundingBox & res, unsigned meshId, const Rigid & M1) {
+    void internalBBox(flow::gl::BoundingBox & res, unsigned meshId, const Rigid & M1) {
         const double * X = MODEL_MESH::getMeshPositions(meshId);
         unsigned szX = MODEL_MESH::getMeshPositionSize(meshId);
 
         for (unsigned j=0;j<szX;j+=3) {
             Vector3 pos(X[j],X[j+1],X[j+2]);
             Vector3 pos_in_space = M1.getOrientation().rotate(pos) + M1.getCenter();
-            res.include(sofa::type::Vector3(pos_in_space[0],pos_in_space[1],pos_in_space[2]));
+            res.include(Vector3(pos_in_space[0],pos_in_space[1],pos_in_space[2]));
         }
     }
 
-    virtual void computeBBox(ROBOT * robot, sofa::type::BoundingBox & bbox) override {
+    virtual void computeBBox(ROBOT * robot, flow::gl::BoundingBox & bbox) override {
         Rigid T;
 
         internalBBox(bbox,0,T);
@@ -61,7 +56,7 @@ public:
         glDrawElements(GL_TRIANGLES, ntriangles, GL_UNSIGNED_INT, triangles);
     }
 
-    virtual void draw(ROBOT * robot, const sofa::core::visual::VisualParams * /*flag*/) override {
+    virtual void draw(ROBOT * robot, const flow::gl::VisualParams * /*flag*/) override {
         glMatrixMode(GL_MODELVIEW);
         glPushMatrix();
 

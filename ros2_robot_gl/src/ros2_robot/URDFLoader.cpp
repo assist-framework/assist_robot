@@ -1,9 +1,9 @@
 #include <ros2_robot/URDFLoader.h>
-#include <sofa/core/ObjectFactory.h>
+#include <ros2/flow/ObjectFactory.h>
 
-namespace sofa::ros2_robot {
+namespace ros2::robot::gl {
 
-int URDFLoaderClass = core::RegisterObject("URDFLoader")
+int URDFLoaderClass = flow::RegisterObject("URDFLoader")
 .add<URDFLoader>();
 
 }

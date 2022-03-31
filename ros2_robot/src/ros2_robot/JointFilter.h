@@ -1,28 +1,30 @@
 #pragma once
 
-#include <sofa/core/objectmodel/BaseObject.h>
-#include <sofa/core/objectmodel/DataFileName.h>
-#include <sofa/core/objectmodel/DataCallback.h>
+#include <ros2/flow/BaseObject.h>
+#include <ros2/flow/DataFileName.h>
+#include <ros2/flow/DataCallback.h>
 
-namespace sofa::robot {
+namespace ros2::robot {
 
 template<int SIZE>
-class JointFilter : public core::objectmodel::BaseObject {
+class JointFilter : public flow::BaseObject {
 public:
 
-    typedef sofa::type::Vec<SIZE,double> Joint;
+    typedef flow::Vec<SIZE,double> Joint;
 
-    sofa::Data<unsigned> d_scheduler;
-    sofa::Data<Joint> d_targetJoints;
-    sofa::Data<unsigned> d_filter;
-    sofa::Data<Joint> d_outJoints;
-    sofa::core::objectmodel::DataCallback c_joints;
+    Data<unsigned> d_scheduler;
+    Data<Joint> d_targetJoints;
+    Data<unsigned> d_filter;
+    Data<Joint> d_outJoints;
+    DataCallback c_joints;
 
     JointFilter()
     : d_scheduler(initData(&d_scheduler, "scheduler", "Scheduler"))
     , d_targetJoints(initData(&d_targetJoints, "target", "Target Joints"))
     , d_filter(initData(&d_filter, (unsigned) 10, "filter", "Filter steps"))
-    , d_outJoints(initData(&d_outJoints, "out", "Output Joints of the robot",sofa::core::objectmodel::DataOption::OUT)){
+    , d_outJoints(initData(&d_outJoints, "out", "Output Joints of the robot")){
+        d_outJoints.setOption(flow::DataOption::OUT);
+
         c_joints.addInput(&d_scheduler);
         c_joints.addCallback([=]() { setJoints(); });
         m_ptr=0;
