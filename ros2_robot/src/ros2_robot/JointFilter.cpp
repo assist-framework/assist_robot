@@ -1,9 +1,9 @@
 #include <ros2_robot/JointFilter.h>
-#include <sofa/core/ObjectFactory.h>
+#include <ros2/flow/ObjectFactory.h>
 
-namespace sofa::robot {
+namespace ros2::robot {
 
-int JointFilterClass = core::RegisterObject("JointFilter")
+int JointFilterClass = flow::RegisterObject("JointFilter")
 .add<JointFilter<6> >()
 .add<JointFilter<7> >();
 

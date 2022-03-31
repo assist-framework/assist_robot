@@ -1,30 +1,36 @@
 #pragma once
 
-#include <sofa/core/objectmodel/BaseObject.h>
-#include <sofa/core/objectmodel/DataFileName.h>
-#include <sofa/core/objectmodel/DataCallback.h>
+#include <ros2/flow/BaseObject.h>
+#include <ros2/flow/DataFileName.h>
+#include <ros2/flow/DataCallback.h>
 
-namespace sofa::robot {
+namespace ros2::flow {
 
 template<int SIZE>
-class JointInterpolation : public core::objectmodel::BaseObject {
+class JointInterpolation : public flow::BaseObject {
 public:
 
-    typedef sofa::type::Vec<SIZE,double> Joint;
+    typedef flow::Vec<SIZE,double> Joint;
 
-    sofa::Data<unsigned> d_scheduler;
-    sofa::Data<Joint> d_currentJoints;
-    sofa::Data<Joint> d_targetJoints;
-    sofa::Data<Joint> d_maxdq;
-    sofa::Data<Joint> d_outJoints;
-    sofa::core::objectmodel::DataCallback c_joints;
+    Data<unsigned> d_scheduler;
+    Data<Joint> d_currentJoints;
+    Data<Joint> d_targetJoints;
+    Data<Joint> d_maxdq;
+    Data<Joint> d_outJoints;
+    DataCallback c_joints;
 
     JointInterpolation()
-    : d_scheduler(initData(&d_scheduler, "scheduler", "Scheduler",sofa::core::objectmodel::DataOption::IN))
-    , d_currentJoints(initData(&d_currentJoints, "current", "Target Joints",sofa::core::objectmodel::DataOption::IN))
-    , d_targetJoints(initData(&d_targetJoints, "target", "Target Joints",sofa::core::objectmodel::DataOption::IN))
-    , d_maxdq(initData(&d_maxdq, Joint(0.01), "maxdq", "Max qd per step",sofa::core::objectmodel::DataOption::IN))
-    , d_outJoints(initData(&d_outJoints, "out", "Output Joints of the robot",sofa::core::objectmodel::DataOption::OUT)){
+    : d_scheduler(initData(&d_scheduler, "scheduler", "Scheduler"))
+    , d_currentJoints(initData(&d_currentJoints, "current", "Target Joints"))
+    , d_targetJoints(initData(&d_targetJoints, "target", "Target Joints"))
+    , d_maxdq(initData(&d_maxdq, Joint(0.01), "maxdq", "Max qd per step"))
+    , d_outJoints(initData(&d_outJoints, "out", "Output Joints of the robot")){
+        d_scheduler.setOption(flow::DataOption::IN);
+        d_currentJoints.setOption(flow::DataOption::IN);
+        d_targetJoints.setOption(flow::DataOption::IN);
+        d_maxdq.setOption(flow::DataOption::IN);
+        d_outJoints.setOption(flow::DataOption::OUT);
+
         c_joints.addInput(&d_scheduler);
         c_joints.addCallback([=]() { setJoints(); });
     }

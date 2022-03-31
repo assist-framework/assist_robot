@@ -3,47 +3,41 @@
 #include <Eigen/Core>
 #include <Eigen/Dense>
 #include <Eigen/Geometry>
-#include <sofa/core/objectmodel/BaseObject.h>
-#include <sofa/type/RigidTypes.h>
-#include <sofa/type/Quat.h>
+#include <ros2/flow/BaseObject.h>
+#include <ros2/flow/type/RigidTypes.h>
 #include <GL/gl.h>
-#include <sofa/core/objectmodel/DataCallback.h>
+#include <ros2/flow/DataCallback.h>
 
 namespace ros2::robot {
 
 template<class MODEL>
-class InverseRobot : public sofa::core::objectmodel::BaseObject {
+class InverseRobot : public flow::BaseObject {
 public:
-    typedef sofa::type::Vec<MODEL::size(),double> Joint;
-    typedef sofa::type::Vec<6,bool> TargetDof;
-    typedef sofa::type::Vec<MODEL::size(),bool> JointDof;
+    typedef flow::Vec<MODEL::size(),double> Joint;
+    typedef flow::Vec<6,bool> TargetDof;
+    typedef flow::Vec<MODEL::size(),bool> JointDof;
 
-    typedef sofa::type::Vector3 Vector3;
-    typedef sofa::type::Rigid3dTypes Rigid;
-    typedef sofa::type::Quatd Quat;
-    typedef sofa::type::Mat3x3d Matrix3d;
+    Data<unsigned> d_maxIt;
+    Data<double> d_translationError;
+    Data<double> d_rotationError;
+    Data<Joint> d_dx;
 
-    sofa::Data<unsigned> d_maxIt;
-    sofa::Data<double> d_translationError;
-    sofa::Data<double> d_rotationError;
-    sofa::Data<Joint> d_dx;
+    Data<flow::Vec<6,bool> > d_targetDof;
+    Data<flow::Vec<MODEL::size(),bool> > d_jointDof;
 
-    sofa::Data<sofa::type::Vec<6,bool> > d_targetDof;
-    sofa::Data<sofa::type::Vec<MODEL::size(),bool> > d_jointDof;
+    Data<Joint> d_inJoints;
+    Data<Rigid> d_inPosition;
+    Data<Joint> d_outJoints;
 
-    sofa::Data<Joint> d_inJoints;
-    sofa::Data<Rigid> d_inPosition;
-    sofa::Data<Joint> d_outJoints;
-
-    sofa::core::objectmodel::DataCallback c_joint;
+    DataCallback c_joint;
 
     InverseRobot()
     : d_maxIt(initData(&d_maxIt, (unsigned) 100, "maxIteration", "max Iteration for inverse model"))
     , d_translationError(initData(&d_translationError, 0.001, "translationError", "Translation error for inverse model"))
     , d_rotationError(initData(&d_rotationError, 0.0001, "rotationError", "Rotation error for inverse model"))
     , d_dx(initData(&d_dx, Joint(0.001), "dx", "Dx used to build the Jacobian"))
-    , d_targetDof(initData(&d_targetDof, sofa::type::Vec<6,bool>(true), "targetDof", "Target Dofs"))
-    , d_jointDof(initData(&d_jointDof, sofa::type::Vec<MODEL::size(),bool>(true), "jointDof", "Target Dofs"))
+    , d_targetDof(initData(&d_targetDof, flow::Vec<6,bool>(true), "targetDof", "Target Dofs"))
+    , d_jointDof(initData(&d_jointDof, flow::Vec<MODEL::size(),bool>(true), "jointDof", "Target Dofs"))
     , d_inJoints(initData(&d_inJoints, Joint(), "inJoint", "Joint input (used ad initialization)"))
     , d_inPosition(initData(&d_inPosition, Rigid(), "inPos", "Joint Dofs"))
     , d_outJoints(initData(&d_outJoints, Joint(), "outJoint", "Joint Dofs"))
@@ -87,7 +81,7 @@ public:
       const double ct = cos(q);
       const double st = sin(q);
 
-      Matrix3d M;
+      Matrix3 M;
       Vector3 position;
 
       if (! MODEL::isModified()) { //// THIS IS THE NORMAL VERSION OF DH
@@ -170,6 +164,11 @@ public:
 ////           Joint j = q;
 //           const double PI=3.141592653589793238463;
 
+//             static const double d[6] = { 0.3, 0.0 ,   0.0, 0.16, 0.0, 0.072 };
+//             static const double a[6] = { 0.0, 0.25, -0.09, 0.0 , 0.0, 0.0 };
+////             static const double d[6] ={ 300.0, 0.0, 0.0, 160.0, 0.0, 72.0 };
+////             static const double a[6] = { 0.0, 250.0, -90.0, 0.0, 0.0, 0.0 };
+////             static const double alpha[6] = { -M_PI/2, 0.0, M_PI/2, -M_PI/2, M_PI/2, 0.0 };
 
 //           std::cout << "targetPosition   :" << targetPosition << std::endl;
 //           std::cout << "targetOrientation:" << targetOrientation << std::endl;

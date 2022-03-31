@@ -3,34 +3,27 @@
 #include <Eigen/Core>
 #include <Eigen/Dense>
 #include <Eigen/Geometry>
-#include <sofa/core/objectmodel/BaseObject.h>
-#include <sofa/type/RigidTypes.h>
-#include <sofa/core/objectmodel/DataCallback.h>
+#include <ros2/flow/BaseObject.h>
+#include <ros2/flow/type/RigidTypes.h>
+#include <ros2/flow/DataCallback.h>
 
 namespace ros2::robot {
 
 template<class TMODEL>
-class RobotInterface : public sofa::core::objectmodel::BaseObject {
+class RobotInterface : public flow::BaseObject {
 public:
     typedef TMODEL MODEL;
 
-    typedef sofa::type::Vec<MODEL::size(),double> Joint;
-    typedef sofa::type::Vec<6,bool> TargetDof;
-    typedef sofa::type::Vec<MODEL::size(),bool> JointDof;
-
-    typedef sofa::type::Vector3 Vector3;
-    typedef sofa::type::Rigid3dTypes Rigid;
-    typedef sofa::type::Quatd Quat;
-    typedef sofa::type::Mat3x3d Matrix3d;
-
-    SOFA_CLASS(SOFA_TEMPLATE(RobotInterface,MODEL),sofa::core::objectmodel::BaseObject);
+    typedef flow::Vec<MODEL::size(),double> Joint;
+    typedef flow::Vec<6,bool> TargetDof;
+    typedef flow::Vec<MODEL::size(),bool> JointDof;
 
     virtual const Joint & getJoints() const = 0;
 
     inline Rigid directModel(const Joint & q) {
         Rigid T = Rigid(Vector3(0,0,0), Quat(0,0,0,1));
         for (unsigned i = 0; i < MODEL::size(); i++) {
-            T *= getLinkTransformation(i,getJoints()[i]);
+            T *= getLinkTransformation(i,q[i]);
         }
 
         return T;
@@ -52,7 +45,7 @@ public:
       const double ct = cos(q);
       const double st = sin(q);
 
-      Matrix3d M;
+      Mat3x3d M;
       Vector3 position;
 
       if (! MODEL::isModified()) { //// THIS IS THE NORMAL VERSION OF DH
