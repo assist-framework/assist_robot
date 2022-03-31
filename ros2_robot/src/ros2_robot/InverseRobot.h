@@ -154,14 +154,15 @@ public:
       return Rigid(position,orientation);
   }
 
-//    bool InverseKinematicsModel(const Vector3 & targetPosition, const Quat & targetOrientation, Joint & q) {
+//   bool InverseKinematicsModel(const Vector3 & targetPosition, const Quat & targetOrientation, Joint & q) {
 
-//        bool bDebug = true;
-//        if (MODEL::size() < 6)
-//            return false;
-//        else{
+//       bool bDebug = false;
+//       if (MODEL::size() < 6)
+//           return false;
+//       else{
 
-//             Joint j = q;
+////           Joint j = q;
+//           const double PI=3.141592653589793238463;
 
 //             static const double d[6] = { 0.3, 0.0 ,   0.0, 0.16, 0.0, 0.072 };
 //             static const double a[6] = { 0.0, 0.25, -0.09, 0.0 , 0.0, 0.0 };
@@ -169,73 +170,102 @@ public:
 ////             static const double a[6] = { 0.0, 250.0, -90.0, 0.0, 0.0, 0.0 };
 ////             static const double alpha[6] = { -M_PI/2, 0.0, M_PI/2, -M_PI/2, M_PI/2, 0.0 };
 
+//           std::cout << "targetPosition   :" << targetPosition << std::endl;
+//           std::cout << "targetOrientation:" << targetOrientation << std::endl;
+//           std::cout << "q init:" << q << std::endl;
 
-////             double S1 = sin(j[0]), S2 = sin(j[1]), S3 = sin(j[2]), S4 = sin(j[3]), S5 = sin(j[4]), S6 = sin(j[5]);
-////             double C1 = cos(j[0]), C2 = cos(j[1]), C3 = cos(j[2]), C4 = cos(j[3]), C5 = cos(j[4]), C6 = cos(j[5]);
+////            static const double d[6] = { 0.3, 0.0 ,   0.0, 0.16, 0.0, 0.072 };
+////            static const double a[6] = { 0.0, 0.25, -0.09, 0.0 , 0.0, 0.0 };
 
-////             double nx =-S6*(C4*S1+S4*(C1*C2*C3-C1*S2*S3))
-////                        -C6*(C5*(S1*S4-C4*(C1*C2*C3-C1*S2*S3))+S5*(C1*C2*S3+C1*C3*S2));
-////             double ny = S6*(C1*C4+S4*(S1*S2*S3-C2*C3*S1))
-////                        +C6*(C5*(C1*S4-C4*(S1*S2*S3-C2*C3*S1))-S5*(C2*S1*S3+C3*S1*S2));
-////             double nz = C6*(S5*(C2*C3-S2*S3)+C4*C5*(C2*S3+C3*S2))-S4*S6*(C2*S3+C3*S2);
+//            double d[6];
+//            double a[6];
+
+//            for (int i = 0; i < 6; i++ )
+//            {
+//                d[i] = MODEL::getOffset(i);
+//                a[i] = MODEL::getLength(i);
+////                std::cout<< d[i]  << " " << a[i] << std::endl;
+//            }
+
+//            sofa::type::Mat3x3d M ;
+//            targetOrientation.toMatrix(M);
+
+////            std::cout << M << std::endl;
+//            double nx = M[0][0], ny = M[1][0], nz = M[2][0];
+//            double ox = M[0][1], oy = M[1][1], oz = M[2][1];
+//            double ax = M[0][2], ay = M[1][2], az = M[2][2];
+////            double Px = targetPosition[0]/1000, Py = targetPosition[1]/1000, Pz = targetPosition[2]/1000;
+//            double Px = targetPosition[0], Py = targetPosition[1], Pz = targetPosition[2];
+
+//            //calculate theta1
+//            q[0] = atan2((Py-ay*d[5]),(Px-ax*d[5]));
+
+//            if (q[0]>0)
+//                q[0] -=PI;
+//            else
+//                q[0] +=PI;
+
+//            //calculate theta3
+//            double C1 = cos(q[0]), S1 = sin(q[0]);
+//            double A = C1*(Px-ax*d[5])+S1*(Py-ay*d[5]);
+//            double B = Pz-d[0]-d[6]*az;
+//            double X = 2*a[1]*a[2];
+//            double Y = 2*a[1]*d[3];
+//            double Z = A*A+B*B-a[1]*a[1]-a[2]*a[2]-d[3]*d[3];
+//            double R = sqrt(X*X+Y*Y);
+//            double omega = atan2(Y,X);
+
+//            q[2] = acos(Z/R) - omega;
+//            double S3 = sin(q[2]), C3 = cos(q[2]);
+
+//            //calculate theta2
+//            double K1 = C1*(Px-ax*d[5])+S1*(Py-ay-d[5]);
+//            double K2 = d[0]-Pz+az*d[5];
+//            double D  = a[2]*C3-d[3]*S3+a[1];
+//            double S = sqrt(K1*K1+K2*K2);
+//            double gamma = atan2(-K2,K1);
 
 
-////             double ox = S6*(C5*(S1*S4-C4*(C1*C2*C3-C1*S2*S3))+S5*(C1*C2*S3+C1*C3*S2))
-////                        -C6*(C4*S1+S4*(C1*C2*C3-C1*S2*S3));
-////             double oy =-S6*(C5*(C1*C4-C4*(S1*S2*S3-C2*C3*S1))-S5*(C2*S1*S3+C3*S1*S2))
-////                        +C6*(C4*C1+S4*(S1*S2*S3-C1*C2*C3));
-////             double oz =-S6*(S5*(C2*C3-S2*S3)+C4*C5*(C2*S3+C3*S2))-S4*C6*(C2*S3+C3*S2);
+//           q[1] = gamma - acos(D/S);
+////            q[1] = acos(D/S);
+////            if (q[1]>0)
+////                q[1] = gamma-q[1];
+////            else
+////                q[1] = gamma+q[1];
 
-////             double ax = S5*(S1*S4-C4*(C1*C2*C3-C1*S2*S3))-C5*(C1*C2*S3+C1*C3*S2);
-////             double ay =-S5*(C1*S4-C4*(S1*S2*S3-C2*C3*S1))-C5*(C2*S1*S3+C3*S1*S2);
-////             double az = C5*(C2*C3-S2*S3)-C4*S5*(C2*S3+C3*S2);
-////             double Px = d[5]*(S5*(S1*S4-C4*(C1*C2*C3-C1*S2*S3))-C5*(C1*C2*S3+C1*C3*S2))
-////                        -d[3]*(C1*C2*S3+C1*C3*S2)+a[1]*C1*C2+a[2]*C1*C2*C3-a[3]*C1*S2*S3;
-////             double Py = a[1]*C2*S1
-////                         -d[5]*(S5*(C1*S4-C4*(S1*S2*S3-C2*C3*S1))+C5*(S1*C2*S3+S1*C3*S2))
-////                         -d[3]*(S1*C2*S3+S1*S2*C3)+a[2]*S1*C2*C3-a[2]*S1*S2*S3;
-////             double Pz = d[0]+d[3]*(C2*C3-S2*S3)+d[5]*(C5*(C2*C3-S2*S3)-C4*S5*(C2*S3+C3*S2))
-////                        +a[1]*S2+a[2]*C2*S3+a[2]*C3*S2;
+//            //calculate theta4.,5,6
+//            double S2 = sin(q[1]), C2 = cos(q[1]);
+//            double S23 = S2*C3+S3*C2;
+//            double C23 = C2*C3-S2*S3;
 
-////             double A = C1*(Px-ax*d[5])+S1*(Py-ay*d[6]);
-////             double B = Pz-d[0]-d[6]*az;
-//             double X = 2*a[1]*a[2];
-//             double Y = 2*a[1]*d[3];
-////             double Z = A*A+B*B-a[1]*a[1]-a[2]*a[2]-d[3]*d[3];
-//             double Z =  X*(C2*(C2*C3-S2*S3)+S2*(S2*C3+C2*S3))+Y*(S2*(C2*C3-S2*S3)+C2*(S2*C3+C2*S3));
-//             double R = sqrt(X*X+Y*Y);
-//             double omega = atan(Y/X);
-//             double K1 = C1*(Px-ax*d[5])+S1*(Py-ay*d[5]);
-//             double K2 = d[0]-Pz+az*d[5];
-//             double D  = a[2]*C3-d[3]*S3+a[1];
-//             double S = sqrt(K1*K1+K2*K2);
-//             double gamma = atan(-K2/K1);
+//            q[3] = atan2((ay*C1-ax*S1),(az*S23+ax*C23*C1+ay*C23*S1));
+//            q[4] = acos(az*C23-ax*S23*C1-ay*S23*S1);
+//            q[5] = atan2(-(oz*C23-ox*S23*C1-oy*S23*S1),(nz*C23-nx*S23*C1-ny*S23*S1));
 
-//             double S23 = S2*C3+S3*C2;
-//             double C23 = C2*C3-S2*S3;
-
-//             if (bDebug)
-//             {
+//            if (bDebug)
+//            {
 ////                std::cout << "Sin:" << S1 << " " << S2 << " " << S3 << " " << S4 << " " << S5 << " " << S6 << std::endl;
 ////                std::cout << "Cos:" << C1 << " " << C2 << " " << C3 << " " << C4 << " " << C5 << " " << C6 << std::endl;
-////                std::cout << "n  :" << nx << " " << ny << " " << nz << std::endl;
-////                std::cout << "o  :" << ox << " " << oy << " " << oz << std::endl;
-////                std::cout << "a  :" << ax << " " << ay << " " << az << std::endl;
-////                std::cout << "P  :" << Px << " " << Py << " " << Pz << std::endl;
-////                std::cout << "X  :" << X << ".  Y:" << Y << std::endl;
-////                std::cout << "Z  :" << Z << ".  R:" << R << ".  Omega:" << omega << std::endl;
-//             }
-//             q[0] = atan2((Py-ay*d[5]),(Px-ax*d[5]));
-//             q[1] = gamma+ acos(D/S);
-//             q[2] = acos(Z/R) - omega;
-//             q[3] = atan2((ay*C1-ax*S1),(az*S23+ax*C23*C1+ay*C23*S1));
-//             q[4] = acos(az*C23-ax*S23*C1-ay*S23*S1);
-//             q[5] = atan2(-(oz*C23-ox*S23*C1-oy*S23*S1),(nz*C23-nx*S23*C1-ny*S23*S1));
+//                std::cout << "n  :" << nx << " " << ny << " " << nz << std::endl;
+//                std::cout << "o  :" << ox << " " << oy << " " << oz << std::endl;
+//                std::cout << "a  :" << ax << " " << ay << " " << az << std::endl;
+//                std::cout << "P  :" << Px << " " << Py << " " << Pz << std::endl;
+//                std::cout << "A  :" << A << ".  B:" << B << std::endl;
+//                std::cout << "K1 :" << K1<< ". K2:" << K2<< std::endl;
+//                std::cout << "D  :" << D << ".  S:" << S << std::endl;
+//                std::cout << "X  :" << X << ".  Y:" << Y << std::endl;
+//                std::cout << "Z  :" << Z << ".  R:" << R << ". Omega:" << omega << std::endl;
+//            }
 
-//             std::cout << "q:" << q << std::endl;
+////            for (unsigned i = 0; i < MODEL::size(); ++i) {
+////                if (q[i]<MODEL::getMinValues(i)) q[i]=MODEL::getMinValues(i);
+////                else if (q[i]>MODEL::getMaxValues(i)) q[i]=MODEL::getMaxValues(i);
+////            }
+//            std::cout << "q final:" << q << std::endl;
+
 //            return true;
-//        }
-//  }
+//       }
+// }
 
   bool iterativeInverseModel(const Vector3 & targetPosition, const Quat & targetOrientation, Joint & q) {
 
