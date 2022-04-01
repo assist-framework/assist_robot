@@ -11,7 +11,7 @@ namespace ros2::robot::gl {
 class URDFLoader : public flow::BaseObject {
 public:
 
-    flow::DataFileName d_filename;
+    Data<flow::Filename> d_filename;
 
     URDFLoader()
     : d_filename(initData(&d_filename , "filename",  "File path to urdf")) {}
