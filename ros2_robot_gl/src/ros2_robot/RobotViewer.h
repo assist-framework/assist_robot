@@ -11,7 +11,7 @@
 namespace ros2::robot {
 
 template<class ROBOT,class MODEL_MESH>
-class RobotViewer : public flow::gl::TVisualModel<ROBOT> {
+class RobotViewer : public flow::gl::VisualModel<ROBOT> {
 public:
     typedef typename ROBOT::MODEL MODEL;
 
@@ -20,7 +20,7 @@ public:
     typedef flow::Vec<MODEL::size(),bool> JointDof;
 
     RobotViewer(ROBOT * robot)
-    : flow::gl::TVisualModel<ROBOT>(robot) {}
+    : flow::gl::VisualModel<ROBOT>(robot) {}
 
     void internalBBox(flow::gl::BoundingBox & res, unsigned meshId, const Rigid & M1) {
         const double * X = MODEL_MESH::getMeshPositions(meshId);
