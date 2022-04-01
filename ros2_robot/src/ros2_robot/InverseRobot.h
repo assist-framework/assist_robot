@@ -164,8 +164,8 @@ public:
 //           Joint j = q;
            const double PI=3.141592653589793238463;
 
-             static const double d[6] = { 0.3, 0.0 ,   0.0, 0.16, 0.0, 0.072 };
-             static const double a[6] = { 0.0, 0.25, -0.09, 0.0 , 0.0, 0.0 };
+//             static const double d[6] = { 0.3, 0.0 ,   0.0, 0.16, 0.0, 0.072 };
+//             static const double a[6] = { 0.0, 0.25, -0.09, 0.0 , 0.0, 0.0 };
 //             static const double d[6] ={ 300.0, 0.0, 0.0, 160.0, 0.0, 72.0 };
 //             static const double a[6] = { 0.0, 250.0, -90.0, 0.0, 0.0, 0.0 };
 //             static const double alpha[6] = { -M_PI/2, 0.0, M_PI/2, -M_PI/2, M_PI/2, 0.0 };
@@ -187,7 +187,7 @@ public:
 //                std::cout<< d[i]  << " " << a[i] << std::endl;
             }
 
-            sofa::type::Mat3x3d M ;
+            ros2::Mat3x3d M ;
             targetOrientation.toMatrix(M);
 
 //            std::cout << M << std::endl;
