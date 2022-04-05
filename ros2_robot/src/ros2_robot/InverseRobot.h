@@ -8,6 +8,7 @@
 #include <GL/gl.h>
 #include <ros2/flow/DataCallback.h>
 #include <math.h>
+#include <iomanip>
 namespace ros2::robot {
 
 template<class MODEL>
@@ -51,8 +52,8 @@ public:
 
         Joint & outJoint = *d_outJoints.beginEdit();
         outJoint = d_inJoints.getValue();
-        iterativeInverseModel(inPos.getCenter(),inPos.getOrientation(),outJoint);
-//        InverseKinematicsModel(inPos.getCenter(),inPos.getOrientation(),outJoint);
+//        iterativeInverseModel(inPos.getCenter(),inPos.getOrientation(),outJoint);
+        InverseKinematicsModel(inPos.getCenter(),inPos.getOrientation(),outJoint);
         d_outJoints.endEdit();
     }
 
@@ -167,24 +168,17 @@ public:
        if (!MODEL::isModified())
            return false;
        else{
-//           std::cout << "q init:" << q << std::endl;
+
             double d[6];
             double a[6];
-//            double alpha[6];
-//            double theta[6];
-            for (int i = 0; i < 6; i++ )
-            {
+            for (int i = 0; i < 6; i++ ){
                 d[i] = MODEL::getOffset(i);
                 a[i] = MODEL::getLength(i);
-//                alpha[i] = MODEL::getAlpha(i);
-//                theta[i] = MODEL::getTheta(i);
-//                std::cout<< d[i]  << " " << a[i] << " " << alpha[i] << " " << theta[i] << std::endl;
             }
 
             ros2::Mat3x3d M ;
             targetOrientation.toMatrix(M);
 
-//            std::cout << M << std::endl;
             double nx = M[0][0], ny = M[1][0], nz = M[2][0];
             double ox = M[0][1], oy = M[1][1], oz = M[2][1];
             double ax = M[0][2], ay = M[1][2], az = M[2][2];
@@ -219,24 +213,18 @@ public:
             //calculate theta4.,5,6
             double S2 = sin(q[1]-M_PI_2);
             double C2 = cos(q[1]-M_PI_2);
-//            double S23 = S2*C3+S3*C2;
-//            double C23 = C2*C3-S2*S3;
-
             double S23 = sin(q[1]-M_PI_2)*cos(q[2]+M_PI_2)+sin(q[2]+M_PI_2)*cos(q[1]-M_PI_2);
             double C23 = cos(q[1]-M_PI_2)*cos(q[2]+M_PI_2)-sin(q[1]-M_PI_2)*sin(q[2]+M_PI_2);
 
             q[3] = atan2((ay*C1-ax*S1),(-az*S23+ax*C23*C1+ay*C23*S1));
             q[4] = acos(az*C23+ax*S23*C1+ay*S23*S1);
-            q[5] = atan2(-(oz*C23-ox*S23*C1-oy*S23*S1),(nz*C23+nx*S23*C1+ny*S23*S1));
+            q[5] = atan2(-(oz*C23+ox*S23*C1+oy*S23*S1),(nz*C23+nx*S23*C1+ny*S23*S1))+M_PI;
+
             limitJoint(q,3);
             limitJoint(q,4);
             limitJoint(q,5);
-//
-            for (unsigned i = 0; i < MODEL::size(); ++i) {
-                if (q[i]<MODEL::getMinValues(i)) q[i]=MODEL::getMinValues(i);
-                else if (q[i]>MODEL::getMaxValues(i)) q[i]=MODEL::getMaxValues(i);
-            }
-            std::cout << "expected q final :" << q << std::endl;
+
+            std::cout << std::setprecision(4) << "expected  q final:" << q << std::endl;
 
             return true;
        }
@@ -271,7 +259,7 @@ public:
           rotError = computeRotationError(rot_error);
 
           if (tr_error < d_translationError.getValue() && rotError < d_rotationError.getValue()) {
-              std::cout << "converged q final:" << q << std::endl;
+              std::cout << std::setprecision(4) << "converged q final:" << q << std::endl;
               return true;
           }
 
