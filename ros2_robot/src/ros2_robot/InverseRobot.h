@@ -52,8 +52,7 @@ public:
 
         Joint & outJoint = *d_outJoints.beginEdit();
         outJoint = d_inJoints.getValue();
-//        iterativeInverseModel(inPos.getCenter(),inPos.getOrientation(),outJoint);
-        InverseKinematicsModel(inPos.getCenter(),inPos.getOrientation(),outJoint);
+        iterativeInverseModel(inPos.getCenter(),inPos.getOrientation(),outJoint);
         d_outJoints.endEdit();
     }
 
@@ -154,81 +153,6 @@ public:
 
       return Rigid(position,orientation);
   }
-
-
-   void limitJoint(Joint &q, int i)
-   {
-       if (q[i]<MODEL::getMinValues(i)) q[i]=MODEL::getMinValues(i);
-       else if (q[i]>MODEL::getMaxValues(i)) q[i]=MODEL::getMaxValues(i);
-   }
-
-   bool InverseKinematicsModel(const Vector3 & targetPosition, const Quat & targetOrientation, Joint &q) {
-
-       bool bDebug = false;
-       if (!MODEL::isModified())
-           return false;
-       else{
-
-            double d[6];
-            double a[6];
-            for (int i = 0; i < 6; i++ ){
-                d[i] = MODEL::getOffset(i);
-                a[i] = MODEL::getLength(i);
-            }
-
-            ros2::Mat3x3d M ;
-            targetOrientation.toMatrix(M);
-
-            double nx = M[0][0], ny = M[1][0], nz = M[2][0];
-            double ox = M[0][1], oy = M[1][1], oz = M[2][1];
-            double ax = M[0][2], ay = M[1][2], az = M[2][2];
-            double Px = targetPosition[0], Py = targetPosition[1], Pz = targetPosition[2];
-
-            //calculate theta1
-            q[0] = atan2((Py-ay*d[5]),(Px-ax*d[5]));
-            limitJoint(q,0);
-            //calculate theta3
-            double C1 = cos(q[0]), S1 = sin(q[0]);
-            double A = C1*(Px-ax*d[5])+S1*(Py-ay*d[5]);
-            double B = -Pz+d[0]+d[5]*az;
-            double X = 2*a[1]*a[2];
-            double Y = 2*a[1]*d[3];
-            double Z = A*A+B*B-a[1]*a[1]-a[2]*a[2]-d[3]*d[3];
-            double R = sqrt(X*X+Y*Y);
-            double phi = atan2(X,Y);
-
-            q[2] = (acos(Z/R)-phi);
-            limitJoint(q,2);
-            double S3 = sin(q[2]+M_PI_2), C3 = cos(q[2]+M_PI_2);
-
-            //calculate theta2
-            double K1 = C1*(Px-ax*d[5])+S1*(Py-ay*d[5]);
-            double K2 = (d[0]-Pz+az*d[5]);    
-            double D  = a[2]*C3+d[3]*S3+a[1];          
-            double S = sqrt(K1*K1+K2*K2);         
-            double gamma = atan2(K1,K2);
-
-            q[1] = acos(-D/S) - gamma;
-            limitJoint(q,1);
-            //calculate theta4.,5,6
-            double S2 = sin(q[1]-M_PI_2);
-            double C2 = cos(q[1]-M_PI_2);
-            double S23 = sin(q[1]-M_PI_2)*cos(q[2]+M_PI_2)+sin(q[2]+M_PI_2)*cos(q[1]-M_PI_2);
-            double C23 = cos(q[1]-M_PI_2)*cos(q[2]+M_PI_2)-sin(q[1]-M_PI_2)*sin(q[2]+M_PI_2);
-
-            q[3] = atan2((ay*C1-ax*S1),(-az*S23+ax*C23*C1+ay*C23*S1));
-            q[4] = acos(az*C23+ax*S23*C1+ay*S23*S1);
-            q[5] = atan2(-(oz*C23+ox*S23*C1+oy*S23*S1),(nz*C23+nx*S23*C1+ny*S23*S1))+M_PI;
-
-            limitJoint(q,3);
-            limitJoint(q,4);
-            limitJoint(q,5);
-
-            std::cout << std::setprecision(4) << "expected  q final:" << q << std::endl;
-
-            return true;
-       }
- }
 
   bool iterativeInverseModel(const Vector3 & targetPosition, const Quat & targetOrientation, Joint &q) {
 
