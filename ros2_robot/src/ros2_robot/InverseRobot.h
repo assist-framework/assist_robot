@@ -8,6 +8,7 @@
 #include <GL/gl.h>
 #include <ros2/flow/DataCallback.h>
 #include <math.h>
+#include <iomanip>
 namespace ros2::robot {
 
 template<class MODEL>
@@ -52,14 +53,13 @@ public:
         Joint & outJoint = *d_outJoints.beginEdit();
         outJoint = d_inJoints.getValue();
         iterativeInverseModel(inPos.getCenter(),inPos.getOrientation(),outJoint);
-//        InverseKinematicsModel(inPos.getCenter(),inPos.getOrientation(),outJoint);
         d_outJoints.endEdit();
     }
 
     inline Rigid directModel(const Joint & q) {
         Rigid T = Rigid(Vector3(0,0,0), Quat(0,0,0,1));
         for (unsigned i = 0; i < MODEL::size(); i++) {
-            T *= getLinkTransformation(i,q[i]);
+            T *= getLinkTransformation(i,q[i]);            
         }
 
         return T;
@@ -154,122 +154,7 @@ public:
       return Rigid(position,orientation);
   }
 
-   bool InverseKinematicsModel(const Vector3 & targetPosition, const Quat & targetOrientation, Joint & q) {
-
-       bool bDebug = false;
-       if (MODEL::size() < 6)
-           return false;
-       else{
-
-//           Joint j = q;
-           const double PI=3.141592653589793238463;
-
-//             static const double d[6] = { 0.3, 0.0 ,   0.0, 0.16, 0.0, 0.072 };
-//             static const double a[6] = { 0.0, 0.25, -0.09, 0.0 , 0.0, 0.0 };
-//             static const double d[6] ={ 300.0, 0.0, 0.0, 160.0, 0.0, 72.0 };
-//             static const double a[6] = { 0.0, 250.0, -90.0, 0.0, 0.0, 0.0 };
-//             static const double alpha[6] = { -M_PI/2, 0.0, M_PI/2, -M_PI/2, M_PI/2, 0.0 };
-
-           std::cout << "targetPosition   :" << targetPosition << std::endl;
-           std::cout << "targetOrientation:" << targetOrientation << std::endl;
-           std::cout << "q init:" << q << std::endl;
-
-//            static const double d[6] = { 0.3, 0.0 ,   0.0, 0.16, 0.0, 0.072 };
-//            static const double a[6] = { 0.0, 0.25, -0.09, 0.0 , 0.0, 0.0 };
-
-            double d[6];
-            double a[6];
-
-            for (int i = 0; i < 6; i++ )
-            {
-                d[i] = MODEL::getOffset(i);
-                a[i] = MODEL::getLength(i);
-//                std::cout<< d[i]  << " " << a[i] << std::endl;
-            }
-
-            ros2::Mat3x3d M ;
-            targetOrientation.toMatrix(M);
-
-//            std::cout << M << std::endl;
-            double nx = M[0][0], ny = M[1][0], nz = M[2][0];
-            double ox = M[0][1], oy = M[1][1], oz = M[2][1];
-            double ax = M[0][2], ay = M[1][2], az = M[2][2];
-//            double Px = targetPosition[0]/1000, Py = targetPosition[1]/1000, Pz = targetPosition[2]/1000;
-            double Px = targetPosition[0], Py = targetPosition[1], Pz = targetPosition[2];
-
-            //calculate theta1
-            q[0] = atan2((Py-ay*d[5]),(Px-ax*d[5]));
-
-            if (q[0]>0)
-                q[0] -=PI;
-            else
-                q[0] +=PI;
-
-            //calculate theta3
-            double C1 = cos(q[0]), S1 = sin(q[0]);
-            double A = C1*(Px-ax*d[5])+S1*(Py-ay*d[5]);
-            double B = -Pz+d[0]+d[6]*az;
-            double X = 2*a[1]*a[2];
-            double Y = 2*a[1]*d[3];
-            double Z = A*A+B*B-a[1]*a[1]-a[2]*a[2]-d[3]*d[3];
-            double R = sqrt(X*X+Y*Y);
-            double omega = atan2(Y,X);
-
-            q[2] = acos(Z/R) - omega;
-            double S3 = sin(q[2]), C3 = cos(q[2]);
-
-            //calculate theta2
-            double K1 = C1*(Px-ax*d[5])+S1*(Py-ay*d[5]);
-            double K2 = -d[0]+Pz-az*d[5];
-            double D  = a[2]*C3-d[3]*S3+a[1];
-            double S = sqrt(K1*K1+K2*K2);
-            double gamma = atan2(-K2,K1);
-
-
-           q[1] = gamma - acos(D/S);
-//            q[1] = acos(D/S);
-//            if (q[1]>0)
-//                q[1] = gamma-q[1];
-//            else
-//                q[1] = gamma+q[1];
-
-            //calculate theta4.,5,6
-            double S2 = sin(q[1]), C2 = cos(q[1]);
-            double S23 = S2*C3+S3*C2;
-            double C23 = C2*C3-S2*S3;
-
-            q[3] = atan2((ay*C1-ax*S1),(-az*S23+ax*C23*C1+ay*C23*S1));
-            q[4] = acos(az*C23+ax*S23*C1+ay*S23*S1);
-            q[5] = atan2(-(oz*C23+ox*S23*sin(q[0]+M_PI/4)),(nz*C23+nx*S23*C1+ny*S23*S1));
-
-//            q[5] = atan2(-(oz*C23+ox*S23*C1-oy*S23*S1),(nz*C23-nx*S23*C1-ny*S23*S1));
-
-            if (bDebug)
-            {
-//                std::cout << "Sin:" << S1 << " " << S2 << " " << S3 << " " << S4 << " " << S5 << " " << S6 << std::endl;
-//                std::cout << "Cos:" << C1 << " " << C2 << " " << C3 << " " << C4 << " " << C5 << " " << C6 << std::endl;
-                std::cout << "n  :" << nx << " " << ny << " " << nz << std::endl;
-                std::cout << "o  :" << ox << " " << oy << " " << oz << std::endl;
-                std::cout << "a  :" << ax << " " << ay << " " << az << std::endl;
-                std::cout << "P  :" << Px << " " << Py << " " << Pz << std::endl;
-                std::cout << "A  :" << A << ".  B:" << B << std::endl;
-                std::cout << "K1 :" << K1<< ". K2:" << K2<< std::endl;
-                std::cout << "D  :" << D << ".  S:" << S << std::endl;
-                std::cout << "X  :" << X << ".  Y:" << Y << std::endl;
-                std::cout << "Z  :" << Z << ".  R:" << R << ". Omega:" << omega << std::endl;
-            }
-
-//            for (unsigned i = 0; i < MODEL::size(); ++i) {
-//                if (q[i]<MODEL::getMinValues(i)) q[i]=MODEL::getMinValues(i);
-//                else if (q[i]>MODEL::getMaxValues(i)) q[i]=MODEL::getMaxValues(i);
-//            }
-            std::cout << "q final:" << q << std::endl;
-
-            return true;
-       }
- }
-
-  bool iterativeInverseModel(const Vector3 & targetPosition, const Quat & targetOrientation, Joint & q) {
+  bool iterativeInverseModel(const Vector3 & targetPosition, const Quat & targetOrientation, Joint &q) {
 
       Quat invTargetOrientation = targetOrientation.inverse();
 
@@ -298,6 +183,7 @@ public:
           rotError = computeRotationError(rot_error);
 
           if (tr_error < d_translationError.getValue() && rotError < d_rotationError.getValue()) {
+              std::cout << std::setprecision(4) << "converged q final:" << q << std::endl;
               return true;
           }
 
