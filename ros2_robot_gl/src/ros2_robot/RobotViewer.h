@@ -22,18 +22,18 @@ public:
     RobotViewer(ROBOT * robot)
     : flow::gl::VisualModel<ROBOT>(robot) {}
 
-    void internalBBox(flow::gl::BoundingBox & res, unsigned meshId, const Rigid & M1) {
+    void internalBBox(flow::gl::BoundingBox * res, unsigned meshId, const Rigid & M1) {
         const double * X = MODEL_MESH::getMeshPositions(meshId);
         unsigned szX = MODEL_MESH::getMeshPositionSize(meshId);
 
         for (unsigned j=0;j<szX;j+=3) {
             Vector3 pos(X[j],X[j+1],X[j+2]);
             Vector3 pos_in_space = M1.getOrientation().rotate(pos) + M1.getCenter();
-            res.include(Vector3(pos_in_space[0],pos_in_space[1],pos_in_space[2]));
+            res->include(Vector3(pos_in_space[0],pos_in_space[1],pos_in_space[2]));
         }
     }
 
-    virtual void computeBBox(ROBOT * robot, flow::gl::BoundingBox & bbox) override {
+    virtual void computeBBox(ROBOT * robot, flow::gl::BoundingBox * bbox) override {
         Rigid T;
 
         internalBBox(bbox,0,T);
