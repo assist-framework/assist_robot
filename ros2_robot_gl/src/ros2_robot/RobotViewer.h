@@ -6,7 +6,7 @@
 #include <ros2/flow/gl/VisualModel.h>
 #include <ros2/flow/type/RigidTypes.h>
 #include <GL/gl.h>
-#include <ros2/flow/DataCallback.h>
+#include <ros2/flow/data/DataCallback.h>
 
 namespace ros2::robot {
 
