@@ -56,7 +56,7 @@ public:
         glDrawElements(GL_TRIANGLES, ntriangles, GL_UNSIGNED_INT, triangles);
     }
 
-    virtual void draw(ROBOT * robot, const flow::gl::VisualParams * /*flag*/) override {
+    virtual void draw(ROBOT * robot) override {
         glMatrixMode(GL_MODELVIEW);
         glPushMatrix();
 
