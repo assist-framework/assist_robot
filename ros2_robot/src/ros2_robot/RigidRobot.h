@@ -31,7 +31,7 @@ class RigidRobot : public TRobotInterface<RigidModel>
 public:
 	RigidRobot()
 	{
-		this->m_configuration = Joint(0.0,0.0,0.0,0.0,0.0,0.0,1.0);
+		this->m_configuration[6] = 1.0;
 	}
 
 	virtual bool setJoint(int i, double val) override
@@ -48,9 +48,9 @@ public:
 		}
 		return true;
 
-	};
+	}
 
-	virtual bool setJoints(const std::vector<double>& in) override
+	virtual bool setJoints(const Joints& in) override
 	{
 		if(in.size()!=RigidModel::size()) return false;
 
@@ -72,11 +72,18 @@ public:
 		return Rigid();
 	}
 
-	virtual Rigid directModel( const std::vector<double> &  q ) const override final
+	virtual Rigid directModel( const Joints&  q ) const override final
 	{
 		return Rigid(Vector3(q[0],q[1],q[2]), Quat(q[3],q[4],q[5],q[6]));
 	}
 
+	virtual bool inverseModel(const Rigid & q,  Joints& joints) const override final
+	{
+		joints.resize(7);
+		for (unsigned j = 0; j < 7; ++j)
+			joints[j] = q[j];
+		return true;
+	}
 };
 
 
