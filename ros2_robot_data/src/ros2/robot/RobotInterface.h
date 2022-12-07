@@ -10,26 +10,26 @@ class RobotInterface
 
 public:
 
-	RobotInterface(){};
-	virtual ~RobotInterface(){};
+	RobotInterface() = default;
+	virtual ~RobotInterface() = default;
 
-	virtual double getJoint(int i)  const = 0;
+    virtual double getJoint(int i) const {return m_configuration[i];};
 
-	virtual Joints getJoints()  const = 0;
+    virtual Joints getJoints() const { return m_configuration; }
 
-	virtual Rigid getEEF( ) const = 0;
+    virtual Rigid getEEF( ) const { return directModel(getJoints()); }
 
-	virtual bool setJoint(int i, double val) = 0;
+	virtual bool setJoint(int i, double val) {return false;};
 
-	virtual bool setJoints(const Joints& q) = 0;
+	virtual bool setJoints(const Joints& q) {return false;};
 
-	virtual unsigned size() const = 0 ;
+	virtual unsigned size() const {return 0;};
 
-	virtual Rigid directModel(const Joints& q) const  = 0;
+	virtual Rigid directModel(const Joints& q) const  {return Rigid();};
 
-	virtual bool inverseModel(const Rigid & q,  Joints& joints) const  = 0;
+	virtual bool inverseModel(const Rigid & q,  Joints& joints) const {return false;};
 
-	virtual Rigid getLinkTransformation(unsigned i, double q) const = 0;
+	virtual Rigid getLinkTransformation(unsigned i, double q) const  {return Rigid();};
 
 	friend inline std::istream& operator >> ( std::istream& in, RobotInterface & rob )
 	{ return in; }
@@ -37,7 +37,7 @@ public:
 	friend inline std::ostream& operator << (std::ostream& out, const RobotInterface & rob)
 	{ return out; }
 
-	Joints m_configuration;
+    Joints m_configuration;
 
 };
 
@@ -56,11 +56,8 @@ public:
 		m_configuration.resize(MODEL::size(),0.0);
 	}
 
-	virtual double getJoint(int i) const override {return m_configuration[i];};
 
-	virtual Joints getJoints()  const override { return m_configuration; }
 
-	virtual Rigid getEEF( ) const override  { return directModel(getJoints()); }
 
 	virtual bool setJoint(int i, double val) override
 	{

@@ -4,6 +4,7 @@
 #include <ros2/flow/model/TaskNode.h>
 #include <ros2/robot/ToolBox.h>
 #include <ros2/robot/RobotInterface.h>
+#include <ros2/robot/RigidRobot.h>
 
 
 namespace ros2::robot {
