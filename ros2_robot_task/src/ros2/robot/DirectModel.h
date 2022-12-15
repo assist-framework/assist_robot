@@ -27,15 +27,11 @@ public:
 
 	virtual void execute() override
 	{
-		std::cout<<"TOTO"<<std::endl;
 		Joints inputJoints = d_joints->getValue();
-		std::cout<<"TOTO"<<std::endl;
 		const RobotInterface& robot = d_robot->getValue();
-		std::cout<<"TOTO"<<std::endl;
 		Rigid EEF = robot.directModel(inputJoints);
-		std::cout<<"TOTO"<<std::endl;
+		EEF.getOrientation().normalize();
 		d_eefPose->setValue(EEF);
-		std::cout<<"TOTO"<<std::endl;
 
 	}
 };
