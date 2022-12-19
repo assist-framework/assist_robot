@@ -1,60 +1,70 @@
-//#pragma once
-//
-//#include <ros2/flow/BaseObject.h>
-//#include <ros2/flow/data/DataFileName.h>
-//#include <ros2/flow/data/DataCallback.h>
-//
-//namespace ros2::flow {
-//
-//template<int SIZE>
-//class JointInterpolation : public flow::BaseObject {
-//public:
-//
-//    typedef flow::Vec<SIZE,double> Joint;
-//
-//    Data<unsigned> d_scheduler;
-//    Data<Joint> d_currentJoints;
-//    Data<Joint> d_targetJoints;
-//    Data<Joint> d_maxdq;
-//    Data<Joint> d_outJoints;
-//    DataCallback c_joints;
-//
-//    JointInterpolation()
-//    : d_scheduler(initData(&d_scheduler, "scheduler", "Scheduler"))
-//    , d_currentJoints(initData(&d_currentJoints, "current", "Target Joints"))
-//    , d_targetJoints(initData(&d_targetJoints, "target", "Target Joints"))
-//    , d_maxdq(initData(&d_maxdq, Joint(0.01), "maxdq", "Max qd per step"))
-//    , d_outJoints(initData(&d_outJoints, "out", "Output Joints of the robot")){
-//        d_scheduler.setOption(flow::DataOption::IN);
-//        d_currentJoints.setOption(flow::DataOption::IN);
-//        d_targetJoints.setOption(flow::DataOption::IN);
-//        d_maxdq.setOption(flow::DataOption::IN);
-//        d_outJoints.setOption(flow::DataOption::OUT);
-//
-//        c_joints.addInput(&d_scheduler);
-//        c_joints.addCallback([=]() { setJoints(); });
-//    }
-//
-//    void setJoints() {
-//        Joint & out = *d_outJoints.beginEdit();
-//
-//        for (unsigned i=0;i<SIZE;i++) {
-//            if (d_targetJoints.getValue()[i] < d_currentJoints.getValue()[i]) {
-//                if (d_currentJoints.getValue()[i] - d_maxdq.getValue()[i] < d_targetJoints.getValue()[i])
-//                    out[i] = d_targetJoints.getValue()[i];
-//                else
-//                    out[i] = d_currentJoints.getValue()[i] - d_maxdq.getValue()[i];
-//            } else {
-//                if (d_currentJoints.getValue()[i] + d_maxdq.getValue()[i] > d_targetJoints.getValue()[i])
-//                    out[i] = d_targetJoints.getValue()[i];
-//                else
-//                    out[i] = d_currentJoints.getValue()[i] + d_maxdq.getValue()[i];
-//            }
-//        }
-//
-//        d_outJoints.endEdit();
-//    }
-//
-//};
-//
-//}
+#pragma once
+
+
+#include <ros2/flow/model/Base.h>
+#include <ros2/flow/model/TaskNode.h>
+#include <ros2/flow/components/RTScheduler.h>
+#include <ros2/robot/ToolBox.h>
+#include <ros2/robot/RobotInterface.h>
+#include <ros2/robot/RigidRobot.h>
+
+
+
+namespace ros2::robot {
+
+class JointInterpolation : public flow::TaskNode {
+public:
+
+	flow::DataLinkIn<flow::DataRTScheduler> d_scheduler;
+	flow::DataLinkIn<Joints> d_targetJoints;
+	flow::DataLinkOut<Joints> d_interpolatedJoints;
+	flow::DataLinkInOut<RobotInterface> d_robot;
+	flow::Params<double> d_radPerTicks;
+
+
+    JointInterpolation()
+    : d_scheduler(initLink(&d_scheduler, "scheduler", "Scheduler"))
+    , d_targetJoints(initLink(&d_targetJoints, "targetJoints", "Target Joints"))
+    , d_interpolatedJoints(initLink(&d_interpolatedJoints, "interpolatedJoints", "Curretn joint inputed in the robot"))
+    , d_robot(initLink(&d_robot, "robot", "Robot on which the joint interpolation is made"))
+    , d_radPerTicks(initParams(&d_radPerTicks, 0.1, "radPerTicks", "Norm of the dq made for each tick"))
+	{
+		d_targetJoints.addOption(flow::LinkOption::REQUIRED | flow::LinkOption::NO_CALLBACK);
+//		d_scheduler.addOption(flow::LinkOption::REQUIRED);
+		d_robot.addOption(flow::LinkOption::REQUIRED | flow::LinkOption::NO_CALLBACK);
+
+		d_interpolatedJoints.addOption(flow::LinkOption::REQUIRED );
+    }
+
+	virtual void execute() override
+	{
+		Joints & out = d_interpolatedJoints->beginEdit();
+
+		Joints q   = d_robot->getValue().getJoints();
+		Joints q_t = d_targetJoints->getValue();
+		if(q_t.size()!=d_robot->getValue().size()) return;
+		Joints dq  = q_t - q;  // initialization
+
+		for (int i = 0; i < q.size(); i++) {
+			// Treshold angles between [0, M_PI[
+			q[i] > 0 ? fmod(q[i], 2 * M_PI) : (-fmod(-q[i], 2 * M_PI) + 2 * M_PI);
+			q_t[i] > 0 ? fmod(q[i], 2 * M_PI) : (-fmod(-q[i], 2 * M_PI) + 2 * M_PI);
+			dq[i] = q_t[i] - q[i];  // update dq
+			// unwrap angle displacement to never overpass half a turn
+			if (std::abs(dq[i]) > M_PI) {
+				dq[i] = dq[i] > 0 ? (dq[i] - 2 * M_PI) : (dq[i] + 2 * M_PI);
+			}
+			// interpolate les erreurs angulaires
+			if (std::abs(dq[i]) > std::numeric_limits<double>::epsilon()) {
+				double fact = d_radPerTicks.getValue() / std::abs(dq[i]);
+				fact        = std::min(1.0,fact);
+				dq[i] *= fact;
+			}
+		}
+		out = q+dq;
+		d_interpolatedJoints->endEdit();
+	}
+
+};
+
+}

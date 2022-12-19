@@ -2,6 +2,7 @@
 #include <ros2/flow/model/DataNode.h>
 #include <ros2/flow/type/Vec.h>
 #include <ros2/robot/RigidRobot.h>
+#include <ros2/robot/ToolBox.h>
 
 namespace ros2::robot
 {

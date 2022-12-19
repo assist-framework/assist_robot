@@ -53,7 +53,7 @@ public:
 
 	TRobotInterface()
 	{
-		m_configuration.resize(MODEL::size(),0.0);
+		m_configuration = Joints(MODEL::size());
 	}
 
 
@@ -92,10 +92,12 @@ public:
 	virtual bool inverseModel(const Rigid & q,  Joints& joints) const override
 	{
 		Joints startPos = m_configuration;
+		bJoints targetDofs = Eigen::VectorX<bool>::Ones(size());
+		Joints d_x = Eigen::VectorXd::Ones(size())*0.001;
 
-		if(iterativeInverseModel<MODEL>(q.getCenter(), q.getOrientation(), startPos, bJoints(7,true),Vec6b(true,true,true,true,true,true),Joints(7,0.001), 100, 0.001, 0.0001))
+		if(iterativeInverseModel<MODEL>(q.getCenter(), q.getOrientation(), startPos, targetDofs,Vec6b(true,true,true,true,true,true),d_x, 100, 0.001, 0.0001))
 		{
-			joints = std::vector<double>(startPos.begin(),startPos.end());
+			joints = startPos;
 			return true;
 		}
 		joints = m_configuration;
@@ -111,7 +113,7 @@ public:
 	friend inline std::istream& operator >> ( std::istream& in, TRobotInterface<MODEL> & rob )
 	{
 		unsigned id =0;
-		std::vector<double> jointTemp(rob.size());
+		Joints jointTemp(rob.size());
 		while((!in.eof()) && (id < rob.size()))
 		{
 			in>>jointTemp[id];
@@ -124,7 +126,12 @@ public:
 
 	friend inline std::ostream& operator << (std::ostream& out, const TRobotInterface<MODEL> & rob)
 	{
-		out<<rob.m_configuration;
+		for (unsigned i=0;i<rob.getJoints().size();i++)
+		{
+			out << rob.getJoints()[i] ;
+			if(i<(rob.getJoints().size()-1))
+				out << " ";
+		}
 		return out;
 	}
 

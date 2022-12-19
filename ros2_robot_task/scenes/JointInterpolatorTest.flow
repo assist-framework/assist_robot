@@ -1,0 +1,43 @@
+<?xml version="1.0" ?>
+<Node>
+    <RequiredPlugin plugin="ros2_flow" />
+    <RequiredPlugin plugin="ros2_glfw" />
+    <RequiredPlugin plugin="ros2_imgui" />
+    <RequiredPlugin plugin="ros2_node-editor" />
+    <RequiredPlugin plugin="ros2_robot_data" />
+    <RequiredPlugin plugin="ros2_robot_task" />
+    <DataNode name="DataNode94076124108136" template="Eigen::Matrix&lt;double, -1, 1, 0, -1, 1&gt; " value="1 2 0 0 0 0 1" />
+    <DataNode name="DataNode94481989877280" template="ros2::flow::DataRTScheduler" value="82" />
+    <DataNode name="DataNode94076131527464" template="Eigen::Matrix&lt;double, -1, 1, 0, -1, 1&gt; " value="1 2 0 0 0 0 1" />
+    <DataNode name="DataNode94076131540944" template="ros2::robot::RigidRobot" value="1 2 0 0 0 0 1" />
+    <DataNode name="DataNode94631332798016" template="ros2::flow::DataRTScheduler" value="2701" />
+    <DataNode name="DataNode94631332905584" template="ros2::robot::MRV1ARobot" value="        1         2         3  -1.28319 -0.283185  -2.28319" />
+    <DataNode name="DataNode94631333403848" template="Eigen::Matrix&lt;double, -1, 1, 0, -1, 1&gt; " value="1 2 3 5 6 4" />
+    <DataNode name="DataNode94631333471192" template="Eigen::Matrix&lt;double, -1, 1, 0, -1, 1&gt; " value="1 2 3 -1.28319 -0.283185 -2.28319" />
+    <RTScheduler ellapsed="2000" name="RTScheduler94481990290264" printLog="1">
+        <OutputLink name="scheduler" linked="DataNode94481989877280" />
+    </RTScheduler>
+    <JointInterpolation name="JointInterpolation94481990416064" printLog="1" radPerTicks="0.1">
+        <InputLink name="scheduler" linked="DataNode94481989877280" />
+        <InputLink name="targetJoints" linked="DataNode94076124108136" />
+        <OutputLink name="interpolatedJoints" linked="DataNode94076131527464" />
+        <InOutLink name="robot" linked="DataNode94076131540944" />
+    </JointInterpolation>
+    <VirtualDriver name="VirtualDriver94405536616784" printLog="1">
+        <InputLink name="targetJoints" linked="DataNode94076131527464" />
+        <InOutLink name="robot" linked="JointInterpolation94481990416064.robot" />
+    </VirtualDriver>
+    <JointInterpolation name="JointInterpolation94631333449104" printLog="1" radPerTicks="0.1">
+        <InputLink name="scheduler" linked="DataNode94631332798016" />
+        <InputLink name="targetJoints" linked="DataNode94631333403848" />
+        <OutputLink name="interpolatedJoints" linked="DataNode94631333471192" />
+        <InOutLink name="robot" linked="DataNode94631332905584" />
+    </JointInterpolation>
+    <VirtualDriver name="VirtualDriver94631333532752" printLog="1">
+        <InputLink name="targetJoints" linked="DataNode94631333471192" />
+        <InOutLink name="robot" linked="JointInterpolation94631333449104.robot" />
+    </VirtualDriver>
+    <RTScheduler ellapsed="25" name="RTScheduler94631333581960" printLog="1">
+        <OutputLink name="scheduler" linked="DataNode94631332798016" />
+    </RTScheduler>
+</Node>

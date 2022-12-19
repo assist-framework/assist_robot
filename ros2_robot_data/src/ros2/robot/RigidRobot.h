@@ -1,5 +1,6 @@
 #pragma once
 
+#include <math.h>
 #include <ros2/robot/RobotInterface.h>
 
 namespace ros2::robot {
@@ -31,7 +32,7 @@ class RigidRobot : public TRobotInterface<RigidModel>
 public:
 	RigidRobot()
 	{
-		this->m_configuration[6] = 1.0;
+		this->m_configuration << 0,0,0,0,0,0,1;
 	}
 
 	virtual bool setJoint(int i, double val) override

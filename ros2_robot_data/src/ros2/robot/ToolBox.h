@@ -11,8 +11,8 @@
 
 namespace ros2::robot
 {
-	typedef typename std::vector<double> Joints;
-	typedef typename std::vector<bool> bJoints;
+	typedef typename Eigen::VectorXd Joints;
+	typedef typename Eigen::VectorX<bool> bJoints;
 
 #if __cplusplus >= 202002L
 	template<typename T>
@@ -301,4 +301,26 @@ namespace ros2::robot
 
 
 
+
+
+}
+
+//Stream operator overloading
+inline std::istream& operator>> ( std::istream& in, ros2::robot::Joints & v )
+{
+	std::vector<double> tempVec;
+	in >> tempVec;
+	v = Eigen::Map<Eigen::VectorXd,0>(tempVec.data(),tempVec.size());
+	return in;
+}
+
+inline std::ostream& operator<< ( std::ostream& out, const ros2::robot::Joints & v )
+{
+	for (unsigned i=0;i<v.size();i++)
+	{
+		out << v[i] ;
+		if(i<(v.size()-1))
+			out << " ";
+	}
+	return out;
 }

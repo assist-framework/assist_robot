@@ -1,0 +1,45 @@
+<?xml version="1.0" ?>
+<Node>
+    <DataNode name="DataNode94076124108136">
+        <DataNodeGui position="-1876 316" size="376 102" />
+    </DataNode>
+    <DataNode name="DataNode94481989877280">
+        <DataNodeGui position="-1572 188" size="291 70" />
+    </DataNode>
+    <DataNode name="DataNode94076131527464">
+        <DataNodeGui position="-666 220" size="376 86" />
+    </DataNode>
+    <DataNode name="DataNode94076131540944">
+        <DataNodeGui position="-1748 -36" size="263 96" />
+    </DataNode>
+    <DataNode name="DataNode94631332798016">
+        <DataNodeGui position="-1652 -372" size="291 40" />
+    </DataNode>
+    <DataNode name="DataNode94631332905584">
+        <DataNodeGui position="-1716 -500" size="263 86" />
+    </DataNode>
+    <DataNode name="DataNode94631333403848">
+        <DataNodeGui position="-1876 -276" size="376 166" />
+    </DataNode>
+    <DataNode name="DataNode94631333471192">
+        <DataNodeGui position="-650 -276" size="376 40" />
+    </DataNode>
+    <RTScheduler name="RTScheduler94481990290264">
+        <NodeTaskGui position="-1813 134" />
+    </RTScheduler>
+    <JointInterpolation name="JointInterpolation94481990416064">
+        <NodeTaskGui position="-1106 154" />
+    </JointInterpolation>
+    <VirtualDriver name="VirtualDriver94405536616784">
+        <NodeTaskGui position="-260 74" />
+    </VirtualDriver>
+    <JointInterpolation name="JointInterpolation94631333449104">
+        <NodeTaskGui position="-1124 -498" />
+    </JointInterpolation>
+    <VirtualDriver name="VirtualDriver94631333532752">
+        <NodeTaskGui position="-421 -502" />
+    </VirtualDriver>
+    <RTScheduler name="RTScheduler94631333581960">
+        <NodeTaskGui position="-1957 -410" />
+    </RTScheduler>
+</Node>
