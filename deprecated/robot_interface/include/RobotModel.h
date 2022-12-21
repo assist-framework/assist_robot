@@ -2,27 +2,27 @@
 
 namespace robot {
 
-struct ModelMesh {
-  ModelMesh(unsigned npos,const double * pos,unsigned ntri,const unsigned * tri)
-  : m_npos(npos)
-  , m_pos(pos)
-  , m_ntri(ntri)
-  , m_tri(tri) {}
+	struct ModelMesh {
+	  ModelMesh(unsigned npos,const double * pos,unsigned ntri,const unsigned * tri)
+	  : m_npos(npos)
+	  , m_pos(pos)
+	  , m_ntri(ntri)
+	  , m_tri(tri) {}
 
 
-  inline unsigned getNpositions() const { return m_npos; }
+	  inline unsigned getNpositions() const { return m_npos; }
 
-  inline double getPosition(unsigned p) const { return m_pos[p]; }
+	  inline double getPosition(unsigned p) const { return m_pos[p]; }
 
-  inline unsigned getNtriangles() const { return m_ntri; }
+	  inline unsigned getNtriangles() const { return m_ntri; }
 
-  inline unsigned getTriangle(unsigned t) const { return m_tri[t]; }
+	  inline unsigned getTriangle(unsigned t) const { return m_tri[t]; }
 
-  unsigned m_npos;
-  const double * m_pos;
-  unsigned m_ntri;
-  const unsigned * m_tri;
-};
+	  unsigned m_npos;
+	  const double * m_pos;
+	  unsigned m_ntri;
+	  const unsigned * m_tri;
+	};
 
 class Model {
 public:

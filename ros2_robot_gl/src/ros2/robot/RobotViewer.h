@@ -6,7 +6,6 @@
 #include <ros2/flow/gl/VisualModel.h>
 #include <ros2/flow/type/RigidTypes.h>
 #include <GL/gl.h>
-#include <ros2/flow/data/DataCallback.h>
 
 namespace ros2::robot {
 
@@ -19,7 +18,7 @@ public:
     typedef flow::Vec<6,bool> TargetDof;
     typedef flow::Vec<MODEL::size(),bool> JointDof;
 
-    RobotViewer(ROBOT * robot)
+    RobotViewer(ros2::flow::BaseDataContainer * robot)
     : flow::gl::VisualModel<ROBOT>(robot) {}
 
     void internalBBox(flow::gl::BoundingBox * res, unsigned meshId, const Rigid & M1) {

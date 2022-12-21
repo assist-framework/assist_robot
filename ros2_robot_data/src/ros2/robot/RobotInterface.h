@@ -45,11 +45,12 @@ public:
 #if __cplusplus >= 202002L
 	template<KINEMATIC_MODEL MODEL>
 #else
-	template<class MODEL>
+	template<class TMODEL>
 #endif
 class TRobotInterface : public RobotInterface {
 public:
 
+	typedef TMODEL MODEL;
 
 	TRobotInterface()
 	{

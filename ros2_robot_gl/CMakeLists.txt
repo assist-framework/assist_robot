@@ -18,10 +18,11 @@ file(GLOB_RECURSE SOURCE_FILES
     "src/*.cpp"
 )
 
-find_package(ros2_flow_gl REQUIRED)
-find_package(ros2_robot REQUIRED)
+find_package(ros2_flow REQUIRED)
+find_package(ros2_gl REQUIRED)
+find_package(ros2_robot_data REQUIRED)
 
 add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES})
-target_link_libraries(${PROJECT_NAME} ros2_flow_gl ros2_robot)
+target_link_libraries(${PROJECT_NAME} ros2_flow ros2_gl ros2_robot_data)
 
 create_package()
