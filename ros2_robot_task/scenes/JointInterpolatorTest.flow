@@ -6,16 +6,17 @@
     <RequiredPlugin plugin="ros2_imgui" />
     <RequiredPlugin plugin="ros2_node-editor" />
     <RequiredPlugin plugin="ros2_robot_data" />
+    <RequiredPlugin plugin="ros2_robot_gl" />
     <RequiredPlugin plugin="ros2_robot_task" />
-    <DataNode name="DataNode94076124108136" template="Eigen::Matrix&lt;double, -1, 1, 0, -1, 1&gt; " value="1 2 0 0 0 0 1" />
-    <DataNode name="DataNode94481989877280" template="ros2::flow::DataRTScheduler" value="2" />
-    <DataNode name="DataNode94076131527464" template="Eigen::Matrix&lt;double, -1, 1, 0, -1, 1&gt; " value="1 2 0 0 0 0 1" />
-    <DataNode name="DataNode94076131540944" template="ros2::robot::RigidRobot" value="1 2 0 0 0 0 1" />
-    <DataNode name="DataNode94631332798016" template="ros2::flow::DataRTScheduler" value="176" />
-    <DataNode name="DataNode94631332905584" template="ros2::robot::MRV1ARobot" value="1 2 3 -1.28319 -0.283185 -2.28319" />
-    <DataNode name="DataNode94631333403848" template="Eigen::Matrix&lt;double, -1, 1, 0, -1, 1&gt; " value="1 2 3 5 6 4" />
-    <DataNode name="DataNode94631333471192" template="Eigen::Matrix&lt;double, -1, 1, 0, -1, 1&gt; " value="1 2 3 -1.28319 -0.283185 -2.28319" />
-    <RTScheduler ellapsed="2000" name="RTScheduler94481990290264" printLog="1">
+    <DataNode name="DataNode94076124108136" template="Eigen::Matrix&lt;double, -1, 1, 0, -1, 1&gt; " value="-100 100 500 0 0 0 1" />
+    <DataNode name="DataNode94481989877280" template="ros2::flow::DataRTScheduler" value="40661" />
+    <DataNode name="DataNode94076131527464" template="Eigen::Matrix&lt;double, -1, 1, 0, -1, 1&gt; " value="0.530965 5.75222 3.62836 3.43475e-16 3.43475e-16 3.43475e-16 1" />
+    <DataNode name="DataNode94076131540944" template="ros2::robot::RigidRobot" value="0.530965 5.75222 3.62836 3.43475e-16 3.43475e-16 3.43475e-16 1" />
+    <DataNode name="DataNode94631332798016" template="ros2::flow::DataRTScheduler" value="8133" />
+    <DataNode name="DataNode94631332905584" template="ros2::robot::MRV1ARobot" value="1.38778e-16 6.28319 1.05 6.28319 6.28319 6.28319" />
+    <DataNode name="DataNode94631333403848" template="Eigen::Matrix&lt;double, -1, 1, 0, -1, 1&gt; " value="0 0 1.05 0 0 0" />
+    <DataNode name="DataNode94631333471192" template="Eigen::Matrix&lt;double, -1, 1, 0, -1, 1&gt; " value="1.38778e-16 6.28319 1.05 6.28319 6.28319 6.28319" />
+    <RTScheduler ellapsed="5" name="RTScheduler94481990290264" printLog="1">
         <OutputLink name="scheduler" linked="DataNode94481989877280" />
     </RTScheduler>
     <JointInterpolation name="JointInterpolation94481990416064" printLog="1" radPerTicks="0.1">

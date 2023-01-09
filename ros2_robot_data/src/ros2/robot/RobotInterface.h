@@ -25,6 +25,12 @@ public:
 
 	virtual unsigned size() const {return 0;};
 
+
+	virtual std::tuple<double,double> getJointLimit(int i) const
+	{
+		return std::make_tuple(-INFINITY,+INFINITY);
+	}
+
 	virtual Rigid directModel(const Joints& q) const  {return Rigid();};
 
 	virtual bool inverseModel(const Rigid & q,  Joints& joints) const {return false;};
@@ -103,6 +109,11 @@ public:
 		}
 		joints = m_configuration;
 		return false;
+	}
+
+	virtual std::tuple<double,double> getJointLimit(int i) const override
+	{
+		return std::make_tuple(MODEL::getMinValues(i),MODEL::getMaxValues(i));
 	}
 
 	ros2::robot::TRobotInterface<MODEL>& operator=(const ros2::robot::TRobotInterface<MODEL>& in)

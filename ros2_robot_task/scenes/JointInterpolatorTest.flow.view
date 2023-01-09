@@ -1,5 +1,9 @@
 <?xml version="1.0" ?>
 <Node>
+    <Context>
+        <GuiLocation viewLocation="-2687.8 -284.159 -1061.8 723.841" />
+        <GLRenderingFrame camera="335.804 -207.327 342.26 -0.0123626 -0.76555 -0.641386 -0.0490413 1234.72 1028.93 335.804 -207.327 342.26 -0.0123626 -0.76555 -0.641386 -0.0490413 1234.72 1028.93" />
+    </Context>
     <DataNode name="DataNode94076124108136">
         <DataNodeGui position="-1876 316" size="376 102" />
     </DataNode>
@@ -10,16 +14,16 @@
         <DataNodeGui position="-666 220" size="376 86" />
     </DataNode>
     <DataNode name="DataNode94076131540944">
-        <DataNodeGui position="-1748 -36" size="263 96" />
+        <DataNodeGui position="-1524 -52" size="263 96" />
     </DataNode>
     <DataNode name="DataNode94631332798016">
-        <DataNodeGui position="-1652 -372" size="291 40" />
+        <DataNodeGui position="-1652 -372" size="291 70" />
     </DataNode>
     <DataNode name="DataNode94631332905584">
-        <DataNodeGui position="-1716 -500" size="263 86" />
+        <DataNodeGui position="-1716 -500" size="342 86" />
     </DataNode>
     <DataNode name="DataNode94631333403848">
-        <DataNodeGui position="-1876 -276" size="376 166" />
+        <DataNodeGui position="-1690 -260" size="376 166" />
     </DataNode>
     <DataNode name="DataNode94631333471192">
         <DataNodeGui position="-650 -276" size="376 40" />

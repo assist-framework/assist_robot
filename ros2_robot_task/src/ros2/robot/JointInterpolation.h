@@ -46,14 +46,23 @@ public:
 		Joints dq  = q_t - q;  // initialization
 
 		for (int i = 0; i < q.size(); i++) {
-			// Treshold angles between [0, M_PI[
-			q[i] > 0 ? fmod(q[i], 2 * M_PI) : (-fmod(-q[i], 2 * M_PI) + 2 * M_PI);
-			q_t[i] > 0 ? fmod(q[i], 2 * M_PI) : (-fmod(-q[i], 2 * M_PI) + 2 * M_PI);
+//			// Treshold angles between [0, M_PI[
+//			q[i] = q[i] > 0 ? fmod(q[i], 2 * M_PI) : (-fmod(-q[i], 2 * M_PI) + 2 * M_PI);
+//			q_t[i] = q_t[i] > 0 ? fmod(q_t[i], 2 * M_PI) : (-fmod(-q_t[i], 2 * M_PI) + 2 * M_PI);
+//			dq[i] = q_t[i] - q[i];  // update dq
+//			// unwrap angle displacement to never overpass half a turn
+//			if (std::abs(dq[i]) > M_PI) {
+//				dq[i] = dq[i] > 0 ? (dq[i] - 2 * M_PI) : (dq[i] + 2 * M_PI);
+//			}
+
+			// Treshold angles between [MIN, MAX[
+			double min_2PI, max_2PI;
+			std::tie(min_2PI,max_2PI) = d_robot.getValue().getJointLimit(i);
+
+			q_t[i] = fmax(q_t[i],min_2PI);
+			q_t[i] = fmin(q_t[i],max_2PI);
 			dq[i] = q_t[i] - q[i];  // update dq
-			// unwrap angle displacement to never overpass half a turn
-			if (std::abs(dq[i]) > M_PI) {
-				dq[i] = dq[i] > 0 ? (dq[i] - 2 * M_PI) : (dq[i] + 2 * M_PI);
-			}
+
 			// interpolate les erreurs angulaires
 			if (std::abs(dq[i]) > std::numeric_limits<double>::epsilon()) {
 				double fact = d_radPerTicks.getValue() / std::abs(dq[i]);

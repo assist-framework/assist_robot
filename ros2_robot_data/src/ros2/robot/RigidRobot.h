@@ -19,11 +19,9 @@ struct RigidModel {
 
 	static constexpr double getLength(int i){ return 0; }
 
-	static constexpr double getMinValues(int i) { return 0; }
+	static constexpr double getMinValues(int i) { return -INFINITY; }
 
-	static constexpr double getMaxValues(int i) { return 0; }
-
-
+	static constexpr double getMaxValues(int i) { return +INFINITY; }
 
 };
 
