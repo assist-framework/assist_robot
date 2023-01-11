@@ -8,14 +8,16 @@
     <RequiredPlugin plugin="ros2_robot_data" />
     <RequiredPlugin plugin="ros2_robot_gl" />
     <RequiredPlugin plugin="ros2_robot_task" />
+    <DataNode name="RigidRobot_1" template="ros2::robot::RigidRobot" value="0 0 0 0 0 0 1" />
     <DataNode name="DataNode94076124108136" template="Eigen::Matrix&lt;double, -1, 1, 0, -1, 1&gt; " value="-100 100 500 0 0 0 1" />
-    <DataNode name="DataNode94481989877280" template="ros2::flow::DataRTScheduler" value="40661" />
-    <DataNode name="DataNode94076131527464" template="Eigen::Matrix&lt;double, -1, 1, 0, -1, 1&gt; " value="0.530965 5.75222 3.62836 3.43475e-16 3.43475e-16 3.43475e-16 1" />
-    <DataNode name="DataNode94076131540944" template="ros2::robot::RigidRobot" value="0.530965 5.75222 3.62836 3.43475e-16 3.43475e-16 3.43475e-16 1" />
-    <DataNode name="DataNode94631332798016" template="ros2::flow::DataRTScheduler" value="8133" />
-    <DataNode name="DataNode94631332905584" template="ros2::robot::MRV1ARobot" value="1.38778e-16 6.28319 1.05 6.28319 6.28319 6.28319" />
+    <DataNode name="DataNode94481989877280" template="ros2::flow::DataRTScheduler" value="1684" />
+    <DataNode name="DataNode94076131527464" template="Eigen::Matrix&lt;double, -1, 1, 0, -1, 1&gt; " value="-100 100 500 0 0 0 1" />
+    <DataNode name="RigidRobot_2" template="ros2::robot::RigidRobot" value="-100 100 500 0 0 0 1" />
+    <DataNode name="DataNode94631332798016" template="ros2::flow::DataRTScheduler" value="336" />
+    <DataNode name="MRV1ARobot" template="ros2::robot::MRV1ARobot" value="0 0 1.05 0 0 0" />
     <DataNode name="DataNode94631333403848" template="Eigen::Matrix&lt;double, -1, 1, 0, -1, 1&gt; " value="0 0 1.05 0 0 0" />
-    <DataNode name="DataNode94631333471192" template="Eigen::Matrix&lt;double, -1, 1, 0, -1, 1&gt; " value="1.38778e-16 6.28319 1.05 6.28319 6.28319 6.28319" />
+    <DataNode name="DataNode94631333471192" template="Eigen::Matrix&lt;double, -1, 1, 0, -1, 1&gt; " value="0 0 1.05 0 0 0" />
+    <DataNode name="DataNode94566420026992" template="ros2::flow::DataRTScheduler" value="336" />
     <RTScheduler ellapsed="5" name="RTScheduler94481990290264" printLog="1">
         <OutputLink name="scheduler" linked="DataNode94481989877280" />
     </RTScheduler>
@@ -23,7 +25,7 @@
         <InputLink name="scheduler" linked="DataNode94481989877280" />
         <InputLink name="targetJoints" linked="DataNode94076124108136" />
         <OutputLink name="interpolatedJoints" linked="DataNode94076131527464" />
-        <InOutLink name="robot" linked="DataNode94076131540944" />
+        <InOutLink name="robot" linked="~" />
     </JointInterpolation>
     <VirtualDriver name="VirtualDriver94405536616784" printLog="1">
         <InputLink name="targetJoints" linked="DataNode94076131527464" />
@@ -33,7 +35,7 @@
         <InputLink name="scheduler" linked="DataNode94631332798016" />
         <InputLink name="targetJoints" linked="DataNode94631333403848" />
         <OutputLink name="interpolatedJoints" linked="DataNode94631333471192" />
-        <InOutLink name="robot" linked="DataNode94631332905584" />
+        <InOutLink name="robot" linked="MRV1ARobot" />
     </JointInterpolation>
     <VirtualDriver name="VirtualDriver94631333532752" printLog="1">
         <InputLink name="targetJoints" linked="DataNode94631333471192" />
@@ -41,5 +43,14 @@
     </VirtualDriver>
     <RTScheduler ellapsed="25" name="RTScheduler94631333581960" printLog="1">
         <OutputLink name="scheduler" linked="DataNode94631332798016" />
+    </RTScheduler>
+    <JointInterpolation name="JointInterpolation94566420961680" printLog="1" radPerTicks="0.1">
+        <InputLink name="scheduler" linked="DataNode94566420026992" />
+        <InputLink name="targetJoints" linked="~" />
+        <OutputLink name="interpolatedJoints" linked="~" />
+        <InOutLink name="robot" linked="RigidRobot_1" />
+    </JointInterpolation>
+    <RTScheduler ellapsed="25" name="RTScheduler94566420976040" printLog="1">
+        <OutputLink name="scheduler" linked="DataNode94566420026992" />
     </RTScheduler>
 </Node>

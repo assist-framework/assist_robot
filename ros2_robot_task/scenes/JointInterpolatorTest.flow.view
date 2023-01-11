@@ -1,32 +1,41 @@
 <?xml version="1.0" ?>
 <Node>
     <Context>
-        <GuiLocation viewLocation="-2687.8 -284.159 -1061.8 723.841" />
-        <GLRenderingFrame camera="335.804 -207.327 342.26 -0.0123626 -0.76555 -0.641386 -0.0490413 1234.72 1028.93 335.804 -207.327 342.26 -0.0123626 -0.76555 -0.641386 -0.0490413 1234.72 1028.93" />
+        <GuiLocation viewLocation="-2829.41 -986.005 112.406 990.005" />
+        <GLRenderingFrame camera="-8.88759 -80.6653 360.331 -0.493197 -0.754429 -0.298275 -0.314048 825.991 1028.93 335.804 -207.327 342.26 -0.0123626 -0.76555 -0.641386 -0.0490413 1234.72 1028.93" />
     </Context>
+    <DataNode name="RigidRobot_1">
+        <DataNodeGui position="-1337 428" size="319 40" />
+        <RigidViewer scale="80" />
+    </DataNode>
     <DataNode name="DataNode94076124108136">
-        <DataNodeGui position="-1876 316" size="376 102" />
+        <DataNodeGui position="-1876 316" size="432 102" />
     </DataNode>
     <DataNode name="DataNode94481989877280">
-        <DataNodeGui position="-1572 188" size="291 70" />
+        <DataNodeGui position="-1572 188" size="347 70" />
     </DataNode>
     <DataNode name="DataNode94076131527464">
-        <DataNodeGui position="-666 220" size="376 86" />
+        <DataNodeGui position="-666 220" size="432 86" />
     </DataNode>
-    <DataNode name="DataNode94076131540944">
-        <DataNodeGui position="-1524 -52" size="263 96" />
+    <DataNode name="RigidRobot_2">
+        <DataNodeGui position="-1524 -52" size="319 96" />
+        <RigidViewer scale="20" />
     </DataNode>
     <DataNode name="DataNode94631332798016">
-        <DataNodeGui position="-1652 -372" size="291 70" />
+        <DataNodeGui position="-1652 -372" size="347 70" />
     </DataNode>
-    <DataNode name="DataNode94631332905584">
-        <DataNodeGui position="-1716 -500" size="342 86" />
+    <DataNode name="MRV1ARobot">
+        <DataNodeGui position="-1656 -500" size="342 86" />
+        <RobotViewer />
     </DataNode>
     <DataNode name="DataNode94631333403848">
-        <DataNodeGui position="-1690 -260" size="376 166" />
+        <DataNodeGui position="-1690 -260" size="432 166" />
     </DataNode>
     <DataNode name="DataNode94631333471192">
-        <DataNodeGui position="-650 -276" size="376 40" />
+        <DataNodeGui position="-650 -276" size="432 40" />
+    </DataNode>
+    <DataNode name="DataNode94566420026992">
+        <DataNodeGui position="-1668 716" size="347 40" />
     </DataNode>
     <RTScheduler name="RTScheduler94481990290264">
         <NodeTaskGui position="-1813 134" />
@@ -38,12 +47,18 @@
         <NodeTaskGui position="-260 74" />
     </VirtualDriver>
     <JointInterpolation name="JointInterpolation94631333449104">
-        <NodeTaskGui position="-1124 -498" />
+        <NodeTaskGui position="-1124 -422" />
     </JointInterpolation>
     <VirtualDriver name="VirtualDriver94631333532752">
         <NodeTaskGui position="-421 -502" />
     </VirtualDriver>
     <RTScheduler name="RTScheduler94631333581960">
         <NodeTaskGui position="-1957 -410" />
+    </RTScheduler>
+    <JointInterpolation name="JointInterpolation94566420961680">
+        <NodeTaskGui position="-1108 734" />
+    </JointInterpolation>
+    <RTScheduler name="RTScheduler94566420976040">
+        <NodeTaskGui position="-2133 646" />
     </RTScheduler>
 </Node>

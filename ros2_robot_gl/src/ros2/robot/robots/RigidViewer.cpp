@@ -1,6 +1,6 @@
 #pragma once
 #include <ros2/flow/gl/VisualFactory.h>
-#include "rigidRobot.h"
+#include "RigidViewer.h"
 
 
 namespace ros2::robot
