@@ -61,7 +61,13 @@ public:
 
 //          glDisable(GL_LIGHTING);
         glEnable(GL_LIGHTING);
-//        glEnable(GL_CULL_FACE);
+        glEnable(GL_CULL_FACE);
+		glLightModeli(GL_LIGHT_MODEL_TWO_SIDE, GL_TRUE);
+		glBlendFunc(GL_ZERO, GL_ONE_MINUS_SRC_ALPHA);
+		glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+		glDepthMask(GL_TRUE);
+
+
 //        glDisable(GL_LIGHTING);
 //        glDisable(GL_CULL_FACE);
 

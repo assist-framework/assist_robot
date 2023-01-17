@@ -1,7 +1,7 @@
 <?xml version="1.0" ?>
 <Node>
     <Context>
-        <GuiLocation viewLocation="-2829.41 -986.005 112.406 990.005" />
+        <GuiLocation viewLocation="-3354.74 -691.723 -1209.97 748.921" />
         <GLRenderingFrame camera="-8.88759 -80.6653 360.331 -0.493197 -0.754429 -0.298275 -0.314048 825.991 1028.93 335.804 -207.327 342.26 -0.0123626 -0.76555 -0.641386 -0.0490413 1234.72 1028.93" />
     </Context>
     <DataNode name="RigidRobot_1">
@@ -11,18 +11,12 @@
     <DataNode name="DataNode94076124108136">
         <DataNodeGui position="-1876 316" size="432 102" />
     </DataNode>
-    <DataNode name="DataNode94481989877280">
-        <DataNodeGui position="-1572 188" size="347 70" />
-    </DataNode>
     <DataNode name="DataNode94076131527464">
         <DataNodeGui position="-666 220" size="432 86" />
     </DataNode>
     <DataNode name="RigidRobot_2">
         <DataNodeGui position="-1524 -52" size="319 96" />
         <RigidViewer scale="20" />
-    </DataNode>
-    <DataNode name="DataNode94631332798016">
-        <DataNodeGui position="-1652 -372" size="347 70" />
     </DataNode>
     <DataNode name="MRV1ARobot">
         <DataNodeGui position="-1656 -500" size="342 86" />
@@ -33,6 +27,15 @@
     </DataNode>
     <DataNode name="DataNode94631333471192">
         <DataNodeGui position="-650 -276" size="432 40" />
+    </DataNode>
+    <DataNode name="DataNode94220965010360">
+        <DataNodeGui position="-2644 220" size="326 40" />
+    </DataNode>
+    <DataNode name="DataNode94481989877280">
+        <DataNodeGui position="-1572 188" size="347 70" />
+    </DataNode>
+    <DataNode name="DataNode94631332798016">
+        <DataNodeGui position="-1652 -372" size="347 70" />
     </DataNode>
     <DataNode name="DataNode94566420026992">
         <DataNodeGui position="-1668 716" size="347 40" />
@@ -61,4 +64,10 @@
     <RTScheduler name="RTScheduler94566420976040">
         <NodeTaskGui position="-2133 646" />
     </RTScheduler>
+    <PyFile name="PyFile94220965018864">
+        <NodeTaskGui position="-2815.63 24.3194" />
+    </PyFile>
+    <PyExecute name="PyExecute94220965233040">
+        <NodeTaskGui position="-2265.02 90.2664" />
+    </PyExecute>
 </Node>
