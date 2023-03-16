@@ -3,8 +3,10 @@
 #include <Eigen/Core>
 #include <Eigen/Dense>
 #include <Eigen/Geometry>
-#include <ros2/flow/gl/VisualModel.h>
-#include <ros2/flow/gl/VisualParams.h>
+#include <ros2/flow/gl/visual/VisualModel.h>
+
+#include <ros2/flow/gl/visual/VisualParams.h>
+
 #include <ros2/flow/type/RigidTypes.h>
 #include <ros2/robot/RigidRobot.h>
 #include <GL/gl.h>

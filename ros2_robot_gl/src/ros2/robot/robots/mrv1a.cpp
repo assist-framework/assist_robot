@@ -1,6 +1,6 @@
 #pragma once
 
-#include <ros2/flow/gl/VisualFactory.h>
+#include <ros2/flow/gl/visual/VisualFactory.h>
 #include <ros2/robot/robots/mrv1a.h>
 #include <ros2/robot/MRV1ARobot.h>
 #include <ros2/robot/RobotViewer.h>

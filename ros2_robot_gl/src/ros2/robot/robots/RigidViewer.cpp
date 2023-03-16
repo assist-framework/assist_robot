@@ -1,5 +1,5 @@
 #pragma once
-#include <ros2/flow/gl/VisualFactory.h>
+#include <ros2/flow/gl/visual/VisualFactory.h>
 #include "RigidViewer.h"
 
 

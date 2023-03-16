@@ -3,7 +3,8 @@
 #include <Eigen/Core>
 #include <Eigen/Dense>
 #include <Eigen/Geometry>
-#include <ros2/flow/gl/VisualModel.h>
+#include <ros2/flow/gl/visual/VisualModel.h>
+
 #include <ros2/flow/type/RigidTypes.h>
 #include <GL/gl.h>
 
