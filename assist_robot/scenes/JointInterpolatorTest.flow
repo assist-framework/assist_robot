@@ -1,0 +1,65 @@
+<?xml version="1.0" ?>
+<Node>
+    <RequiredPlugin plugin="assist_core" />
+    <RequiredPlugin plugin="assist_gl" />
+    <RequiredPlugin plugin="assist_glfw" />
+    <RequiredPlugin plugin="assist_imgui" />
+    <RequiredPlugin plugin="assist_node-editor" />
+    <RequiredPlugin plugin="assist_pylib" />
+    <RequiredPlugin plugin="assist_robot" />
+    <RequiredPlugin plugin="assist_robot_gl" />
+    <RequiredPlugin plugin="imgui" />
+    <DataNode name="RigidRobot_1" saveValue="1" loadValue="1" template="assist::robot::RigidRobot" value="0 0 0 0 0 0 1" />
+    <DataNode name="DataNode94076124108136" saveValue="1" loadValue="1" template="Eigen::Matrix&lt;double, -1, 1, 0, -1, 1&gt; " value="-100 100 500 0 0 0 1" />
+    <DataNode name="DataNode94076131527464" saveValue="1" loadValue="1" template="Eigen::Matrix&lt;double, -1, 1, 0, -1, 1&gt; " value="-100 100 500 0 0 0 1" />
+    <DataNode name="RigidRobot_2" saveValue="1" loadValue="1" template="assist::robot::RigidRobot" value="-100 100 500 0 0 0 1" />
+    <DataNode name="MRV1ARobot" saveValue="1" loadValue="1" template="assist::robot::MRV1ARobot" value="0 0 1.05 0 0 0" />
+    <DataNode name="DataNode94631333403848" saveValue="1" loadValue="1" template="Eigen::Matrix&lt;double, -1, 1, 0, -1, 1&gt; " value="0 0 1.05 0 0 0" />
+    <DataNode name="DataNode94631333471192" saveValue="1" loadValue="1" template="Eigen::Matrix&lt;double, -1, 1, 0, -1, 1&gt; " value="0 0 1.05 0 0 0" />
+    <DataNode name="DataNode94220965010360" saveValue="1" loadValue="1" template="assist::python::DataScript" value="" />
+    <DataNode name="DataNode94481989877280" saveValue="1" loadValue="1" template="assist::core::DataRTScheduler" value="2003" />
+    <DataNode name="DataNode94631332798016" saveValue="1" loadValue="1" template="assist::core::DataRTScheduler" value="401" />
+    <DataNode name="DataNode94566420026992" saveValue="1" loadValue="1" template="assist::core::DataRTScheduler" value="401" />
+    <RTScheduler ellapsed="5" name="RTScheduler94481990290264" printLog="1">
+        <OutputLink name="scheduler" linked="DataNode94481989877280" />
+    </RTScheduler>
+    <JointInterpolation name="JointInterpolation94481990416064" printLog="1" radPerTicks="0.1">
+        <InputLink name="scheduler" linked="DataNode94481989877280" />
+        <InputLink name="targetJoints" linked="DataNode94076124108136" />
+        <OutputLink name="interpolatedJoints" linked="DataNode94076131527464" />
+        <InOutLink name="robot" linked="~" />
+    </JointInterpolation>
+    <VirtualDriver name="VirtualDriver94405536616784" printLog="1">
+        <InputLink name="targetJoints" linked="DataNode94076131527464" />
+        <InOutLink name="robot" linked="JointInterpolation94481990416064.robot" />
+    </VirtualDriver>
+    <JointInterpolation name="JointInterpolation94631333449104" printLog="1" radPerTicks="0.1">
+        <InputLink name="scheduler" linked="DataNode94631332798016" />
+        <InputLink name="targetJoints" linked="DataNode94631333403848" />
+        <OutputLink name="interpolatedJoints" linked="DataNode94631333471192" />
+        <InOutLink name="robot" linked="MRV1ARobot" />
+    </JointInterpolation>
+    <VirtualDriver name="VirtualDriver94631333532752" printLog="1">
+        <InputLink name="targetJoints" linked="DataNode94631333471192" />
+        <InOutLink name="robot" linked="JointInterpolation94631333449104.robot" />
+    </VirtualDriver>
+    <RTScheduler ellapsed="25" name="RTScheduler94631333581960" printLog="1">
+        <OutputLink name="scheduler" linked="DataNode94631332798016" />
+    </RTScheduler>
+    <JointInterpolation name="JointInterpolation94566420961680" printLog="1" radPerTicks="0.1">
+        <InputLink name="scheduler" linked="DataNode94566420026992" />
+        <InputLink name="targetJoints" linked="~" />
+        <OutputLink name="interpolatedJoints" linked="~" />
+        <InOutLink name="robot" linked="RigidRobot_1" />
+    </JointInterpolation>
+    <RTScheduler ellapsed="25" name="RTScheduler94566420976040" printLog="1">
+        <OutputLink name="scheduler" linked="DataNode94566420026992" />
+    </RTScheduler>
+    <PyFile name="PyFile94220965018864" printLog="1" filename="">
+        <OutputLink name="script" linked="DataNode94220965010360" />
+    </PyFile>
+    <PyExecute name="PyExecute94220965233040" printLog="1" executeOnScriptChange="1">
+        <InputLink name="script" linked="DataNode94220965010360" />
+        <InOutLink name="scheduler" linked="~" />
+    </PyExecute>
+</Node>
