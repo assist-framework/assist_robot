@@ -7,6 +7,7 @@
 #include <assist/robot/ToolBox.h>
 #include <assist/robot/data/RobotInterface.h>
 #include <assist/robot/data/RigidRobot.h>
+#include <assist/core/model/TaskPolicy.h>
 
 
 
@@ -29,14 +30,12 @@ public:
     , d_robot(initLink(&d_robot, "robot", "Robot on which the joint interpolation is made"))
     , d_radPerTicks(initParams(&d_radPerTicks, 0.1, "radPerTicks", "Norm of the dq made for each tick"))
 	{
-		d_targetJoints.addOption(core::LinkOption::REQUIRED | core::LinkOption::NO_CALLBACK);
-//		d_scheduler.addOption(core::LinkOption::REQUIRED);
-		d_robot.addOption(core::LinkOption::REQUIRED | core::LinkOption::NO_CALLBACK);
+        installTask({&d_scheduler }, std::bind(&JointInterpolation::execute,this))
+                .setPolicy<core::TaskPolicy_Required>(std::list<core::BaseDataLink*>{&d_targetJoints,&d_interpolatedJoints,&d_robot});
 
-		d_interpolatedJoints.addOption(core::LinkOption::REQUIRED );
     }
 
-	virtual void execute() override
+	virtual void execute()
 	{
 		Joints & out = d_interpolatedJoints->beginEdit();
 

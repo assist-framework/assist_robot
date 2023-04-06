@@ -5,6 +5,7 @@
 #include <assist/robot/ToolBox.h>
 #include <assist/robot/data/RobotInterface.h>
 #include <assist/robot/data/RigidRobot.h>
+#include <assist/core/model/TaskPolicy.h>
 
 
 namespace assist::robot {
@@ -21,11 +22,13 @@ public:
 	, d_joints(initLink(&d_eefPose,"joints", "2D image output"))
 	, d_robot(initLink(&d_robot,"robot", "2D image output"))
 	{
-		d_joints.addOption(core::LinkOption::REQUIRED);
-		d_eefPose.addOption(core::LinkOption::REQUIRED);
+
+        installTask({&d_joints,&d_robot }, std::bind(&DirectModel::execute,this))
+                .setPolicy<core::TaskPolicy_Required>(std::list<core::BaseDataLink*>{&d_eefPose,&d_robot});
+
 	}
 
-	virtual void execute() override
+	virtual void execute()
 	{
 		Joints inputJoints = d_joints->getValue();
 		const RobotInterface& robot = d_robot->getValue();
