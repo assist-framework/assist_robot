@@ -31,7 +31,7 @@ public:
     , d_radPerTicks(initParams(&d_radPerTicks, 0.1, "radPerTicks", "Norm of the dq made for each tick"))
 	{
         installTask({&d_scheduler }, std::bind(&JointInterpolation::execute,this))
-                .setPolicy<core::TaskPolicy_Required>(std::list<core::BaseDataLink*>{&d_targetJoints,&d_interpolatedJoints,&d_robot});
+                .setPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_targetJoints,&d_interpolatedJoints,&d_robot});
 
     }
 

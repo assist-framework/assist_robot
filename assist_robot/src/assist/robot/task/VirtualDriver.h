@@ -25,7 +25,7 @@ public:
     , d_robot(initLink(&d_robot, "robot", "Robot on which the joint interpolation is made"))
 	{
         installTask({&d_targetJoints }, std::bind(&VirtualDriver::execute,this))
-                .setPolicy<core::TaskPolicy_Required>(std::list<core::BaseDataLink*>{&d_robot});
+                .setPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_robot});
     }
 
 	virtual void execute()
