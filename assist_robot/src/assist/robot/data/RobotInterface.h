@@ -49,7 +49,7 @@ public:
 
 
 #if __cplusplus >= 202002L
-	template<KINEMATIC_MODEL MODEL>
+	template<KINEMATIC_MODEL TMODEL>
 #else
 	template<class TMODEL>
 #endif
