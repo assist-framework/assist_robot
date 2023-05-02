@@ -4,6 +4,6 @@
 namespace assist::robot {
 
 	int JointInterpolationClass = core::RegisterObject("JointInterpolation")
-			.add<JointInterpolation>();
+			.add_task<JointInterpolation>();
 
 }

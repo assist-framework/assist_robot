@@ -4,6 +4,6 @@
 namespace assist::robot {
 
 	int PoseInterpolationClass = core::RegisterObject("PoseInterpolation")
-			.add<PoseInterpolation>();
+			.add_task<PoseInterpolation>();
 
 }

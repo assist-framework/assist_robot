@@ -6,6 +6,6 @@ namespace assist::robot
 {
 
 	int RobotJointsClass = core::RegisterObject("Joints")
-			.add < core::DataNode < Joints > > ();
+			.add_data < Joints > ();
 
 }

@@ -4,6 +4,6 @@
 namespace assist::robot {
 
 	int VirtualDriverClass = core::RegisterObject("VirtualDriver")
-			.add<VirtualDriver>();
+			.add_task<VirtualDriver>();
 
 }

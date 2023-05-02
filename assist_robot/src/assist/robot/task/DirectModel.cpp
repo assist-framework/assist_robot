@@ -4,6 +4,6 @@
 namespace assist::robot {
 
 	int DirectModelClass = core::RegisterObject("DirectModel")
-			.add<DirectModel>();
+			.add_task<DirectModel>();
 
 }

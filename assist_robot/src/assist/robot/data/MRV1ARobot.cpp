@@ -10,5 +10,5 @@ namespace assist::robot
 //	typedef  TRobotInterface< RigidKinematicModel> RigidRobot;
 
 	int MRV1ARobotClass = assist::core::RegisterObject("MRV1ARobot")
-			.add < assist::core::DataNode < MRV1ARobot > > ();
+			.add_data<MRV1ARobot >  ();
 }
