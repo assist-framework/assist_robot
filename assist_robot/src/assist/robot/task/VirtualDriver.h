@@ -40,14 +40,15 @@ public:
         .addPolicy<core::TaskPolicy_OnConnectionAndModification>();
 
         installTask({&d_robot }, std::bind(&VirtualDriver::outputUpdate,this),"Pose update")
-        .addPolicy<core::TaskPolicy_OnConnectionAndModification>();
+        .addPolicy<core::TaskPolicy_OnConnectionAndModification>()
+        .addPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_robot});
 
 
     }
 
 	virtual void jointUpdate()
 	{
-        d_robot->getEditingValue().setJoints(d_targetJoints->getValue());
+		d_robot->getEditingValue().setJoints(d_targetJoints->getValue());
 		outputUpdate();
 	}
 

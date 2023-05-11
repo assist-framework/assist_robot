@@ -24,7 +24,7 @@ public:
 	{
 
         installTask({&d_joints,&d_robot }, std::bind(&DirectModel::execute,this))
-                .addPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_eefPose,&d_robot});
+                .addPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_eefPose,&d_robot,&d_joints});
 
 	}
 

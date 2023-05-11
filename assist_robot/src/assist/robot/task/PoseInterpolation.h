@@ -56,7 +56,7 @@ public:
 			dp = Vec3d(0, 0, 0);
 		} else if (dp.norm() > std::numeric_limits<double>::epsilon()) {
 			factPose = d_distancePerTicks.getValue() / dp.norm();
-			factPose = factPose > 1 ? 1 : factPose;
+			factPose = (factPose > 1) ? 1 : factPose;
 		}
 
 
@@ -68,7 +68,7 @@ public:
 			d_the = 0;
 		} else if (d_the > std::numeric_limits<double>::epsilon()) {
 			factThe = d_radPerTicks.getValue() / d_the;
-			factThe = factThe > 1 ? 1 : factThe;
+			factThe = (factThe > 1) ? 1 : factThe;
 		}
 
 		double fact = fmin(factPose, factThe);
@@ -76,27 +76,7 @@ public:
 		d_the       = d_the * fact;
 		dq.axisToQuat(temp, d_the);
 		d_interpolatedPose->setValue(Rigid(q.getCenter() + dp, q.getOrientation() * dq));
-//
-//		Joints dq  = q_t - q;  // initialization
-//
-//		for (int i = 0; i < q.size(); i++) {
-//
-//			double min_2PI, max_2PI;
-//			std::tie(min_2PI,max_2PI) = d_robot.getValue().getJointLimit(i);
-//
-//			q_t[i] = fmax(q_t[i],min_2PI);
-//			q_t[i] = fmin(q_t[i],max_2PI);
-//			dq[i] = q_t[i] - q[i];  // update dq
-//
-//			// interpolate les erreurs angulaires
-//			if (std::abs(dq[i]) > std::numeric_limits<double>::epsilon()) {
-//				double fact = d_radPerTicks.getValue() / std::abs(dq[i]);
-//				fact        = std::min(1.0,fact);
-//				dq[i] *= fact;
-//			}
-//		}
-//		out = q+dq;
-//		d_interpolatedJoints->endEdit();
+
 	}
 
 };
