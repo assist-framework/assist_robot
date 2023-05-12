@@ -21,8 +21,8 @@ public:
 	core::DataLinkIn<Rigid3d> d_targetPose;
 	core::DataLinkOut<Rigid3d> d_interpolatedPose;
 	core::DataLinkInOut<RobotInterface> d_robot;
-	core::Params<double> d_radPerTicks;
-	core::Params<double> d_distancePerTicks;
+	core::Params<double> d_distancePerSec;
+	core::Params<double> d_radPerSec;
 
 
     PoseInterpolation()
@@ -30,17 +30,28 @@ public:
     , d_targetPose(initLink(&d_targetPose, "targetPose", "Target Joints"))
     , d_interpolatedPose(initLink(&d_interpolatedPose, "interpolatedPose", "Curretn joint inputed in the robot"))
     , d_robot(initLink(&d_robot, "robot", "Robot on which the joint interpolation is made"))
-    , d_distancePerTicks(initParams(&d_distancePerTicks, 0.1, "distancePerTicks", "Norm of the dq made for each tick"))
-    , d_radPerTicks(initParams(&d_radPerTicks, 0.1, "radPerTicks", "Norm of the dq made for each tick"))
+    , d_distancePerSec(initParams(&d_distancePerSec, 0.1, "mPerS", "Norm of the dq made for each tick"))
+    , d_radPerSec(initParams(&d_radPerSec, 0.1, "radPerS", "Norm of the dq made for each tick"))
 	{
         installTask({&d_scheduler }, std::bind(&PoseInterpolation::execute,this))
                 .addPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_targetPose,&d_interpolatedPose,&d_robot});
-
+		m_init = false;
     }
 
 	virtual void execute()
 	{
-		Rigid3d & out = d_interpolatedPose->beginEdit();
+		if(!m_init)
+		{
+			m_lastTime = std::chrono::high_resolution_clock::now();
+			m_init = true;
+		}
+
+		std::chrono::high_resolution_clock::time_point now = std::chrono::high_resolution_clock::now();
+
+		double distancePerTicks = d_distancePerSec.getValue() * std::chrono::duration_cast<std::chrono::microseconds>(now - m_lastTime).count()/1000000.0;
+		double radPerTicks      = d_radPerSec.getValue()      * std::chrono::duration_cast<std::chrono::microseconds>(now - m_lastTime).count()/1000000.0;
+
+		m_lastTime = now;
 
 		Rigid3d q   = d_robot->getValue().getEEF();
 		Rigid3d q_t = d_targetPose->getValue();
@@ -49,13 +60,15 @@ public:
 		Quat dq = q.getOrientation().inverse()*q_t.getOrientation();
 
 
+
+
 		double factThe  = 1;
 		double factPose = 1;
 
-		if (d_distancePerTicks.getValue() == 0.0) {
+		if (distancePerTicks == 0.0) {
 			dp = Vec3d(0, 0, 0);
 		} else if (dp.norm() > std::numeric_limits<double>::epsilon()) {
-			factPose = d_distancePerTicks.getValue() / dp.norm();
+			factPose = distancePerTicks / dp.norm();
 			factPose = (factPose > 1) ? 1 : factPose;
 		}
 
@@ -64,10 +77,10 @@ public:
 		Vec3d temp;
 		dq.quatToAxis(temp, d_the);
 
-		if (d_radPerTicks.getValue() == 0.0) {
+		if (radPerTicks == 0.0) {
 			d_the = 0;
 		} else if (d_the > std::numeric_limits<double>::epsilon()) {
-			factThe = d_radPerTicks.getValue() / d_the;
+			factThe = radPerTicks / d_the;
 			factThe = (factThe > 1) ? 1 : factThe;
 		}
 
@@ -78,6 +91,9 @@ public:
 		d_interpolatedPose->setValue(Rigid(q.getCenter() + dp, q.getOrientation() * dq));
 
 	}
+
+	bool m_init;
+	std::chrono::high_resolution_clock::time_point m_lastTime;
 
 };
 
