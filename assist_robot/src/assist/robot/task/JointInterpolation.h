@@ -37,11 +37,11 @@ public:
 
 	virtual void execute()
 	{
-		Joints & out = d_interpolatedJoints->beginEdit();
+		Joints & out = d_interpolatedJoints.beginEdit();
 
-		Joints q   = d_robot->getValue().getJoints();
-		Joints q_t = d_targetJoints->getValue();
-		if(q_t.size()!=d_robot->getValue().size()) return;
+		Joints q   = d_robot.getValue().getJoints();
+		Joints q_t = d_targetJoints.getValue();
+		if(q_t.size()!=d_robot.getValue().size()) return;
 		Joints dq  = q_t - q;  // initialization
 
 		for (int i = 0; i < q.size(); i++) {
@@ -70,7 +70,7 @@ public:
 			}
 		}
 		out = q+dq;
-		d_interpolatedJoints->endEdit();
+		d_interpolatedJoints.endEdit();
 	}
 
 };

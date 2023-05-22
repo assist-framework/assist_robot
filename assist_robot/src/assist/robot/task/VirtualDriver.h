@@ -48,15 +48,15 @@ public:
 
 	virtual void jointUpdate()
 	{
-		d_robot->getEditingValue().setJoints(d_targetJoints->getValue());
+		d_robot.edit().setJoints(d_targetJoints.getValue());
 		outputUpdate();
 	}
 
 	virtual void poseUpdate()
 	{
 		Joints temp;
-		d_robot->getValue().inverseModel(d_targetPose->getValue(), temp);
-        d_robot->getEditingValue().setJoints(temp);
+		d_robot.getValue().inverseModel(d_targetPose.getValue(), temp);
+        d_robot.edit().setJoints(temp);
 		outputUpdate();
 	}
 
@@ -64,9 +64,9 @@ public:
 	void outputUpdate()
 	{
 		if(d_currentPose.isConnected())
-			d_currentPose->setValue(d_robot.getValue().getEEF());
+			d_currentPose.setValue(d_robot.getValue().getEEF());
 		if(d_currentJoints.isConnected())
-			d_currentJoints->setValue(d_robot.getValue().getJoints());
+			d_currentJoints.setValue(d_robot.getValue().getJoints());
 
 	}
 };

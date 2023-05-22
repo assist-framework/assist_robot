@@ -30,11 +30,11 @@ public:
 
 	virtual void execute()
 	{
-		Joints inputJoints = d_joints->getValue();
-		const RobotInterface& robot = d_robot->getValue();
+		Joints inputJoints = d_joints.getValue();
+		const RobotInterface& robot = d_robot.getValue();
 		Rigid EEF = robot.directModel(inputJoints);
 		EEF.getOrientation().normalize();
-		d_eefPose->setValue(EEF);
+		d_eefPose.setValue(EEF);
 
 	}
 };

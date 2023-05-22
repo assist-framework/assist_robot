@@ -53,8 +53,8 @@ public:
 
 		m_lastTime = now;
 
-		Rigid3d q   = d_robot->getValue().getEEF();
-		Rigid3d q_t = d_targetPose->getValue();
+		Rigid3d q   = d_robot.getValue().getEEF();
+		Rigid3d q_t = d_targetPose.getValue();
 
 		Vec3d dp = q_t.getCenter() - q.getCenter();
 		Quat dq = q.getOrientation().inverse()*q_t.getOrientation();
@@ -88,7 +88,7 @@ public:
 		dp         = dp * fact;
 		d_the       = d_the * fact;
 		dq.axisToQuat(temp, d_the);
-		d_interpolatedPose->setValue(Rigid(q.getCenter() + dp, q.getOrientation() * dq));
+		d_interpolatedPose.setValue(Rigid(q.getCenter() + dp, q.getOrientation() * dq));
 
 	}
 

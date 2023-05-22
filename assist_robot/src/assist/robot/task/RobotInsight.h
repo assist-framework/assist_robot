@@ -37,11 +37,11 @@ public:
 	virtual void execute()
 	{
         if(d_eefPose.isConnected())
-            d_eefPose->setValue(d_robot.getValue().getEEF());
+            d_eefPose.setValue(d_robot.getValue().getEEF());
         if(d_joints.isConnected())
-            d_joints->setValue(d_robot.getValue().getJoints());
+            d_joints.setValue(d_robot.getValue().getJoints());
         if(d_size.isConnected())
-            d_size->setValue(d_robot.getValue().size());
+            d_size.setValue(d_robot.getValue().size());
 	}
 
     LocalTask::SPtr m_localTask;
