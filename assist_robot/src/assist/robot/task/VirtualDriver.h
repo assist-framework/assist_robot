@@ -32,11 +32,11 @@ public:
     , d_robot(initLink(&d_robot, "robot", "Robot on which the joint interpolation is made"))
 	{
         installTask({&d_targetJoints }, std::bind(&VirtualDriver::jointUpdate,this),"Joint update")
-        .addPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_robot})
+        .addPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_robot,&d_targetJoints})
         .addPolicy<core::TaskPolicy_OnConnectionAndModification>();
 
         installTask({&d_targetPose }, std::bind(&VirtualDriver::poseUpdate,this),"Pose update")
-        .addPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_robot})
+        .addPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_robot,&d_targetPose})
         .addPolicy<core::TaskPolicy_OnConnectionAndModification>();
 
         installTask({&d_robot }, std::bind(&VirtualDriver::outputUpdate,this),"Pose update")
@@ -63,6 +63,8 @@ public:
 
 	void outputUpdate()
 	{
+		if(!d_robot.isConnected())
+			return;
 		if(d_currentPose.isConnected())
 			d_currentPose.setValue(d_robot.getValue().getEEF());
 		if(d_currentJoints.isConnected())
