@@ -24,9 +24,8 @@ public:
 	, d_robot(initLink(&d_robot,"robot", "2D image output"))
 	, d_size(initLink(&d_size,"size", "2D image output"))
 	{
-
-        m_localTask = installTask({&d_robot }, std::bind(&RobotInsight::execute,this));
-
+		m_localTask = installTask(std::bind(&RobotInsight::execute,this))
+				.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_robot});
 	}
 
     virtual void init() override

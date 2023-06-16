@@ -31,17 +31,20 @@ public:
     , d_currentPose(initLink(&d_currentPose, "currentPose", "Target Joints"))
     , d_robot(initLink(&d_robot, "robot", "Robot on which the joint interpolation is made"))
 	{
-        installTask({&d_targetJoints }, std::bind(&VirtualDriver::jointUpdate,this),"Joint update")
-        .addPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_robot,&d_targetJoints})
-        .addPolicy<core::TaskPolicy_OnConnectionAndModification>();
+		installTask(std::bind(&VirtualDriver::jointUpdate,this),"Joint update")
+				.addRequirements<core::TaskRequirement_Connected>({&d_robot,&d_targetJoints})
+				.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_targetJoints})
+				.addInputs<core::TaskInput_OnValidation >();
 
-        installTask({&d_targetPose }, std::bind(&VirtualDriver::poseUpdate,this),"Pose update")
-        .addPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_robot,&d_targetPose})
-        .addPolicy<core::TaskPolicy_OnConnectionAndModification>();
+		installTask(std::bind(&VirtualDriver::poseUpdate,this),"Pose update")
+				.addRequirements<core::TaskRequirement_Connected>({&d_robot,&d_targetPose})
+				.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_targetPose})
+				.addInputs<core::TaskInput_OnValidation >();
 
-        installTask({&d_robot }, std::bind(&VirtualDriver::outputUpdate,this),"Pose update")
-        .addPolicy<core::TaskPolicy_OnConnectionAndModification>()
-        .addPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_robot});
+		installTask(std::bind(&VirtualDriver::outputUpdate,this),"Output update")
+				.addRequirements<core::TaskRequirement_Connected>({&d_robot})
+				.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_robot})
+				.addInputs<core::TaskInput_OnValidation >();
 
 
     }

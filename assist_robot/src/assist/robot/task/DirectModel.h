@@ -22,9 +22,10 @@ public:
 	, d_joints(initLink(&d_eefPose,"joints", "2D image output"))
 	, d_robot(initLink(&d_robot,"robot", "2D image output"))
 	{
-
-        installTask({&d_joints,&d_robot }, std::bind(&DirectModel::execute,this))
-                .addPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_eefPose,&d_robot,&d_joints});
+		installTask(std::bind(&DirectModel::execute,this))
+				.addRequirements<core::TaskRequirement_Connected>({&d_eefPose,&d_robot,&d_joints})
+				.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_joints,&d_robot})
+				.addInputs<core::TaskInput_OnValidation >();
 
 	}
 

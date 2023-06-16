@@ -33,8 +33,11 @@ public:
     , d_distancePerSec(initParams(&d_distancePerSec, 0.1, "mPerS", "Norm of the dq made for each tick"))
     , d_radPerSec(initParams(&d_radPerSec, 0.1, "radPerS", "Norm of the dq made for each tick"))
 	{
-        installTask({&d_scheduler }, std::bind(&PoseInterpolation::execute,this))
-                .addPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_targetPose,&d_interpolatedPose,&d_robot});
+		installTask(std::bind(&PoseInterpolation::execute,this))
+				.addRequirements<core::TaskRequirement_Connected>({&d_targetPose,&d_interpolatedPose,&d_robot})
+				.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_scheduler})
+				.addInputs<core::TaskInput_OnValidation >();
+
 		m_init = false;
     }
 

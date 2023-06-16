@@ -30,8 +30,10 @@ public:
     , d_robot(initLink(&d_robot, "robot", "Robot on which the joint interpolation is made"))
     , d_radPerTicks(initParams(&d_radPerTicks, 0.1, "radPerTicks", "Norm of the dq made for each tick"))
 	{
-        installTask({&d_scheduler }, std::bind(&JointInterpolation::execute,this))
-                .addPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_targetJoints,&d_interpolatedJoints,&d_robot});
+		installTask(std::bind(&JointInterpolation::execute,this))
+				.addRequirements<core::TaskRequirement_Connected>({&d_targetJoints,&d_interpolatedJoints,&d_robot})
+				.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_scheduler})
+				.addInputs<core::TaskInput_OnValidation >();
 
     }
 
