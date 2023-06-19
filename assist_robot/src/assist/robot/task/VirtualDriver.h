@@ -51,7 +51,7 @@ public:
 
 	virtual void jointUpdate()
 	{
-		d_robot.edit().setJoints(d_targetJoints.getValue());
+		d_robot.beginEdit().setJoints(d_targetJoints.getValue());
 		outputUpdate();
 	}
 
@@ -59,7 +59,7 @@ public:
 	{
 		Joints temp;
 		d_robot.getValue().inverseModel(d_targetPose.getValue(), temp);
-        d_robot.edit().setJoints(temp);
+        d_robot.beginEdit().setJoints(temp);
 		outputUpdate();
 	}
 
