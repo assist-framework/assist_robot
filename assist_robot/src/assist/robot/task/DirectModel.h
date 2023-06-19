@@ -25,7 +25,7 @@ public:
 		installTask(std::bind(&DirectModel::execute,this))
 				.addRequirements<core::TaskRequirement_Connected>({&d_eefPose,&d_robot,&d_joints})
 				.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_joints,&d_robot})
-				.addInputs<core::TaskInput_OnValidation >();
+				.addInputs<core::TaskInput_OnTaskValidation >();
 
 	}
 

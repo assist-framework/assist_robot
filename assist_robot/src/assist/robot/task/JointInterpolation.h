@@ -33,7 +33,7 @@ public:
 		installTask(std::bind(&JointInterpolation::execute,this))
 				.addRequirements<core::TaskRequirement_Connected>({&d_targetJoints,&d_interpolatedJoints,&d_robot})
 				.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_scheduler})
-				.addInputs<core::TaskInput_OnValidation >();
+				.addInputs<core::TaskInput_OnTaskValidation >();
 
     }
 

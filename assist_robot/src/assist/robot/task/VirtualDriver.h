@@ -34,17 +34,17 @@ public:
 		installTask(std::bind(&VirtualDriver::jointUpdate,this),"Joint update")
 				.addRequirements<core::TaskRequirement_Connected>({&d_robot,&d_targetJoints})
 				.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_targetJoints})
-				.addInputs<core::TaskInput_OnValidation >();
+				.addInputs<core::TaskInput_OnTaskValidation >();
 
 		installTask(std::bind(&VirtualDriver::poseUpdate,this),"Pose update")
 				.addRequirements<core::TaskRequirement_Connected>({&d_robot,&d_targetPose})
 				.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_targetPose})
-				.addInputs<core::TaskInput_OnValidation >();
+				.addInputs<core::TaskInput_OnTaskValidation >();
 
 		installTask(std::bind(&VirtualDriver::outputUpdate,this),"Output update")
 				.addRequirements<core::TaskRequirement_Connected>({&d_robot})
 				.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_robot})
-				.addInputs<core::TaskInput_OnValidation >();
+				.addInputs<core::TaskInput_OnTaskValidation >();
 
 
     }

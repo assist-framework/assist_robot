@@ -36,7 +36,7 @@ public:
 		installTask(std::bind(&PoseInterpolation::execute,this))
 				.addRequirements<core::TaskRequirement_Connected>({&d_targetPose,&d_interpolatedPose,&d_robot})
 				.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_scheduler})
-				.addInputs<core::TaskInput_OnValidation >();
+				.addInputs<core::TaskInput_OnTaskValidation >();
 
 		m_init = false;
     }
