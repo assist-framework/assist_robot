@@ -7,7 +7,7 @@
 //#include <assist/core/type/RigidTypes.h>
 //#include <GL/gl.h>
 //#include <assist/core/data/DataCallback.h>
-//#include <math.h>
+//#include <cmath>
 //#include <iomanip>
 //namespace assist::robot {
 //

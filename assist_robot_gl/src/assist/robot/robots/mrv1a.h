@@ -9,7 +9,7 @@
 #include <assist/robot/meshes/MRV1A/mesh5.h>
 #include <assist/robot/meshes/MRV1A/mesh6.h>
 
-#include <math.h>
+#include <cmath>
 
 namespace assist::robot {
 

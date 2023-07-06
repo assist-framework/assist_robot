@@ -43,6 +43,6 @@ public:
             d_size.setValue(d_robot.getValue().size());
 	}
 
-    LocalTask::SPtr m_localTask;
+    core::LocalTask::SPtr m_localTask;
 };
 }
