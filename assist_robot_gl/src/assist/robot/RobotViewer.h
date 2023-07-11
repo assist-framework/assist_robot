@@ -75,12 +75,17 @@ public:
 
         assist::gl::DrawTool::setMaterial(Vec4f(0.6,0.6,0.6,0.9));
 
+        Rigid Base = object->getData().getBasePosition();
+        double N[4][4];
+        Base.writeOpenGlMatrix((double*)N);
+        glMultMatrixd((double*)N);
         draw_mesh(0);
         assist::gl::DrawTool::resetMaterial();
 
         for (unsigned i=0;i<MODEL::size();i++) {
             Rigid M1 = object->getData().getLinkTransformation(i,object->getData().getJoints()[i]);
 
+            //TODO apply robot scale on textures !
             double N[4][4];
             M1.writeOpenGlMatrix((double*)N);
             glMultMatrixd((double*)N);

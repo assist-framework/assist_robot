@@ -37,6 +37,9 @@ public:
 
     virtual Rigid getLinkTransformation(unsigned , double ) const  {return Rigid();}
 
+    virtual Rigid getBasePosition() const {return Rigid();}
+
+
     friend inline std::istream& operator >> ( std::istream& in, RobotInterface & )
 	{ return in; }
 
@@ -53,12 +56,18 @@ public:
 #else
 	template<class TMODEL>
 #endif
-class TRobotInterface : public RobotInterface {
+class TRobotInterface : public RobotInterface, public core::ParametricContainer {
 public:
 
 	typedef TMODEL MODEL;
 
-	TRobotInterface()
+    Params<Rigid> p_robotBase;
+    Params<double> p_scale;
+
+
+    TRobotInterface()
+    : p_robotBase(initParams(&p_robotBase,"robotBase","Registration of the robot base"))
+    , p_scale(initParams(&p_scale,1.0,"scale","Registration of the robot base"))
 	{
 		m_configuration = Joints(MODEL::size());
 	}
@@ -88,12 +97,17 @@ public:
 
 	virtual Rigid directModel(const Joints& q) const override
 	{
-        return assist::robot::directModel<MODEL>(q);
+        return  (p_robotBase.getValue() * assist::robot::directModel<MODEL>(q)) * p_scale.getValue();
+    }
+
+    virtual Rigid getBasePosition() const override
+    {
+        return p_robotBase.getValue();
     }
 
 	virtual Rigid getLinkTransformation(unsigned i, double q) const override
 	{
-		return assist::robot::getLinkTransformation<MODEL>(i,q);
+		return assist::robot::getLinkTransformation<MODEL>(i,q) * p_scale.getValue();
     }
 
 	virtual bool inverseModel(const Rigid & q,  Joints& joints) const override
@@ -102,7 +116,10 @@ public:
 		bJoints targetDofs = Eigen::VectorX<bool>::Ones(size());
 		Joints d_x = Eigen::VectorXd::Ones(size())*0.001;
 
-		if(iterativeInverseModel<MODEL>(q.getCenter(), q.getOrientation(), startPos, targetDofs,Vec6b(true,true,true,true,true,true),d_x, 100, 0.001, 0.0001))
+        Rigid registeredQ;
+        registeredQ.fromMatrix(p_robotBase.getValue().transform().inverted() * q.transform());
+        registeredQ = registeredQ * (1.0/ p_scale.getValue());
+		if(iterativeInverseModel<MODEL>(registeredQ.getCenter(), registeredQ.getOrientation(), startPos, targetDofs,Vec6b(true,true,true,true,true,true),d_x, 100, 0.001, 0.0001))
 		{
 			joints = startPos;
 			return true;
