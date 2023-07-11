@@ -40,7 +40,7 @@ public:
     virtual void computeBBox(RobotDrawer<ROBOT> * object, gl::BoundingBox & bbox)
     {
         Rigid T;
-
+        if(!object->isDataAvail()) return;
         internalBBox(bbox,0,T);
         for (unsigned i=0;i<MODEL::size();i++) {
             Rigid M1 = object->getData().directModel(object->getData().getJoints());
@@ -54,6 +54,9 @@ public:
 
 
     virtual void draw(RobotDrawer<ROBOT> * object,gl::BaseCamera * /*c*/) override {
+
+        if(!object->isDataAvail()) return;
+
         glMatrixMode(GL_MODELVIEW);
         glPushMatrix();
 
@@ -68,20 +71,39 @@ public:
 
 //        glDisable(GL_LIGHTING);
 //        glDisable(GL_CULL_FACE);
+        double scale = 0.03;
 
-        glColor3f(1.0,1.0,1.0);
+        assist::gl::DrawTool::setMaterial(Vec4f(0.6,0.6,0.6,0.9));
 
         draw_mesh(0);
+        assist::gl::DrawTool::resetMaterial();
+
         for (unsigned i=0;i<MODEL::size();i++) {
             Rigid M1 = object->getData().getLinkTransformation(i,object->getData().getJoints()[i]);
 
             double N[4][4];
             M1.writeOpenGlMatrix((double*)N);
             glMultMatrixd((double*)N);
+            assist::gl::DrawTool::setMaterial(Vec4f(0.6,0.6,0.6,0.9));
+
             draw_mesh(i+1);
+            assist::gl::DrawTool::drawArrow(Vec3d(),Vec3d(1,0,0)*scale,0.05*scale,Vec4f(1,0,0,1));
+            assist::gl::DrawTool::drawArrow(Vec3d(),Vec3d(0,1,0)*scale,0.05*scale,Vec4f(0,1,0,1));
+            assist::gl::DrawTool::drawArrow(Vec3d(),Vec3d(0,0,1)*scale,0.05*scale,Vec4f(0,0,1,1));
+            assist::gl::DrawTool::resetMaterial();
         }
 
+
         glPopMatrix();
+        Rigid3d EEF = object->getData().directModel(object->getData().getJoints());
+        assist::gl::DrawTool::drawArrow(EEF.getCenter(),EEF.getCenter()+EEF.getOrientation().rotate(Vec3d(1,0,0))*scale,0.05*scale,Vec4f(1,0,0,1));
+        assist::gl::DrawTool::drawArrow(EEF.getCenter(),EEF.getCenter()+EEF.getOrientation().rotate(Vec3d(0,1,0))*scale,0.05*scale,Vec4f(0,1,0,1));
+        assist::gl::DrawTool::drawArrow(EEF.getCenter(),EEF.getCenter()+EEF.getOrientation().rotate(Vec3d(0,0,1))*scale,0.05*scale,Vec4f(0,0,1,1));
+
+        assist::gl::DrawTool::drawArrow(Vec3d(),Vec3d(1,0,0)*scale,0.05*scale,Vec4f(1,0,0,1));
+        assist::gl::DrawTool::drawArrow(Vec3d(),Vec3d(0,1,0)*scale,0.05*scale,Vec4f(0,1,0,1));
+        assist::gl::DrawTool::drawArrow(Vec3d(),Vec3d(0,0,1)*scale,0.05*scale,Vec4f(0,0,1,1));
+
 //        glDisable(GL_LIGHTING);
     }
 
@@ -102,45 +124,6 @@ public:
 
 
 
-};
-
-template<>
-void RobotViewer<IIWARobot,IIWAMeshes>::computeBBox(assist::gl::BoundingBox & bbox)
-{
-//    static bool done = false;
-//    std::vector<Rigid> m_VisualRegistration = {
-//            Rigid(Vec3d(0.0, 0.0, 0.0), Quat(0, 0, 0, 1)), Rigid(Vec3d(0.0, 0.0, -0.204), Quat(0, 0, 0, 1)),
-//            Rigid(Vec3d(0.0, 0.0, 0.0), Quat(0, 0, 1, 0)), Rigid(Vec3d(0.0, 0.0, -0.215), Quat(0, 0, 0, 1)),
-//            Rigid(Vec3d(0.0, 0.0, 0.0), Quat(0, 0, 0, 1)), Rigid(Vec3d(0.0, 0.0, -0.22), Quat(0, 0, 0, 1)),
-//            Rigid(Vec3d(0.0, 0.0, 0.0), Quat(1, 0, 0, 0)), Rigid(Vec3d(0.0, 0.0, -0.25), Quat(0, 0, 0, 1))};
-//
-//    if(!done)
-//    {
-//        for(unsigned meshId = 0; meshId<m_VisualRegistration.size(); ++meshId)
-//        {
-//            std::ofstream file("positions" + std::to_string(meshId) + ".txt");
-//
-//
-//
-//            const double * position = IIWAMeshes::getMeshPositions(meshId);
-//            unsigned nbPoints = IIWAMeshes::getMeshPositionSize(meshId);
-//
-//            std::cout<<"nbPoints : "<<nbPoints<<std::endl;
-//            Vec4d pos;
-//            for(unsigned i=0; i<(nbPoints/3); ++i)
-//            {
-//                memcpy(pos.data(),position+i*3,3*sizeof(double));
-//                pos[3] = 1;
-//                pos = m_VisualRegistration[meshId].transform()*pos;
-//                file << pos[0] <<", " << pos[1] <<", " << pos[2];
-//                if(i != ((nbPoints/3)-1))
-//                    file << ", ";
-//            }
-//        }
-//        done = true;
-//    }
-    std::cout<<"IIWA COMPUTE BBOX"<<std::endl;
-    computeBBox(this->getThis(),bbox);
 };
 
 }

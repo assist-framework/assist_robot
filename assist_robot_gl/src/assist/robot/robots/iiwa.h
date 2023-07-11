@@ -13,6 +13,7 @@
 
 namespace assist::robot {
 
+
 struct IIWAMeshes {
 
     static constexpr const double * getMeshPositions(int i) {

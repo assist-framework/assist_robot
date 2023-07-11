@@ -113,54 +113,55 @@ namespace assist::robot
 		double offset = MODEL::getOffset(i);
 		double length = MODEL::getLength(i);
 
-		const double dh_ct = cos(theta);
-		const double dh_st = sin(theta);
+//		const double dh_ct = cos(theta);
+//		const double dh_st = sin(theta);
 		const double dh_ca = cos(alpha);
 		const double dh_sa = sin(alpha);
 		const double dh_a = offset;
 		const double dh_d = length;
 
-		const double ct = cos(q);
-		const double st = sin(q);
+		const double ct = cos(theta + q);
+		const double st = sin(theta + q);
 
 		Mat3x3d M;
 		Vector3 position;
 
 		if (! MODEL::isModified())
 		{ //// THIS IS THE NORMAL VERSION OF DH
-			M(0,0) =  dh_ct*ct + (-dh_st*dh_ca)*st;
-			M(0,1) = -dh_ct*st + (-dh_st*dh_ca)*ct;
-			M(0,2) =  dh_st*dh_sa;
+			M(0,0) =  ct;
+			M(0,1) = -st*dh_ca;
+			M(0,2) =  st*dh_sa;
 
-			M(1,0) =  dh_st*ct + (dh_ct*dh_ca)*st;
-			M(1,1) = -dh_st*st + (dh_ct*dh_ca)*ct;
-			M(1,2) = -dh_ct*dh_sa;
+			M(1,0) =  st;
+			M(1,1) =  ct*dh_ca;
+			M(1,2) = -ct*dh_sa;
 
-			M(2,0) =  0*ct + dh_sa*st;
-			M(2,1) = -0*st + dh_sa*ct;
+			M(2,0) =  0;
+			M(2,1) =  dh_sa;
 			M(2,2) =  dh_ca;
 
-			position[0] =  dh_a*dh_ct;
-			position[1] =  dh_a*dh_st;
-			position[2] =  dh_d;
+			position[0] =  dh_d*ct;
+			position[1] =  dh_d*st;
+			position[2] =  dh_a;
 		}
 		else
 		{ //// THIS IS THE MODIFIED VERSION OF DH
-			M(0,0) =   ct*dh_ct - st*dh_st;
-			M(0,1) = -(st * dh_ct + dh_st*ct) * dh_ca;
-			M(0,2) =  (st * dh_ct + dh_st*ct) * dh_sa;
 
-			M(1,0) = st * dh_ct + dh_st*ct;
-			M(1,1) =  (ct*dh_ct - st*dh_st) * dh_ca;
-			M(1,2) = -(ct*dh_ct - st*dh_st) * dh_sa;
+			M(0,0) =   ct ;
+			M(0,1) =  -st;
+			M(0,2) =  0;
 
-			M(2,0) = 0;
-			M(2,1) = dh_sa;
+			M(1,0) =  dh_ca * st;
+			M(1,1) =  dh_ca * ct;
+			M(1,2) = -dh_sa;
+
+			M(2,0) = dh_sa * st;
+			M(2,1) = dh_sa * ct;
 			M(2,2) = dh_ca;
 
-			position[0] = dh_d * (ct * dh_ct - st * dh_st);
-			position[1] = dh_d * (st * dh_ct + dh_st * ct);
-			position[2] = dh_a;
+            position[0] = dh_a;
+            position[1] = -dh_d * dh_sa;
+            position[2] = dh_d * dh_ca;
 		}
 
 		Quat orientation;

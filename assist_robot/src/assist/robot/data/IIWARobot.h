@@ -19,17 +19,17 @@ struct IIWAModel {
     }
 
     static constexpr double getAlpha(int i) {
-        constexpr double Alpha[7] = {0, -M_PI/2,M_PI/2,M_PI/2,-M_PI/2,-M_PI/2,M_PI/2};
+        constexpr double Alpha[7] =  {0, -M_PI/2,M_PI/2,M_PI/2,-M_PI/2,-M_PI/2,M_PI/2};
         return Alpha[i];
     }
 
     static constexpr double getOffset(int i) {
-        constexpr double Offset[7] = {0.360, 0.0, 0.420, 0.0, 0.400, 0.0, 0.14};
+        constexpr double Offset[7] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
         return Offset[i];
     }
 
     static constexpr double getLength(int i) {
-        constexpr double Length[7] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
+        constexpr double Length[7] = {0.360, 0.0, 0.420, 0.0, 0.400, 0.0, 0.14};
         return Length[i];
     }
 
