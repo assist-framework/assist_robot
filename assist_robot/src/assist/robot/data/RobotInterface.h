@@ -17,7 +17,7 @@ public:
 
     virtual Joints getJoints() const { return m_configuration; }
 
-    virtual Rigid getEEF( ) const { return directModel(getJoints()); }
+    virtual Rigid getEEF( ) const { return this->directModel(getJoints()); }
 
     virtual bool setJoint(int , double ) {return false;}
 
@@ -97,7 +97,9 @@ public:
 
 	virtual Rigid directModel(const Joints& q) const override
 	{
-        return  (p_robotBase.getValue() * assist::robot::directModel<MODEL>(q)) * p_scale.getValue();
+		Rigid Direct = assist::robot::directModel<MODEL>(q);
+		Direct.getCenter() = Direct.getCenter()* p_scale.getValue();
+		return  p_robotBase.getValue() * Direct;
     }
 
     virtual Rigid getBasePosition() const override
@@ -107,7 +109,9 @@ public:
 
 	virtual Rigid getLinkTransformation(unsigned i, double q) const override
 	{
-		return assist::robot::getLinkTransformation<MODEL>(i,q) * p_scale.getValue();
+		Rigid R = assist::robot::getLinkTransformation<MODEL>(i,q);
+		R.getCenter() = R.getCenter()* p_scale.getValue();
+		return  R;
     }
 
 	virtual bool inverseModel(const Rigid & q,  Joints& joints) const override
@@ -118,7 +122,7 @@ public:
 
         Rigid registeredQ;
         registeredQ.fromMatrix(p_robotBase.getValue().transform().inverted() * q.transform());
-        registeredQ = registeredQ * (1.0/ p_scale.getValue());
+        registeredQ = Rigid(registeredQ.getCenter() * (1.0/ p_scale.getValue()),registeredQ.getOrientation());
 		if(iterativeInverseModel<MODEL>(registeredQ.getCenter(), registeredQ.getOrientation(), startPos, targetDofs,Vec6b(true,true,true,true,true,true),d_x, 100, 0.001, 0.0001))
 		{
 			joints = startPos;

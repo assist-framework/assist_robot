@@ -1,6 +1,4 @@
 #pragma once
-#include <assist/gl/visual/VisualFactory.h>
-#include <assist/robot/robots/RigidViewer.h>
 #include <assist/robot/RobotDrawer.h>
 #include <assist/robot/data/MRV1ARobot.h>
 #include <assist/robot/data/IIWARobot.h>
@@ -9,6 +7,9 @@
 #include <assist/robot/robots/iiwa.h>
 
 #include <assist/robot/RobotViewer.h>
+#include <assist/robot/robots/RigidViewer.h>
+
+#include <assist/gl/visual/VisualFactory.h>
 
 
 namespace assist::robot
