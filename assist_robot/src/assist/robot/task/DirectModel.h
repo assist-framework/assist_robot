@@ -13,8 +13,8 @@ namespace assist::robot {
 class DirectModel : public core::TaskNode
 {
 public:
+    core::DataLinkOut<Rigid> d_eefPose;
 	core::DataLinkIn<Joints> d_joints;
-	core::DataLinkOut<Rigid> d_eefPose;
 	core::DataLinkInOut<RobotInterface> d_robot;
 
 	DirectModel()
@@ -22,14 +22,14 @@ public:
 	, d_joints(initLink(&d_eefPose,"joints", "2D image output"))
 	, d_robot(initLink(&d_robot,"robot", "2D image output"))
 	{
-		installTask(std::bind(&DirectModel::execute,this))
-				.addRequirements<core::TaskRequirement_Connected>({&d_eefPose,&d_robot,&d_joints})
-				.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_joints,&d_robot})
-				.addInputs<core::TaskInput_OnTaskValidation >();
+        installTask("execute", std::bind(&DirectModel::execute,this,std::placeholders::_1))
+        .addRequirements<core::TaskRequirement_Connected>({&d_eefPose,&d_robot,&d_joints})
+        .addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_joints,&d_robot})
+        .addInputs<core::TaskInput_OnTaskValidation >();
 
 	}
 
-	virtual void execute()
+    virtual void execute(core::TaskEvent *)
 	{
 		Joints inputJoints = d_joints.getValue();
 		const RobotInterface& robot = d_robot.getValue();

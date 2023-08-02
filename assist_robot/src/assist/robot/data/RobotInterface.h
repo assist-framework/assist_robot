@@ -33,7 +33,7 @@ public:
 
     virtual Rigid directModel(const Joints& ) const  {return Rigid();}
 
-    virtual bool inverseModel(const Rigid & ,  Joints& joints) const {return false;}
+    virtual bool inverseModel(const Rigid & ,  Joints& ) const {return false;}
 
     virtual Rigid getLinkTransformation(unsigned , double ) const  {return Rigid();}
 
@@ -77,7 +77,7 @@ public:
 
 	virtual bool setJoint(int i, double val) override
 	{
-		if(i>=MODEL::size()) return false;
+        if((unsigned) i>=MODEL::size()) return false;
 
 		m_configuration[i] = val;
 		return true;

@@ -1,4 +1,3 @@
-#pragma once
 #include <assist/robot/RobotDrawer.h>
 #include <assist/robot/data/MRV1ARobot.h>
 #include <assist/robot/data/IIWARobot.h>

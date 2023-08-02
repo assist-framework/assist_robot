@@ -31,17 +31,17 @@ public:
     , d_currentPose(initLink(&d_currentPose, "currentPose", "Target Joints"))
     , d_robot(initLink(&d_robot, "robot", "Robot on which the joint interpolation is made"))
 	{
-		installTask(std::bind(&VirtualDriver::jointUpdate,this),"Joint update")
-				.addRequirements<core::TaskRequirement_Connected>({&d_robot,&d_targetJoints})
-				.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_targetJoints})
-				.addInputs<core::TaskInput_OnTaskValidation >();
+        installTask("Joint update", std::bind(&VirtualDriver::jointUpdate,this,std::placeholders::_1))
+            .addRequirements<core::TaskRequirement_Connected>({&d_robot,&d_targetJoints})
+            .addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_targetJoints})
+            .addInputs<core::TaskInput_OnTaskValidation >();
 
-		installTask(std::bind(&VirtualDriver::poseUpdate,this),"Pose update")
+        installTask("Pose update",std::bind(&VirtualDriver::poseUpdate,this,std::placeholders::_1))
 				.addRequirements<core::TaskRequirement_Connected>({&d_robot,&d_targetPose})
 				.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_targetPose})
 				.addInputs<core::TaskInput_OnTaskValidation >();
 
-		installTask(std::bind(&VirtualDriver::outputUpdate,this),"Output update")
+        installTask("Output update",std::bind(&VirtualDriver::outputUpdate,this,std::placeholders::_1))
 				.addRequirements<core::TaskRequirement_Connected>({&d_robot})
 				.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_robot})
 				.addInputs<core::TaskInput_OnTaskValidation >();
@@ -49,22 +49,22 @@ public:
 
     }
 
-	virtual void jointUpdate()
+    virtual void jointUpdate(core::TaskEvent * ev)
 	{
 		d_robot.beginEdit().setJoints(d_targetJoints.getValue());
-		outputUpdate();
+        outputUpdate(ev);
 	}
 
-	virtual void poseUpdate()
+    virtual void poseUpdate(core::TaskEvent * ev)
 	{
 		Joints temp;
 		d_robot.getValue().inverseModel(d_targetPose.getValue(), temp);
         d_robot.beginEdit().setJoints(temp);
-		outputUpdate();
+        outputUpdate(ev);
 	}
 
 
-	void outputUpdate()
+    void outputUpdate(core::TaskEvent *)
 	{
 		if(!d_robot.isConnected())
 			return;

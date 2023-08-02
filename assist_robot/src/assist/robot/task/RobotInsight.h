@@ -13,9 +13,9 @@ namespace assist::robot {
 class RobotInsight : public core::TaskNode
 {
 public:
-	core::DataLinkIn<RobotInterface> d_robot;
 	core::DataLinkOut<robot::Joints> d_joints;
 	core::DataLinkOut<Rigid> d_eefPose;
+    core::DataLinkIn<RobotInterface> d_robot;
 	core::DataLinkOut<unsigned> d_size;
 
 	RobotInsight()
@@ -24,16 +24,16 @@ public:
 	, d_robot(initLink(&d_robot,"robot", "2D image output"))
 	, d_size(initLink(&d_size,"size", "2D image output"))
 	{
-		m_localTask = installTask(std::bind(&RobotInsight::execute,this))
-				.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_robot});
+        m_localTask = installTask("execute", std::bind(&RobotInsight::execute,this,std::placeholders::_1))
+        .addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_robot});
 	}
 
     virtual void init() override
     {
-        m_localTask.execute();
+        m_localTask->execute(core::TaskEvent::create<core::TaskEvent>());
     }
 
-	virtual void execute()
+    virtual void execute(core::TaskEvent * )
 	{
         if(d_eefPose.isConnected())
             d_eefPose.setValue(d_robot.getValue().getEEF());
