@@ -11,17 +11,17 @@ struct RigidModel {
 
 	static constexpr bool isModified() { return false; }
 
-	static constexpr double getTheta(double i) { return 0; }
+    static constexpr double getTheta(double ) { return 0; }
 
-	static constexpr double getAlpha(int i) { return 0; }
+    static constexpr double getAlpha(int ) { return 0; }
 
-	static constexpr double getOffset(int i) { return 0; }
+    static constexpr double getOffset(int ) { return 0; }
 
-	static constexpr double getLength(int i){ return 0; }
+    static constexpr double getLength(int ){ return 0; }
 
-	static constexpr double getMinValues(int i) { return -INFINITY; }
+    static constexpr double getMinValues(int ) { return -INFINITY; }
 
-	static constexpr double getMaxValues(int i) { return +INFINITY; }
+    static constexpr double getMaxValues(int ) { return +INFINITY; }
 
 };
 
@@ -34,7 +34,7 @@ public:
 	}
 
 
-	virtual Rigid getLinkTransformation(unsigned i, double q) const override final
+    virtual Rigid getLinkTransformation(unsigned , double ) const override final
 	{
 		return Rigid();
 	}

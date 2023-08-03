@@ -87,9 +87,6 @@ public:
 		glMatrixMode(GL_MODELVIEW);
 		glPushMatrix();
 
-
-		double scale = 0.03;
-
 		assist::gl::DrawTool::setMaterial(Vec4f(0.6,0.6,0.6,1.0),Vec4f(0,0,0,0),Vec4f(1,1,1,1),45.0f);
 //		glLoadIdentity();
 
@@ -155,9 +152,9 @@ public:
 			const unsigned * triangles = MODEL_MESH::getMeshTriangles(meshId);
 
 
-
+            m_normals.clear();
 			m_normals.resize(nbn);
-			std::memset(&m_normals[0], 0, sizeof(m_normals[0]) * nbn); // bulk reset with zeros
+//            std::memset(m_normals.data(), 0, sizeof(m_normals[0]) * nbn); // bulk reset with zeros
 
 			for (unsigned triangleID=0;triangleID<ntriangles/3;++triangleID)
 			{
@@ -249,9 +246,11 @@ public:
 
 
 
-	virtual void computeBBox(assist::gl::BoundingBox & bbox) override { computeBBox(this->getThis(),bbox); };
+    virtual void computeBBox(assist::gl::BoundingBox & bbox) override {
+        computeBBox(this->getThis(),bbox);
+    }
 
-    virtual void draw(gl::BaseCamera * c) override { draw(this->getThis(),c); };
+    virtual void draw(gl::BaseCamera * c) override { draw(this->getThis(),c); }
 
 
 public:

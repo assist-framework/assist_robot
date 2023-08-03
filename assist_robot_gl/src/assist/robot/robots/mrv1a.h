@@ -56,7 +56,7 @@ struct MRVA1ModelMesh {
 	}
 
 
-	static const unsigned getMeshPositionSize(int meshId)
+    static unsigned getMeshPositionSize(int meshId)
 	{
 		return n_positions[meshId];
 	}
@@ -66,7 +66,7 @@ struct MRVA1ModelMesh {
 		return triangles[meshId];
 	}
 
-	static const unsigned  getMeshTriangleSize(int meshId)
+    static unsigned  getMeshTriangleSize(int meshId)
 	{
 		return n_triangles[meshId];
 	}
