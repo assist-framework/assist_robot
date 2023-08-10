@@ -31,9 +31,10 @@ public:
     , d_radPerTicks(initParams(&d_radPerTicks, 0.1, "radPerTicks", "Norm of the dq made for each tick"))
 	{
         installTask("execute", std::bind(&JointInterpolation::execute,this,std::placeholders::_1))
-        .addRequirements<core::TaskRequirement_Connected>({&d_targetJoints,&d_interpolatedJoints,&d_robot})
-        .addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_scheduler})
-        .addInputs<core::TaskInput_OnTaskValidation >();
+        .addRequirements(core::TaskRequirement_Connected::create({&d_targetJoints,&d_interpolatedJoints,&d_robot}))
+        .addInputs(core::TaskInput_OnModification::create({&d_scheduler}))
+        .addInputs(core::TaskInput_OnTaskValidation::create())
+        ;
 
     }
 

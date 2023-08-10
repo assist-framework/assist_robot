@@ -25,8 +25,9 @@ public:
 	, d_size(initLink(&d_size,"size", "2D image output"))
 	{
         installTask("execute", std::bind(&RobotInsight::execute,this,std::placeholders::_1))
-        .addInputs<core::TaskInput_OnModification>({&d_robot})
-        .addInputs<core::TaskInput_OnTaskValidation>();
+        .addInputs(core::TaskInput_OnModification::create({&d_robot}))
+        .addInputs(core::TaskInput_OnTaskValidation::create())
+        ;
 	}
 
     virtual void execute(core::TaskEvent * )

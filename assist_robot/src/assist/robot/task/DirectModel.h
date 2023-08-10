@@ -23,10 +23,10 @@ public:
 	, d_robot(initLink(&d_robot,"robot", "2D image output"))
 	{
         installTask("execute", std::bind(&DirectModel::execute,this,std::placeholders::_1))
-        .addRequirements<core::TaskRequirement_Connected>({&d_eefPose,&d_robot,&d_joints})
-        .addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_joints,&d_robot})
-        .addInputs<core::TaskInput_OnTaskValidation >();
-
+        .addRequirements(core::TaskRequirement_Connected::create({&d_eefPose,&d_robot,&d_joints}))
+        .addInputs(core::TaskInput_OnModification::create({&d_joints,&d_robot}))
+        .addInputs(core::TaskInput_OnTaskValidation::create())
+        ;
 	}
 
     virtual void execute(core::TaskEvent *)

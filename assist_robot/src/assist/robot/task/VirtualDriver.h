@@ -32,19 +32,22 @@ public:
     , d_robot(initLink(&d_robot, "robot", "Robot on which the joint interpolation is made"))
 	{
         installTask("Joint update", std::bind(&VirtualDriver::jointUpdate,this,std::placeholders::_1))
-            .addRequirements<core::TaskRequirement_Connected>({&d_robot,&d_targetJoints})
-            .addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_targetJoints})
-            .addInputs<core::TaskInput_OnTaskValidation >();
+        .addRequirements(core::TaskRequirement_Connected::create({&d_robot,&d_targetJoints}))
+        .addInputs(core::TaskInput_OnModification::create({&d_targetJoints}))
+        .addInputs(core::TaskInput_OnTaskValidation::create())
+        ;
 
         installTask("Pose update",std::bind(&VirtualDriver::poseUpdate,this,std::placeholders::_1))
-				.addRequirements<core::TaskRequirement_Connected>({&d_robot,&d_targetPose})
-				.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_targetPose})
-				.addInputs<core::TaskInput_OnTaskValidation >();
+        .addRequirements(core::TaskRequirement_Connected::create({&d_robot,&d_targetPose}))
+        .addInputs(core::TaskInput_OnModification::create({&d_targetPose}))
+        .addInputs(core::TaskInput_OnTaskValidation::create())
+        ;
 
         installTask("Output update",std::bind(&VirtualDriver::outputUpdate,this,std::placeholders::_1))
-				.addRequirements<core::TaskRequirement_Connected>({&d_robot})
-				.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_robot})
-				.addInputs<core::TaskInput_OnTaskValidation >();
+        .addRequirements(core::TaskRequirement_Connected::create({&d_robot}))
+        .addInputs(core::TaskInput_OnModification::create({&d_robot}))
+        .addInputs(core::TaskInput_OnTaskValidation::create())
+        ;
 
 
     }

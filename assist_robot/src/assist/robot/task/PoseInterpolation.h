@@ -34,9 +34,10 @@ public:
     , d_radPerSec(initParams(&d_radPerSec, 0.1, "radPerS", "Norm of the dq made for each tick"))
 	{
         installTask("execute", std::bind(&PoseInterpolation::execute,this,std::placeholders::_1))
-				.addRequirements<core::TaskRequirement_Connected>({&d_targetPose,&d_interpolatedPose,&d_robot})
-				.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_scheduler})
-				.addInputs<core::TaskInput_OnTaskValidation >();
+        .addRequirements(core::TaskRequirement_Connected::create({&d_targetPose,&d_interpolatedPose,&d_robot}))
+        .addInputs(core::TaskInput_OnModification::create({&d_scheduler}))
+        .addInputs(core::TaskInput_OnTaskValidation::create())
+        ;
 
 		m_init = false;
     }
