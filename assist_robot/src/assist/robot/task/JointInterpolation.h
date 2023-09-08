@@ -46,6 +46,9 @@ public:
 		if(q_t.size()!=d_robot.getValue().size()) return;
 		Joints dq  = q_t - q;  // initialization
 
+		float minFact = 1.0;
+
+
 		for (int i = 0; i < q.size(); i++) {
 //			// Treshold angles between [0, M_PI[
 //			q[i] = q[i] > 0 ? fmod(q[i], 2 * M_PI) : (-fmod(-q[i], 2 * M_PI) + 2 * M_PI);
@@ -67,11 +70,11 @@ public:
 			// interpolate les erreurs angulaires
 			if (std::abs(dq[i]) > std::numeric_limits<double>::epsilon()) {
 				double fact = d_radPerTicks.getValue() / std::abs(dq[i]);
-				fact        = std::min(1.0,fact);
-				dq[i] *= fact;
+				minFact = fmin(minFact,std::min(1.0,fact));
+//				dq[i] *= fact;
 			}
 		}
-		out = q+dq;
+		out = q+dq*minFact;
 		d_interpolatedJoints.endEdit();
 	}
 
