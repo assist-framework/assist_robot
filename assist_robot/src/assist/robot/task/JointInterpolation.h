@@ -21,6 +21,7 @@ public:
 	core::DataLinkOut<Joints> d_interpolatedJoints;
 	core::DataLinkInOut<RobotInterface> d_robot;
 	core::Params<double> d_radPerTicks;
+	core::Params<bool> d_impactAllJoints;
 
 
     JointInterpolation()
@@ -29,6 +30,7 @@ public:
     , d_interpolatedJoints(initLink(&d_interpolatedJoints, "interpolatedJoints", "Curretn joint inputed in the robot"))
     , d_robot(initLink(&d_robot, "robot", "Robot on which the joint interpolation is made"))
     , d_radPerTicks(initParams(&d_radPerTicks, 0.1, "radPerTicks", "Norm of the dq made for each tick"))
+    , d_impactAllJoints(initParams(&d_impactAllJoints,true, "impactAllJoints", "Norm of the dq made for each tick"))
 	{
 		installTask(std::bind(&JointInterpolation::execute,this))
 				.addRequirements<core::TaskRequirement_Connected>({&d_targetJoints,&d_interpolatedJoints,&d_robot})
@@ -70,8 +72,10 @@ public:
 			// interpolate les erreurs angulaires
 			if (std::abs(dq[i]) > std::numeric_limits<double>::epsilon()) {
 				double fact = d_radPerTicks.getValue() / std::abs(dq[i]);
-				minFact = fmin(minFact,std::min(1.0,fact));
-//				dq[i] *= fact;
+				if(d_impactAllJoints.getValue())
+					minFact = fmin(minFact,std::min(1.0,fact));
+				else
+					dq[i] *= fact;
 			}
 		}
 		out = q+dq*minFact;
