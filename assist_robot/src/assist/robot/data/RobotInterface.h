@@ -1,6 +1,8 @@
  #pragma once
 
 #include <assist/robot/ToolBox.h>
+#include <assist/core/model/Base.h>
+#include <assist/core/model/links/Params.h>
 //#include <assist/core/data/DataCallback.h>
 
 namespace assist::robot {
@@ -61,8 +63,8 @@ public:
 
 	typedef TMODEL MODEL;
 
-    Params<Rigid> p_robotBase;
-    Params<double> p_scale;
+    core::Params<Rigid> p_robotBase;
+    core::Params<double> p_scale;
 
 
     TRobotInterface()

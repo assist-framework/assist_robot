@@ -65,7 +65,7 @@ class IIWARobot : public TRobotInterface<IIWAModel>
 public:
     IIWARobot()
 	{
-		this->m_configuration << 0,0,0,0,0,0,0;
+        this->m_configuration << 0,0,0,0,0,0,0;
 	};
 
 
