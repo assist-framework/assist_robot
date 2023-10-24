@@ -200,8 +200,8 @@ namespace assist::robot
 		Eigen::MatrixXd J(JLin, JCol);
 
 		// End Effector
-		Joints q2;
-		for (unsigned i = 0; i < MODEL::size(); i++) q2[i] = q[i];
+        Joints q2(MODEL::size());
+        for (unsigned i = 0; i < MODEL::size(); i++) q2[i] = q[i];
 
 		//      double dx = 0.001;
 		//      this->get_parameter("dx", dx);
