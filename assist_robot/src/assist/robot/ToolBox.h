@@ -1,8 +1,13 @@
 #pragma once
 
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
 #include <Eigen/Core>
 #include <Eigen/Dense>
 #include <Eigen/Geometry>
+#pragma GCC diagnostic pop
+
+
 #include <assist/core/type/RigidTypes.h>
 #include <assist/core/type/vector.h>
 #include <concepts>
