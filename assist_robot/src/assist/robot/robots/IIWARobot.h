@@ -2,6 +2,7 @@
 
 #include <cmath>
 #include <assist/robot/RobotInterface.h>
+#include <assist/robot/RobotModel.h>
 
 namespace assist::robot {
 
@@ -68,6 +69,12 @@ public:
         this->m_configuration << 0,0,0,0,0,0,0;
     }
 
+
+};
+
+
+class IIWARobotModel : public TRobotModel<IIWAModel> {
+public:
 
 };
 

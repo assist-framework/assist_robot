@@ -53,9 +53,9 @@ public:
 
 
 #if __cplusplus >= 202002L
-	template<KINEMATIC_MODEL TMODEL>
+    template<KINEMATIC_MODEL TMODEL>
 #else
-	template<class TMODEL>
+    template<class TMODEL>
 #endif
 class TRobotInterface : public RobotInterface, public core::ParametricContainer {
 public:
@@ -76,7 +76,7 @@ public:
 
 
 
-	virtual bool setJoint(int i, double val) override
+    virtual bool setJoint(int i, double val) override
 	{
         if((unsigned) i>=MODEL::size()) return false;
 

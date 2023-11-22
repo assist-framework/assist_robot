@@ -64,10 +64,9 @@ struct MRV1AModel {
 class MRV1ARobot : public TRobotInterface<MRV1AModel>
 {
 public:
-	MRV1ARobot()
-	{
+    MRV1ARobot() {
 		this->m_configuration << 0,0,0,0,0,0;
-	};
+    }
 
 
 };

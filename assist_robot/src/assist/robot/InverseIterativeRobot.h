@@ -1,19 +1,20 @@
-//#pragma once
-//
-//#include <Eigen/Core>
-//#include <Eigen/Dense>
-//#include <Eigen/Geometry>
-//#include <assist/core/BaseObject.h>
+#pragma once
+
+#include <Eigen/Core>
+#include <Eigen/Dense>
+#include <Eigen/Geometry>
+#include <assist/core/model/TaskNode.h>
 //#include <assist/core/type/RigidTypes.h>
 //#include <GL/gl.h>
 //#include <assist/core/data/DataCallback.h>
 //#include <cmath>
 //#include <iomanip>
-//namespace assist::robot {
-//
-//template<class MODEL>
-//class InverseRobot : public core::BaseObject {
-//public:
+
+namespace assist::robot {
+
+class InverseIterativeRobot : public core::TaskNode {
+public:
+
 //    typedef core::Vec<MODEL::size(),double> Joint;
 //    typedef core::Vec<6,bool> TargetDof;
 //    typedef core::Vec<MODEL::size(),bool> JointDof;
@@ -347,6 +348,6 @@
 ////      return invJp;
 ////  }
 //
-//};
-//
-//}
+};
+
+}

@@ -19,30 +19,6 @@ namespace assist::robot
 	typedef typename Eigen::VectorXd Joints;
 	typedef typename Eigen::VectorX<bool> bJoints;
 
-#if __cplusplus >= 202002L
-	template<typename T>
-	concept KINEMATIC_MODEL = requires(T /* x */)
-	{
-		//This is a concept. It sets requirements for the MODEL template that is used in the next section
-		//This static class must contain the Denavit-Hartenberg parameters describing the robot kinematics.
-
-		//This first requirement states that the class should implement a static method called size() that should strictly return
-		//an unsigned : it's the nuber of DOF of the robot.
-		{T::size()} 				-> std::same_as<unsigned>;
-		//Return whether it is the modified version od DH or not
-		{T::isModified()} 			-> std::same_as<bool>;
-		//This next requirement states that the class should implement a static method called getTheta() that takes one argument
-		//that in which an integer can be cast, and returns strictly a double
-		{T::getTheta((int) 1)} 		-> std::same_as<double>;
-		{T::getAlpha((int) 1)} 		-> std::same_as<double>;
-		{T::getOffset((int) 1)} 	-> std::same_as<double>;
-		{T::getLength((int) 1)} 	-> std::same_as<double>;
-		{T::getMinValues((int) 1)} 	-> std::same_as<double>;
-		{T::getMaxValues((int) 1)} 	-> std::same_as<double>;
-	};
-#endif
-
-
 	inline double computeTranslationError(const Vector3 & v, const Vec6b & targetCartesianDof)
 	{
 		double t = 0.0;
@@ -106,11 +82,7 @@ namespace assist::robot
 	}
 
 
-#if __cplusplus >= 202002L
-	template<KINEMATIC_MODEL MODEL>
-#else
 	template<class MODEL>
-#endif
 	Rigid getLinkTransformation(unsigned i, double q)
 	{
 		double theta = MODEL::getTheta(i);
@@ -175,11 +147,7 @@ namespace assist::robot
 		return Rigid(position,orientation);
 	}
 
-#if __cplusplus >= 202002L
-	template<KINEMATIC_MODEL MODEL>
-#else
 	template<class MODEL>
-#endif
 	Rigid directModel(const Joints& q)
 	{
 		Rigid T = Rigid(Vector3(0,0,0), Quat(0,0,0,1));
@@ -188,11 +156,7 @@ namespace assist::robot
 		return T;
 	}
 
-#if __cplusplus >= 202002L
-	template<KINEMATIC_MODEL MODEL>
-#else
 	template<class MODEL>
-#endif
 	Eigen::MatrixXd jacobian( const Joints & q, const Vector3 & eePosition, const Quat & eeOrientation, const bJoints &jointDof,  const Vec6b &targetCartesianDof, const Joints &d_x)
 	{
 
@@ -238,11 +202,7 @@ namespace assist::robot
 		return J;
 	}
 
-#if __cplusplus >= 202002L
-	template<KINEMATIC_MODEL MODEL>
-#else
 	template<class MODEL>
-#endif
 	bool iterativeInverseModel(const Vector3 & targetPosition, const Quat & targetOrientation, Joints &q,const bJoints &jointDof, const Vec6b &targetCartesianDof,const Joints &d_x, unsigned maxIt = 100, double translationError = 0.001, double rotationError = 0.0001)
 	{
 
@@ -303,11 +263,6 @@ namespace assist::robot
 		std::cout << "No convergence after " << it << " of iterations of inverse model, TranslationError = " << tr_error << "   rot Error = " << rotError << std::endl;
 		return false;
 	}
-
-
-
-
-
 
 }
 
