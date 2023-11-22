@@ -6,8 +6,8 @@
 #include <assist/core/type/RigidTypes.h>
 #include <assist/core/components/RTScheduler.h>
 #include <assist/robot/ToolBox.h>
-#include <assist/robot/data/RobotInterface.h>
-#include <assist/robot/data/RigidRobot.h>
+#include <assist/robot/RobotInterface.h>
+#include <assist/robot/RigidRobot.h>
 #include <assist/core/model/TaskPolicy.h>
 
 

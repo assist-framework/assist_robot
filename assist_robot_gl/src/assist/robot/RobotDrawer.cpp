@@ -1,6 +1,6 @@
 #include <assist/robot/RobotDrawer.h>
-#include <assist/robot/data/MRV1ARobot.h>
-#include <assist/robot/data/IIWARobot.h>
+#include <assist/robot/MRV1ARobot.h>
+#include <assist/robot/IIWARobot.h>
 
 #include <assist/robot/robots/mrv1a.h>
 #include <assist/robot/robots/iiwa.h>

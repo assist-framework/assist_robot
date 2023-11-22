@@ -8,7 +8,7 @@
 
 
 #include <assist/core/type/RigidTypes.h>
-#include <assist/robot/data/RigidRobot.h>
+#include <assist/robot/RigidRobot.h>
 #include <GL/gl.h>
 
 #include <assist/robot/RobotDrawer.h>

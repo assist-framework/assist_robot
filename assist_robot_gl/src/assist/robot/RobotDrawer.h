@@ -4,7 +4,7 @@
 #include <assist/core/model/TaskNode.h>
 #include <assist/core/type/RigidTypes.h>
 #include <assist/core/Context.h>
-#include <assist/robot/data/RobotInterface.h>
+#include <assist/robot/RobotInterface.h>
 
 namespace assist::robot {
 
@@ -16,7 +16,7 @@ public:
     core::DataLinkIn<ROBOT> d_input;
 
     RobotDrawer()
-            : d_input(initLink(&d_input,"input","Input pose of the camera"))
+    : d_input(initLink(&d_input,"input","Input pose of robot"))
     {}
 
 

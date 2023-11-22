@@ -19,7 +19,7 @@
 #include <iostream>
 #include <fstream>
 
-#include <assist/robot/data/IIWARobot.h>
+#include <assist/robot/IIWARobot.h>
 #include <assist/robot/robots/iiwa.h>
 
 namespace assist::robot {

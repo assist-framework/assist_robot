@@ -1,4 +1,4 @@
-#include <assist/robot/task/JointInterpolation.h>
+#include <assist/robot/JointInterpolation.h>
 #include <assist/core/ObjectFactory.h>
 
 namespace assist::robot {

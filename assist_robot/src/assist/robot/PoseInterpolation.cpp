@@ -1,4 +1,4 @@
-#include <assist/robot/task/PoseInterpolation.h>
+#include <assist/robot/PoseInterpolation.h>
 #include <assist/core/ObjectFactory.h>
 
 namespace assist::robot {

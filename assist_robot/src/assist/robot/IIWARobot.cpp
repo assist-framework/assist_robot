@@ -1,7 +1,7 @@
 #include <assist/core/ObjectFactory.h>
 #include <assist/core/model/DataNode.h>
 #include <assist/core/type/Vec.h>
-#include <assist/robot/data/RigidRobot.h>
+#include <assist/robot/IIWARobot.h>
 #include <assist/robot/ToolBox.h>
 
 namespace assist::robot
@@ -9,6 +9,6 @@ namespace assist::robot
 
 //	typedef  TRobotInterface< RigidKinematicModel> RigidRobot;
 
-	int RigidRobotClass = assist::core::RegisterObject("RigidRobot")
-			.add_data< RigidRobot  > ();
+	int IIWARobotClass = assist::core::RegisterObject("IIWARobot")
+			.add_data<IIWARobot >  ();
 }

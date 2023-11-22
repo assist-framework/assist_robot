@@ -1,7 +1,7 @@
 #pragma once
 
 #include <cmath>
-#include <assist/robot/data/RobotInterface.h>
+#include <assist/robot/RobotInterface.h>
 
 namespace assist::robot {
 

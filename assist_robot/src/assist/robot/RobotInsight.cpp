@@ -1,4 +1,4 @@
-#include <assist/robot/task/RobotInsight.h>
+#include <assist/robot/RobotInsight.h>
 #include <assist/core/ObjectFactory.h>
 
 namespace assist::robot {
