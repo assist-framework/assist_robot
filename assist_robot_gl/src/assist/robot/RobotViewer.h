@@ -19,13 +19,13 @@
 #include <iostream>
 #include <fstream>
 
-#include <assist/robot/IIWARobot.h>
+#include <assist/robot/robots/IIWARobot.h>
 #include <assist/robot/robots/iiwa.h>
 
 namespace assist::robot {
 
 template<class ROBOT,class MODEL_MESH>
-class RobotViewer : public gl::VisualModel<RobotDrawer<ROBOT> > {
+class RobotViewer : public gl::VisualModel<RobotDrawer<ROBOT, MODEL_MESH> > {
 public:
     typedef typename ROBOT::MODEL MODEL;
 
@@ -49,7 +49,7 @@ public:
             res.include(Vector3(pos_in_space[0],pos_in_space[1],pos_in_space[2]));
         }
     }
-    virtual void computeBBox(RobotDrawer<ROBOT> * object, gl::BoundingBox & bbox)
+    virtual void computeBBox(RobotDrawer<ROBOT, MODEL_MESH> * object, gl::BoundingBox & bbox)
     {
 		if(!object->isDataAvail()) return;
 
@@ -67,7 +67,7 @@ public:
     }
 
 
-    virtual void draw(RobotDrawer<ROBOT> * object,gl::BaseCamera * /*c*/) override {
+    virtual void draw(RobotDrawer<ROBOT, MODEL_MESH> * object,gl::BaseCamera * /*c*/) override {
 
 		if(!object->isDataAvail()) return;
 		glPushAttrib(GL_ALL_ATTRIB_BITS);

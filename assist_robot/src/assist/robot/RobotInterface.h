@@ -25,8 +25,7 @@ public:
 
     virtual bool setJoints(const Joints& ) {return false;}
 
-	virtual unsigned size() const {return 0;};
-
+    virtual unsigned size() const {return 0;}
 
     virtual std::tuple<double,double> getJointLimit(int ) const
 	{
@@ -95,7 +94,7 @@ public:
 		return true;
 	}
 
-	virtual unsigned size() const override { return MODEL::size(); } ;
+    virtual unsigned size() const override { return MODEL::size(); }
 
 	virtual Rigid directModel(const Joints& q) const override
 	{

@@ -15,8 +15,7 @@ namespace assist::robot {
 
 struct MRVA1ModelMesh {
 
-
-
+    constexpr unsigned size() { return 7; }
 
 	constexpr static const double * positions[7] = { MRV1AModel_Mesh0::position,
 													 MRV1AModel_Mesh1::position,

@@ -16,6 +16,8 @@ namespace assist::robot {
 
 struct IIWAMeshes {
 
+    constexpr unsigned size() { return 8; }
+
     static constexpr const double * getMeshPositions(int i) {
           constexpr const double * positions[8] = { IIWAModel_Mesh0::position,
                                                     IIWAModel_Mesh1::position,

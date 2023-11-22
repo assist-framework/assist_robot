@@ -66,7 +66,7 @@ public:
     IIWARobot()
 	{
         this->m_configuration << 0,0,0,0,0,0,0;
-	};
+    }
 
 
 };

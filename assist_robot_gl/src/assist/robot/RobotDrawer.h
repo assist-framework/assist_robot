@@ -8,16 +8,18 @@
 
 namespace assist::robot {
 
-template<class ROBOT>
+template<class ROBOT,class MODEL_MESH>
 class RobotDrawer : virtual public core::TaskNode
 {
 public:
 
     core::DataLinkIn<ROBOT> d_input;
+//    core::DataLinkIn<ROBOT> d_input;
 
     RobotDrawer()
-    : d_input(initLink(&d_input,"input","Input pose of robot"))
-    {}
+    : d_input(initLink(&d_input,"input","Input pose of robot")) {
+
+    }
 
 
     virtual ~RobotDrawer() = default;
@@ -31,6 +33,9 @@ public:
     {
         return d_input.getValue();
     }
+
+private:
+
 };
 
 
