@@ -12,24 +12,26 @@ namespace assist::robot::interpolation {
 
 class JointInterpolation : public core::TaskNode {
 public:
+    core::Params<double> d_radPerTicks;
+    core::Params<bool> d_impactAllJoints;
 
 	core::DataLinkIn<core::DataRTScheduler> d_scheduler;
     core::DataLinkIn<RobotJoints> d_currJoints;
     core::DataLinkIn<RobotJoints> d_targetJoints;
     core::DataLinkIn<RobotModel> d_model;
-    core::DataLinkOut<RobotJoints> d_interpolatedJoints;
-	core::Params<double> d_radPerTicks;
-	core::Params<bool> d_impactAllJoints;
+
+    core::DataOut<RobotJoints> d_interpolatedJoints;
+
 
 
     JointInterpolation()
-    : d_scheduler(initLink(&d_scheduler, "scheduler", "Scheduler"))
+    : d_radPerTicks(initParams(&d_radPerTicks, 0.1, "radPerTicks", "Norm of the dq made for each tick"))
+    , d_impactAllJoints(initParams(&d_impactAllJoints,true, "impactAllJoints", "Norm of the dq made for each tick"))
+    , d_scheduler(initLink(&d_scheduler, "scheduler", "Scheduler"))
     , d_currJoints(initLink(&d_currJoints, "currJoints", "Target Joints"))
     , d_targetJoints(initLink(&d_targetJoints, "targetJoints", "Target Joints"))
     , d_model(initLink(&d_model, "model", "model of the robot"))
     , d_interpolatedJoints(initLink(&d_interpolatedJoints, "interpolatedJoints", "Curretn joint inputed in the robot"))
-    , d_radPerTicks(initParams(&d_radPerTicks, 0.1, "radPerTicks", "Norm of the dq made for each tick"))
-    , d_impactAllJoints(initParams(&d_impactAllJoints,true, "impactAllJoints", "Norm of the dq made for each tick"))
 	{
         installTask("execute", std::bind(&JointInterpolation::execute,this,std::placeholders::_1))
         .addRequirements(core::TaskRequirement_Connected::create({&d_targetJoints,&d_interpolatedJoints,&d_currJoints,&d_model}))

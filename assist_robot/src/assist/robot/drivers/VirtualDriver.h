@@ -16,16 +16,17 @@ public:
 
     core::DataLinkIn<RobotJoints> d_targetJoints;
 	core::DataLinkIn<Rigid> d_targetPose;
-    core::DataLinkOut<RobotJoints> d_currentJoints;
-	core::DataLinkOut<Rigid> d_currentPose;
     core::DataLinkIn<RobotModel> d_robot;
+
+    core::DataOut<RobotJoints> d_currentJoints;
+    core::DataOut<Rigid> d_currentPose;
 
 	VirtualDriver()
     : d_targetJoints(initLink(&d_targetJoints, "targetJoints", "Target Joints"))
     , d_targetPose(initLink(&d_targetPose, "targetPose", "Target Joints"))
-	, d_currentJoints(initLink(&d_currentJoints, "currentJoints", "Target Joints"))
-    , d_currentPose(initLink(&d_currentPose, "currentPose", "Target Joints"))
     , d_robot(initLink(&d_robot, "robot", "Robot on which the joint interpolation is made"))
+    , d_currentJoints(initData(&d_currentJoints, "currentJoints", "Target Joints"))
+    , d_currentPose(initData(&d_currentPose, "currentPose", "Target Joints"))
 	{
         installTask("Joint update", std::bind(&VirtualDriver::jointUpdate,this,std::placeholders::_1))
         .addRequirements(core::TaskRequirement_Connected::create({&d_robot,&d_targetJoints}))

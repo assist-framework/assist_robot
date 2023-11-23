@@ -3,7 +3,7 @@
 #include <cmath>
 #include <assist/robot/RobotModel.h>
 
-namespace assist::robot::robots {
+namespace assist::robot::models {
 
 struct IIWAModel {
 
