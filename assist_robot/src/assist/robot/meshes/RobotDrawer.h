@@ -23,7 +23,7 @@ public:
         installTask("install", std::bind(&RobotDrawer::install,this,std::placeholders::_1))
         .addRequirements(core::TaskRequirement_Connected::create({&d_model,&d_joints,&d_meshes}))
         .addRequirements(core::TaskRequirement_DataValid::create({&d_meshes}))
-        .addInputs(core::TaskInput_OnModification::create({&d_joints}))
+//        .addInputs(core::TaskInput_OnModification::create({&d_joints}))
         .addInputs(core::TaskInput_OnTaskValidation::create())
         ;
 
@@ -31,18 +31,25 @@ public:
         .addInputs(core::TaskInput_OnDisconnection::create({&d_model,&d_joints,&d_meshes}))
         .addInputs(core::TaskInput_OnDataInValidation::create({&d_meshes}))
         ;
+
+
+        installTask("update_position", std::bind(&RobotDrawer::update_positions,this,std::placeholders::_1))
+        .addRequirements(core::TaskRequirement_Connected::create({&d_model,&d_joints,&d_meshes}))
+        .addRequirements(core::TaskRequirement_DataValid::create({&d_meshes}))
+        .addInputs(core::TaskInput_OnTaskValidation::create())
+        .addInputs(core::TaskInput_OnModification::create({&d_joints}))
+        ;
     }
 
 
     void install(core::TaskEvent * ev) {
+        std::cout << "INSTALL" << std::endl;
         uninstall(ev);
 
         if (d_meshes.getValue().size() != d_model.getValue().size()) {
             std::cerr << "INCONSISTENT MODEL SIZE : mesh=" << d_meshes.getValue().size() << " and model=" << d_model.getValue().size() << std::endl;
             return;
         }
-
-        std::cout << "INSTALL " << std::endl;
 
         for (unsigned i=0;i<d_meshes.getValue().size();i++) {
             std::string name = std::string("pos") + std::to_string(i);
@@ -61,7 +68,31 @@ public:
             registerOutputData(m_out_triangles[i]);
         }
 
+        m_initPositions.clear();
+        m_initPositions.resize(d_meshes.getValue().size());
+        for (unsigned i=0;i<d_meshes.getValue().size();i++) {
+            {
+                std::vector<Vec3d> & vec_pos_data = m_initPositions[i];//m_out_position[i]->beginEdit();
+                const double * pos = d_meshes.getValue().getPositions(i);
+                const unsigned npos = d_meshes.getValue().getNbPositions(i);
+                for (unsigned j=0;j<npos/3;j++) {
+                    vec_pos_data.push_back(Vec3d(pos[j*3+0],pos[j*3+1],pos[j*3+2]));
+                }
+//                m_out_position[i]->endEdit();
+            }
 
+            {
+                std::vector<Vec3u> & vec_tri_data = m_out_triangles[i]->beginEdit();
+                const unsigned * tri = d_meshes.getValue().getTriangles(i);
+                const unsigned ntri = d_meshes.getValue().getNbTriangles(i);
+                for (unsigned j=0;j<ntri/3;j++) {
+                    vec_tri_data.push_back(Vec3u(tri[j*3+0],tri[j*3+1],tri[j*3+2]));
+                }
+                m_out_triangles[i]->endEdit();
+            }
+        }
+
+//        update_positions();
     }
 
     void uninstall(core::TaskEvent * ) {
@@ -78,11 +109,38 @@ public:
             delete m_out_triangles[i];
         }
         m_out_triangles.clear();
+    }
+
+    void update_positions(core::TaskEvent * ) {
+        std::cout << "UPDATE POSITIOn" << std::endl;
 
 
+//        for (unsigned i=0;i<MODEL::size();i++) {
+
+//            double N[4][4];
+//            M1.writeOpenGlMatrix((double*)N);
+//            glMultMatrixd((double*)N);
+
+//            draw_mesh(i+1);
+//        }
+
+        for (unsigned i=0;i<d_meshes.getValue().size();i++) {
+            const Rigid & M1 = d_model.getValue().getLinkTransformation(i,d_joints.getValue()[i]);
+
+            std::vector<Vec3d> & init_pos_data = m_initPositions[i];
+            std::vector<Vec3d> & vec_pos_data = m_out_position[i]->beginEdit();
+
+            vec_pos_data.resize(init_pos_data.size());
+            for (unsigned j=0;j<m_initPositions.size();j++) {
+                vec_pos_data[j] = init_pos_data[j];
+            }
+
+            m_out_position[i]->endEdit();
+        }
     }
 
 private:
+    std::vector<std::vector<Vec3d> > m_initPositions;
     std::vector<DataOut<std::vector<Vec3d> > * > m_out_position;
     std::vector<DataOut<std::vector<Vec3u> > * > m_out_triangles;
 };

@@ -75,10 +75,13 @@ public:
 
     friend inline std::istream& operator >> ( std::istream& in, Joint & rob) {
         std::vector<double> joint_tmp;
-        while((!in.eof())) {
+        while (!in.eof()) {
             double v;
             in>>v;
-            joint_tmp.push_back(v);
+
+            if(!in.fail())
+                joint_tmp.push_back(v);
+            else break;
         }
 
         rob.resize(joint_tmp.size());
