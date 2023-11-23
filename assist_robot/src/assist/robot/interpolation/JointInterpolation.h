@@ -5,11 +5,8 @@
 #include <assist/core/model/TaskNode.h>
 #include <assist/core/components/RTScheduler.h>
 #include <assist/robot/ToolBox.h>
-#include <assist/robot/RobotInterface.h>
-#include <assist/robot/robots/RigidRobot.h>
+#include <assist/robot/RobotModel.h>
 #include <assist/core/model/TaskPolicy.h>
-
-
 
 namespace assist::robot {
 
@@ -17,23 +14,25 @@ class JointInterpolation : public core::TaskNode {
 public:
 
 	core::DataLinkIn<core::DataRTScheduler> d_scheduler;
-	core::DataLinkIn<Joints> d_targetJoints;
-	core::DataLinkOut<Joints> d_interpolatedJoints;
-	core::DataLinkInOut<RobotInterface> d_robot;
+    core::DataLinkIn<Joints> d_currJoints;
+    core::DataLinkIn<Joints> d_targetJoints;
+    core::DataLinkIn<RobotModel> d_model;
+    core::DataLinkOut<Joints> d_interpolatedJoints;
 	core::Params<double> d_radPerTicks;
 	core::Params<bool> d_impactAllJoints;
 
 
     JointInterpolation()
     : d_scheduler(initLink(&d_scheduler, "scheduler", "Scheduler"))
+    , d_currJoints(initLink(&d_currJoints, "currJoints", "Target Joints"))
     , d_targetJoints(initLink(&d_targetJoints, "targetJoints", "Target Joints"))
+    , d_model(initLink(&d_model, "model", "model of the robot"))
     , d_interpolatedJoints(initLink(&d_interpolatedJoints, "interpolatedJoints", "Curretn joint inputed in the robot"))
-    , d_robot(initLink(&d_robot, "robot", "Robot on which the joint interpolation is made"))
     , d_radPerTicks(initParams(&d_radPerTicks, 0.1, "radPerTicks", "Norm of the dq made for each tick"))
     , d_impactAllJoints(initParams(&d_impactAllJoints,true, "impactAllJoints", "Norm of the dq made for each tick"))
 	{
         installTask("execute", std::bind(&JointInterpolation::execute,this,std::placeholders::_1))
-        .addRequirements(core::TaskRequirement_Connected::create({&d_targetJoints,&d_interpolatedJoints,&d_robot}))
+        .addRequirements(core::TaskRequirement_Connected::create({&d_targetJoints,&d_interpolatedJoints,&d_currJoints,&d_model}))
         .addInputs(core::TaskInput_OnModification::create({&d_scheduler}))
         .addInputs(core::TaskInput_OnTaskValidation::create())
         ;
@@ -44,9 +43,9 @@ public:
 	{
 		Joints & out = d_interpolatedJoints.beginEdit();
 
-		Joints q   = d_robot.getValue().getJoints();
+        Joints q   = d_currJoints.getValue();
 		Joints q_t = d_targetJoints.getValue();
-		if(q_t.size()!=d_robot.getValue().size()) return;
+        if(q_t.size()!=d_currJoints.getValue().size()) return;
 		Joints dq  = q_t - q;  // initialization
 
 		float minFact = 1.0;
@@ -64,7 +63,7 @@ public:
 
 			// Treshold angles between [MIN, MAX[
 			double min_2PI, max_2PI;
-			std::tie(min_2PI,max_2PI) = d_robot.getValue().getJointLimit(i);
+            std::tie(min_2PI,max_2PI) = d_model.getValue().getJointLimit(i);
 
 			q_t[i] = fmax(q_t[i],min_2PI);
 			q_t[i] = fmin(q_t[i],max_2PI);

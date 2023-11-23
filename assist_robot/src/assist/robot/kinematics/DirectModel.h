@@ -3,19 +3,16 @@
 #include <assist/core/model/Base.h>
 #include <assist/core/model/TaskNode.h>
 #include <assist/robot/ToolBox.h>
-#include <assist/robot/RobotInterface.h>
-#include <assist/robot/robots/RigidRobot.h>
+#include <assist/robot/RobotModel.h>
 #include <assist/core/model/TaskPolicy.h>
-
 
 namespace assist::robot {
 
-class DirectModel : public core::TaskNode
-{
+class DirectModel : public core::TaskNode {
 public:
     core::DataLinkOut<Rigid> d_eefPose;
 	core::DataLinkIn<Joints> d_joints;
-	core::DataLinkInOut<RobotInterface> d_robot;
+    core::DataLinkInOut<RobotModel> d_robot;
 
 	DirectModel()
 	: d_eefPose (initLink(&d_eefPose,"eefPose", "Volumic image input"))
@@ -29,10 +26,9 @@ public:
         ;
 	}
 
-    virtual void execute(core::TaskEvent *)
-	{
+    virtual void execute(core::TaskEvent *) {
 		Joints inputJoints = d_joints.getValue();
-		const RobotInterface& robot = d_robot.getValue();
+        const RobotModel& robot = d_robot.getValue();
 		Rigid EEF = robot.directModel(inputJoints);
 		EEF.getOrientation().normalize();
 		d_eefPose.setValue(EEF);

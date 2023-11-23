@@ -1,7 +1,6 @@
 #pragma once
 
 #include <cmath>
-#include <assist/robot/RobotInterface.h>
 #include <assist/robot/RobotModel.h>
 
 namespace assist::robot {
@@ -12,7 +11,6 @@ struct IIWAModel {
     static constexpr unsigned size() { return 7; }
 
     static constexpr bool isModified() { return true; }
-
 
     static constexpr double getTheta(int i) {
         constexpr double Theta[7] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
@@ -60,18 +58,6 @@ struct IIWAModel {
 
 
 };
-
-class IIWARobot : public TRobotInterface<IIWAModel>
-{
-public:
-    IIWARobot()
-	{
-        this->m_configuration << 0,0,0,0,0,0,0;
-    }
-
-
-};
-
 
 class IIWARobotModel : public TRobotModel<IIWAModel> {
 public:

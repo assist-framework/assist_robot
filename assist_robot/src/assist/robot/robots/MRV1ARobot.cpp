@@ -4,11 +4,9 @@
 #include <assist/robot/robots/MRV1ARobot.h>
 #include <assist/robot/ToolBox.h>
 
-namespace assist::robot
-{
+namespace assist::robot {
 
-//	typedef  TRobotInterface< RigidKinematicModel> RigidRobot;
+int MRV1ARobotModelClass = assist::core::RegisterObject("MRV1ARobotModel")
+.add_data<MRV1ARobotModel >  ();
 
-	int MRV1ARobotClass = assist::core::RegisterObject("MRV1ARobot")
-			.add_data<MRV1ARobot >  ();
 }

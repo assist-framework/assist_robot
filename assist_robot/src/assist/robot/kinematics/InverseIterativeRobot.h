@@ -4,11 +4,8 @@
 #include <Eigen/Dense>
 #include <Eigen/Geometry>
 #include <assist/core/model/TaskNode.h>
-//#include <assist/core/type/RigidTypes.h>
-//#include <GL/gl.h>
-//#include <assist/core/data/DataCallback.h>
-//#include <cmath>
-//#include <iomanip>
+#include <assist/core/type/Vec.h>
+#include <assist/robot/RobotModel.h>
 
 namespace assist::robot {
 
@@ -18,35 +15,40 @@ public:
 //    typedef core::Vec<MODEL::size(),double> Joint;
 //    typedef core::Vec<6,bool> TargetDof;
 //    typedef core::Vec<MODEL::size(),bool> JointDof;
-//
-//    Data<unsigned> d_maxIt;
-//    Data<double> d_translationError;
-//    Data<double> d_rotationError;
-//    Data<Joint> d_dx;
-//
-//    Data<core::Vec<6,bool> > d_targetDof;
-//    Data<core::Vec<MODEL::size(),bool> > d_jointDof;
-//
-//    Data<Joint> d_inJoints;
-//    Data<Rigid> d_inPosition;
-//    Data<Joint> d_outJoints;
-//
+
+    Params<unsigned> d_maxIt;
+    Params<double> d_translationError;
+    Params<double> d_rotationError;
+    Params<double> d_dx;
+
+    Params<std::vector<bool> > d_targetDof;
+    Params<std::vector<bool> > d_jointDof;
+
+    DataLinkIn<Joint> d_inJoints;
+    DataLinkIn<RobotModel> d_inModel;
+    DataLinkIn<Rigid> d_inPos;
+
+    DataOut<Joint> d_outJoint;
+
 //    DataCallback c_joint;
 //
-//    InverseRobot()
-//    : d_maxIt(initData(&d_maxIt, (unsigned) 100, "maxIteration", "max Iteration for inverse model"))
-//    , d_translationError(initData(&d_translationError, 0.001, "translationError", "Translation error for inverse model"))
-//    , d_rotationError(initData(&d_rotationError, 0.0001, "rotationError", "Rotation error for inverse model"))
-//    , d_dx(initData(&d_dx, Joint(0.001), "dx", "Dx used to build the Jacobian"))
-//    , d_targetDof(initData(&d_targetDof, core::Vec<6,bool>(true), "targetDof", "Target Dofs"))
-//    , d_jointDof(initData(&d_jointDof, core::Vec<MODEL::size(),bool>(true), "jointDof", "Target Dofs"))
-//    , d_inJoints(initData(&d_inJoints, Joint(), "inJoint", "Joint input (used ad initialization)"))
-//    , d_inPosition(initData(&d_inPosition, Rigid(), "inPos", "Joint Dofs"))
-//    , d_outJoints(initData(&d_outJoints, Joint(), "outJoint", "Joint Dofs"))
-//    {
+    InverseIterativeRobot()
+    : d_maxIt(initParams(&d_maxIt, (unsigned) 100, "maxIteration", "max Iteration for inverse model"))
+    , d_translationError(initParams(&d_translationError, 0.001, "translationError", "Translation error for inverse model"))
+    , d_rotationError(initParams(&d_rotationError, 0.0001, "rotationError", "Rotation error for inverse model"))
+    , d_dx(initParams(&d_dx, 0.001, "dx", "Dx used to build the Jacobian"))
+    , d_targetDof(initParams(&d_targetDof, "targetDof", "Target Dofs"))
+    , d_jointDof(initParams(&d_jointDof, "jointDof", "Target Dofs"))
+
+    , d_inJoints(initLink(&d_inJoints, "inJoint", "Joint input (used as initialization)"))
+    , d_inModel(initLink(&d_inModel, "model", "Link to the model"))
+    , d_inPos(initLink(&d_inPos, "targetPos", "Input target position"))
+
+    , d_outJoint(initData(&d_outJoint, "outJoint", "Joint Dofs")) {
 //        c_joint.addInput(&d_inPosition);
 //        c_joint.addCallback(std::bind(&InverseRobot::updateJoints,this));
-//    }
+
+    }
 //
 //    void updateJoints() {
 //        Rigid inPos = d_inPosition.getValue();

@@ -1,7 +1,7 @@
 #pragma once
 
 #include <cmath>
-#include <assist/robot/RobotInterface.h>
+#include <assist/robot/RobotModel.h>
 
 namespace assist::robot {
 
@@ -61,13 +61,19 @@ struct MRV1AModel {
 
 };
 
-class MRV1ARobot : public TRobotInterface<MRV1AModel>
-{
+class MRV1ARobotModel : public TInversibleRobot<MRV1AModel> {
 public:
-    MRV1ARobot() {
-		this->m_configuration << 0,0,0,0,0,0;
-    }
+    MRV1ARobotModel() {}
 
+    bool inverseModel(const Rigid & q, Joints& joints) const override {
+        bJoints targetDofs = Eigen::VectorX<bool>::Ones(size());
+        Joints d_x = Eigen::VectorXd::Ones(size())*0.001;
+
+        return iterativeInverseModel<MRV1AModel>(q.getCenter(), q.getOrientation(),
+                                                 joints, targetDofs,
+                                                 Vec6b(true,true,true,true,true,true),
+                                                 d_x, 100, 0.001, 0.0001);
+    }
 
 };
 

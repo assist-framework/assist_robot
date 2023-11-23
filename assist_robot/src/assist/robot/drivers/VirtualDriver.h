@@ -6,11 +6,8 @@
 #include <assist/core/type/RigidTypes.h>
 #include <assist/core/components/RTScheduler.h>
 #include <assist/robot/ToolBox.h>
-#include <assist/robot/RobotInterface.h>
-#include <assist/robot/robots/RigidRobot.h>
 #include <assist/core/model/TaskPolicy.h>
-
-
+#include <assist/robot/RobotModel.h>
 
 namespace assist::robot {
 
@@ -21,8 +18,7 @@ public:
 	core::DataLinkIn<Rigid> d_targetPose;
 	core::DataLinkOut<Joints> d_currentJoints;
 	core::DataLinkOut<Rigid> d_currentPose;
-	core::DataLinkInOut<RobotInterface> d_robot;
-
+    core::DataLinkIn<RobotModel> d_robot;
 
 	VirtualDriver()
     : d_targetJoints(initLink(&d_targetJoints, "targetJoints", "Target Joints"))
@@ -52,31 +48,29 @@ public:
 
     }
 
-    virtual void jointUpdate(core::TaskEvent * ev)
-	{
-		d_robot.beginEdit().setJoints(d_targetJoints.getValue());
+    virtual void jointUpdate(core::TaskEvent * ev) {
+//		d_robot.beginEdit().setJoints(d_targetJoints.getValue());
         outputUpdate(ev);
 	}
 
-    virtual void poseUpdate(core::TaskEvent * ev)
-	{
-		Joints temp;
-		d_robot.getValue().inverseModel(d_targetPose.getValue(), temp);
-        d_robot.beginEdit().setJoints(temp);
-        outputUpdate(ev);
+    virtual void poseUpdate(core::TaskEvent * ev) {
+//		Joints temp;
+//		d_robot.getValue().inverseModel(d_targetPose.getValue(), temp);
+//        d_robot.beginEdit().setJoints(temp);
+//        outputUpdate(ev);
 	}
 
 
-    void outputUpdate(core::TaskEvent *)
-	{
-		if(!d_robot.isConnected())
-			return;
-		if(d_currentPose.isConnected())
-			d_currentPose.setValue(d_robot.getValue().getEEF());
-		if(d_currentJoints.isConnected())
-			d_currentJoints.setValue(d_robot.getValue().getJoints());
+    void outputUpdate(core::TaskEvent *) {
+//		if(!d_robot.isConnected())
+//			return;
+//		if(d_currentPose.isConnected())
+//			d_currentPose.setValue(d_robot.getValue().getEEF());
+//		if(d_currentJoints.isConnected())
+//			d_currentJoints.setValue(d_robot.getValue().getJoints());
 
 	}
+
 };
 
 }

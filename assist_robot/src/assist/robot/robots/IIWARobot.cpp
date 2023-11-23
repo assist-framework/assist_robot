@@ -4,14 +4,7 @@
 #include <assist/robot/robots/IIWARobot.h>
 #include <assist/robot/ToolBox.h>
 
-namespace assist::robot
-{
-
-//	typedef  TRobotInterface< RigidKinematicModel> RigidRobot;
-
-int IIWARobotClass = assist::core::RegisterObject("IIWARobot")
-.add_data<IIWARobot >  ();
-
+namespace assist::robot {
 
 int IIWAModelClass = assist::core::RegisterObject("IIWAModel")
 .add_data<IIWARobotModel >  ();

@@ -32,6 +32,7 @@ public:
     virtual bool inverseModel(const Rigid & ,  Joints& ) const = 0;
 };
 
+
 template<class MODEL>
 class TRobotModel : public RobotModel {
 public:
@@ -51,23 +52,24 @@ public:
 	}
 };
 
-//template<class MODEL>
-//class TInverseRobotModel : public TRobotModel<MODEL>, public virtual InversibleRobot {
-//public:
+template<class MODEL>
+class TInversibleRobot : public InversibleRobot {
+public:
+    unsigned size() const override { return MODEL::size(); }
 
-//    bool inverseModel(const Rigid & q,  Joints& joints) const override {
-//        Joints startPos = m_configuration;
-//        bJoints targetDofs = Eigen::VectorX<bool>::Ones(size());
-//        Joints d_x = Eigen::VectorXd::Ones(size())*0.001;
+    Rigid directModel(const Joints& q) const override {
+        return assist::robot::directModel<MODEL>(q);
+    }
 
-//        if(iterativeInverseModel<MODEL>(q.getCenter(), q.getOrientation(), startPos, targetDofs,Vec6b(true,true,true,true,true,true),d_x, 100, 0.001, 0.0001)) {
-//            joints = startPos;
-//            return true;
-//        }
-//        joints = m_configuration;
-//        return false;
-//    }
+    Rigid getLinkTransformation(unsigned i, double q) const override {
+        return assist::robot::getLinkTransformation<MODEL>(i,q);
+    }
 
-//};
+    virtual std::tuple<double,double> getJointLimit(int i) const override {
+        return std::make_tuple(MODEL::getMinValues(i),MODEL::getMaxValues(i));
+    }
+};
+
+typedef Eigen::VectorXd Joint;
 
 }
