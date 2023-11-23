@@ -4,7 +4,7 @@
 #include <assist/robot/robots/MRV1ARobot.h>
 #include <assist/robot/ToolBox.h>
 
-namespace assist::robot {
+namespace assist::robot::robots {
 
 int MRV1ARobotModelClass = assist::core::RegisterObject("MRV1ARobotModel")
 .add_data<MRV1ARobotModel >  ();

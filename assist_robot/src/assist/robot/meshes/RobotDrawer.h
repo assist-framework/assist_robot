@@ -13,13 +13,15 @@ class RobotDrawer : virtual public core::TaskNode {
 public:
 
     core::DataLinkIn<RobotModel> d_model;
-    core::DataLinkIn<Joint> d_joints;
+    core::DataLinkIn<RobotJoints> d_joints;
     core::DataLinkIn<RobotMeshCollection> d_meshes;
+    core::DataLinkIn<RobotTransform> d_transform;
 
     RobotDrawer()
     : d_model(initLink(&d_model,"model","Input pose of robot"))
     , d_joints(initLink(&d_joints,"joints","input Joints"))
-    , d_meshes(initLink(&d_meshes,"meshes","Input pose of robot")) {
+    , d_meshes(initLink(&d_meshes,"meshes","Input pose of robot"))
+    , d_transform(initLink(&d_transform,"transform","Input pose of robot")){
         installTask("install", std::bind(&RobotDrawer::install,this,std::placeholders::_1))
         .addRequirements(core::TaskRequirement_Connected::create({&d_model,&d_joints,&d_meshes}))
         .addRequirements(core::TaskRequirement_DataValid::create({&d_meshes}))
@@ -36,49 +38,52 @@ public:
         installTask("update_position", std::bind(&RobotDrawer::update_positions,this,std::placeholders::_1))
         .addRequirements(core::TaskRequirement_Connected::create({&d_model,&d_joints,&d_meshes}))
         .addRequirements(core::TaskRequirement_DataValid::create({&d_meshes}))
-        .addInputs(core::TaskInput_OnTaskValidation::create())
+//        .addInputs(core::TaskInput_OnTaskValidation::create())
+        .addCondition(core::TaskCondition_Lambda::create([this](){ return d_joints.getValue().size()+1 == d_model.getValue().size(); }))
         .addInputs(core::TaskInput_OnModification::create({&d_joints}))
         ;
     }
 
 
-    void install(core::TaskEvent * ev) {
-        std::cout << "INSTALL " << std::endl;
-        uninstall(ev);
-
+    void register_data() {
         if (d_meshes.getValue().size() != d_model.getValue().size()) {
             std::cerr << "INCONSISTENT MODEL SIZE : mesh=" << d_meshes.getValue().size() << " and model=" << d_model.getValue().size() << std::endl;
             return;
         }
 
-        for (unsigned i=0;i<d_meshes.getValue().size();i++) {
+//        uninstall(NULL);
+        for (unsigned i=m_out_position.size();i<d_meshes.getValue().size();i++) {
             std::string name = std::string("pos") + std::to_string(i);
             DataOut<std::vector<Vec3d> > * data = new DataOut<std::vector<Vec3d> >(initData(data,name.c_str(),"list of Position"));
             m_out_position.push_back(data);
+            registerOutputData(m_out_position[i]);
         }
 
-        for (unsigned i=0;i<d_meshes.getValue().size();i++) {
+        for (unsigned i=m_out_triangles.size();i<d_meshes.getValue().size();i++) {
             std::string name = std::string("tri") + std::to_string(i);
             DataOut<std::vector<Vec3u> > * data = new DataOut<std::vector<Vec3u> >(initData(data,name.c_str(),"list of Triangles"));
             m_out_triangles.push_back(data);
-        }
-
-        for (unsigned i=0;i<d_meshes.getValue().size();i++) {
-            registerOutputData(m_out_position[i]);
             registerOutputData(m_out_triangles[i]);
         }
+    }
+
+    void install(core::TaskEvent * ) {
+        std::cout << "INSTALL " << std::endl;
+
+        register_data();
 
         m_initPositions.clear();
         m_initPositions.resize(d_meshes.getValue().size());
         for (unsigned i=0;i<d_meshes.getValue().size();i++) {
             {
-                std::vector<Vec3d> & vec_pos_data = m_initPositions[i];//m_out_position[i]->beginEdit();
+                std::vector<Vec3d> & vec_pos_data = m_initPositions[i];
                 const double * pos = d_meshes.getValue().getPositions(i);
                 const unsigned npos = d_meshes.getValue().getNbPositions(i);
-                for (unsigned j=0;j<npos/3;j++) {
-                    vec_pos_data.push_back(Vec3d(pos[j*3+0],pos[j*3+1],pos[j*3+2]));
+                vec_pos_data.resize(npos/3);
+
+                for (unsigned j=0;j<vec_pos_data.size();j++) {
+                    vec_pos_data[j] = Vec3d(pos[j*3+0],pos[j*3+1],pos[j*3+2]);
                 }
-//                m_out_position[i]->endEdit();
             }
 
             {
@@ -111,9 +116,8 @@ public:
         m_out_triangles.clear();
     }
 
-    void update_positions(core::TaskEvent * ) {
-        std::cout << "UPDATE POSITIOn" << std::endl;
-
+    void update_positions(core::TaskEvent * e) {
+        std::cout << "UPDATE POSITIOn : " << core::helper::NameDecoder::decodeFullClassName(*e->getTypeInfo()) << std::endl;
 
 //        for (unsigned i=0;i<MODEL::size();i++) {
 
@@ -127,11 +131,11 @@ public:
         for (unsigned i=0;i<m_initPositions.size();i++) {
 //            const Rigid & M1 = d_model.getValue().getLinkTransformation(i,d_joints.getValue()[i]);
 
-            std::vector<Vec3d> & init_pos_data = m_initPositions[i];
+            const std::vector<Vec3d> & init_pos_data = m_initPositions[i];
             std::vector<Vec3d> & vec_pos_data = m_out_position[i]->beginEdit();
 
             vec_pos_data.resize(init_pos_data.size());
-            for (unsigned j=0;j<m_initPositions.size();j++) {
+            for (unsigned j=0;j<init_pos_data.size();j++) {
                 vec_pos_data[j] = init_pos_data[j];
             }
 

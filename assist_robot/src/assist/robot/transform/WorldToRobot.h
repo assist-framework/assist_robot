@@ -4,7 +4,7 @@
 #include <assist/robot/RobotModel.h>
 #include <assist/core/model/TaskPolicy.h>
 
-namespace assist::robot {
+namespace assist::robot::transform {
 
 class WorldToRobot : public core::TaskNode {
 public:
@@ -19,8 +19,8 @@ public:
     , d_pos_in_robot(initLink(&d_pos_in_robot,"pos_in_robot", "2D image output"))
     {
         installTask("computeTransform", std::bind(&WorldToRobot::computeTransform,this,std::placeholders::_1))
-        .addRequirements(core::TaskRequirement_Connected::create({&d_pos_in_robot,&d_transform,&d_pos_in_world}))
-        .addInputs(core::TaskInput_OnModification::create({&d_pos_in_robot,&d_transform}))
+        .addRequirements(core::TaskRequirement_Connected::create({&d_transform,&d_pos_in_world}))
+        .addInputs(core::TaskInput_OnModification::create({&d_pos_in_world,&d_transform}))
         .addInputs(core::TaskInput_OnTaskValidation::create())
         ;
 

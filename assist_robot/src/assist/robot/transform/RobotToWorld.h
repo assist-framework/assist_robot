@@ -5,7 +5,7 @@
 #include <assist/core/type/Mat.h>
 #include <assist/core/model/TaskPolicy.h>
 
-namespace assist::robot {
+namespace assist::robot::transform {
 
 class RobotToWorld : public core::TaskNode {
 public:

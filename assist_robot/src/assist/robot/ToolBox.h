@@ -14,9 +14,85 @@
 #include <iomanip>
 
 
-namespace assist::robot
-{
-	typedef typename Eigen::VectorXd Joints;
+namespace assist::robot::transform {
+
+
+    class RobotTransform : public Mat4x4d {
+    public:
+
+        friend inline std::istream& operator >> ( std::istream& in, RobotTransform & rob) {
+    //        std::vector<double> joint_tmp;
+    //        while (!in.eof()) {
+    //            double v;
+    //            in>>v;
+
+    //            if(!in.fail())
+    //                joint_tmp.push_back(v);
+    //            else break;
+    //        }
+
+    //        rob.resize(joint_tmp.size());
+    //        for (unsigned i=0;i<joint_tmp.size();i++) rob[i] = joint_tmp[i];
+
+            return in;
+        }
+
+        friend inline std::ostream& operator << (std::ostream& out, const RobotTransform & rob) {
+    //        for (unsigned i=0;i<rob.size();i++)
+    //        {
+    //            out << rob[i] ;
+    //            if(i<(rob.size()-1))
+    //                out << " ";
+    //        }
+            return out;
+        }
+    };
+
+
+}
+
+namespace assist::robot {
+
+    typedef transform::RobotTransform RobotTransform;
+
+    class RobotJoints : public Eigen::VectorXd {
+    public:
+
+        RobotJoints() : Eigen::VectorXd() {}
+
+        RobotJoints(Eigen::VectorXd x) : Eigen::VectorXd(x) {}
+
+        void operator=(Eigen::VectorXd & x) { *this = x; }
+
+//        operator Eigen::VectorXd() const { return *this; }
+
+        friend inline std::istream& operator >> ( std::istream& in, RobotJoints & rob) {
+            std::vector<double> joint_tmp;
+            while (!in.eof()) {
+                double v;
+                in>>v;
+
+                if(!in.fail())
+                    joint_tmp.push_back(v);
+                else break;
+            }
+
+            rob.resize(joint_tmp.size());
+            for (unsigned i=0;i<joint_tmp.size();i++) rob[i] = joint_tmp[i];
+
+            return in;
+        }
+
+        friend inline std::ostream& operator << (std::ostream& out, const RobotJoints & rob) {
+            for (unsigned i=0;i<rob.size();i++) {
+                out << rob[i] ;
+
+                if(i<(rob.size()-1)) out << " ";
+            }
+            return out;
+        }
+    };
+
 	typedef typename Eigen::VectorX<bool> bJoints;
 
 	inline double computeTranslationError(const Vector3 & v, const Vec6b & targetCartesianDof)
@@ -148,7 +224,7 @@ namespace assist::robot
 	}
 
 	template<class MODEL>
-	Rigid directModel(const Joints& q)
+    Rigid directModel(const RobotJoints & q)
 	{
 		Rigid T = Rigid(Vector3(0,0,0), Quat(0,0,0,1));
 		for (unsigned i = 0; i < MODEL::size(); i++)
@@ -156,132 +232,7 @@ namespace assist::robot
 		return T;
 	}
 
-	template<class MODEL>
-	Eigen::MatrixXd jacobian( const Joints & q, const Vector3 & eePosition, const Quat & eeOrientation, const bJoints &jointDof,  const Vec6b &targetCartesianDof, const Joints &d_x)
-	{
 
-		int JLin = 0, JCol = 0;
-
-		for (unsigned i = 0; i < MODEL::size(); ++i) {
-			if (targetCartesianDof[i]) ++JLin;
-			if (jointDof[i]) ++JCol;
-		}
-		Eigen::MatrixXd J(JLin, JCol);
-
-		// End Effector
-        Joints q2(MODEL::size());
-        for (unsigned i = 0; i < MODEL::size(); i++) q2[i] = q[i];
-
-		//      double dx = 0.001;
-		//      this->get_parameter("dx", dx);
-
-		Quat invTargetOrientation = eeOrientation.inverse();
-
-		// Loop to implement next column of J
-		int j0 = 0;
-		for (unsigned j = 0; j < MODEL::size(); ++j) {
-			if (! jointDof[j]) continue;
-			q2[j] += d_x[j];
-			Rigid eeRigid = directModel<MODEL>(q2);
-			Vector3 ee_pos  = eeRigid.getCenter();
-			Quat ee_Quat = eeRigid.getOrientation();
-
-			Vector3 trans_error = eePosition - ee_pos;
-			Quat rot_error = ee_Quat * invTargetOrientation;
-
-			Eigen::VectorXd jline = eigenVector(MODEL::size(),trans_error, rot_error,targetCartesianDof);
-
-			for (int i = 0; i < JLin; ++i) {
-				J(i, j0) = jline(i) / d_x[j];
-			}
-
-			q2[j] = q[j];
-			++j0;
-		}
-
-		return J;
-	}
-
-	template<class MODEL>
-	bool iterativeInverseModel(const Vector3 & targetPosition, const Quat & targetOrientation, Joints &q,const bJoints &jointDof, const Vec6b &targetCartesianDof,const Joints &d_x, unsigned maxIt = 100, double translationError = 0.001, double rotationError = 0.0001)
-	{
-
-		Quat invTargetOrientation = targetOrientation.inverse();
-
-		double tr_error,rotError;
-		unsigned it = 0;
-		while (it < maxIt)
-		{
-			for (unsigned i = 0; i < MODEL::size(); ++i)
-			{
-				if (q[i]<MODEL::getMinValues(i)) q[i]=MODEL::getMinValues(i);
-				else if (q[i]>MODEL::getMaxValues(i)) q[i]=MODEL::getMaxValues(i);
-			}
-
-
-			Rigid eeRigid = directModel<MODEL>(q);
-			Vector3 eePosition = eeRigid.getCenter();
-			Quat eeOrientation = eeRigid.getOrientation();
-
-			// Error calculations:
-			Vector3 trError = targetPosition - eePosition;
-			tr_error = trError.norm();
-			Quat rot_error = eeOrientation * invTargetOrientation;
-
-			//          std::cout << "OK R TranslationError = " << tr_error << "   rot Error = " << rotError << std::endl;
-			//          std::cout << "Target Quat = " << targetOrientation << "   Robot Quat = " << eeOrientation << std::endl;
-			//          std::cout << "QuatErr = " << rot_error << std::endl;
-
-			rotError = computeRotationError(rot_error,targetCartesianDof);
-
-			if (tr_error < translationError && rotError < rotationError)
-			{
-				std::cout << std::setprecision(4) << "converged q final:" << q << std::endl;
-				return true;
-			}
-
-			// Jacobian Computation:
-			Eigen::MatrixXd J    = jacobian<MODEL>(q, eePosition, eeOrientation,jointDof, targetCartesianDof, d_x);
-			Eigen::MatrixXd invJ = pinv(J);
-
-			// Problem Resolution
-			Eigen::VectorXd Fx  = eigenVector(MODEL::size(),trError, rot_error,targetCartesianDof);
-			Eigen::VectorXd mdq = invJ * Fx;  // mdq = -dq
-
-			int disp = 0;
-			for (unsigned i = 0; i < MODEL::size(); ++i)
-			{
-				if (targetCartesianDof[i])
-				{
-					q[i] -= mdq(disp++);
-				}
-			}
-			it++;
-		}
-
-		// q = old_q;
-		std::cout << "No convergence after " << it << " of iterations of inverse model, TranslationError = " << tr_error << "   rot Error = " << rotError << std::endl;
-		return false;
-	}
 
 }
 
-//Stream operator overloading
-inline std::istream& operator>> ( std::istream& in, assist::robot::Joints & v )
-{
-	std::vector<double> tempVec;
-	in >> tempVec;
-	v = Eigen::Map<Eigen::VectorXd,0>(tempVec.data(),tempVec.size());
-	return in;
-}
-
-inline std::ostream& operator<< ( std::ostream& out, const assist::robot::Joints & v )
-{
-	for (unsigned i=0;i<v.size();i++)
-	{
-		out << v[i] ;
-		if(i<(v.size()-1))
-			out << " ";
-	}
-	return out;
-}

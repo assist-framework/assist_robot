@@ -8,16 +8,16 @@
 #include <assist/robot/RobotModel.h>
 #include <assist/core/model/TaskPolicy.h>
 
-namespace assist::robot {
+namespace assist::robot::interpolation {
 
 class JointInterpolation : public core::TaskNode {
 public:
 
 	core::DataLinkIn<core::DataRTScheduler> d_scheduler;
-    core::DataLinkIn<Joints> d_currJoints;
-    core::DataLinkIn<Joints> d_targetJoints;
+    core::DataLinkIn<RobotJoints> d_currJoints;
+    core::DataLinkIn<RobotJoints> d_targetJoints;
     core::DataLinkIn<RobotModel> d_model;
-    core::DataLinkOut<Joints> d_interpolatedJoints;
+    core::DataLinkOut<RobotJoints> d_interpolatedJoints;
 	core::Params<double> d_radPerTicks;
 	core::Params<bool> d_impactAllJoints;
 
@@ -41,12 +41,13 @@ public:
 
     virtual void execute(core::TaskEvent * )
 	{
-		Joints & out = d_interpolatedJoints.beginEdit();
+        RobotJoints & out = d_interpolatedJoints.beginEdit();
 
-        Joints q   = d_currJoints.getValue();
-		Joints q_t = d_targetJoints.getValue();
+        Eigen::VectorXd q   = d_currJoints.getValue();
+        Eigen::VectorXd q_t = d_targetJoints.getValue();
         if(q_t.size()!=d_currJoints.getValue().size()) return;
-		Joints dq  = q_t - q;  // initialization
+
+        Eigen::VectorXd dq  = q_t - q;  // initialization
 
 		float minFact = 1.0;
 
@@ -78,7 +79,7 @@ public:
 					dq[i] *= fact;
 			}
 		}
-		out = q+dq*minFact;
+        out = RobotJoints(q+dq*minFact);
 		d_interpolatedJoints.endEdit();
 	}
 

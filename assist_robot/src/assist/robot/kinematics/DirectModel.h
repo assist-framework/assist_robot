@@ -6,12 +6,12 @@
 #include <assist/robot/RobotModel.h>
 #include <assist/core/model/TaskPolicy.h>
 
-namespace assist::robot {
+namespace assist::robot::kinematics {
 
 class DirectModel : public core::TaskNode {
 public:
     core::DataLinkOut<Rigid> d_eefPose;
-	core::DataLinkIn<Joints> d_joints;
+    core::DataLinkIn<RobotJoints> d_joints;
     core::DataLinkInOut<RobotModel> d_robot;
 
 	DirectModel()
@@ -27,7 +27,7 @@ public:
 	}
 
     virtual void execute(core::TaskEvent *) {
-		Joints inputJoints = d_joints.getValue();
+        const RobotJoints & inputJoints = d_joints.getValue();
         const RobotModel& robot = d_robot.getValue();
 		Rigid EEF = robot.directModel(inputJoints);
 		EEF.getOrientation().normalize();

@@ -3,7 +3,7 @@
 #include <cmath>
 #include <assist/robot/RobotModel.h>
 
-namespace assist::robot {
+namespace assist::robot::robots {
 
 struct MRV1AModel {
 
@@ -65,7 +65,7 @@ class MRV1ARobotModel : public TInversibleRobot<MRV1AModel> {
 public:
     MRV1ARobotModel() {}
 
-    bool inverseModel(const Rigid & q, Joints& joints) const override {
+    bool inverseModel(const Rigid & q, RobotJoints& joints) const override {
 //        bJoints targetDofs = Eigen::VectorX<bool>::Ones(size());
 //        Joints d_x = Eigen::VectorXd::Ones(size())*0.001;
 

@@ -11,7 +11,7 @@
 
 
 
-namespace assist::robot {
+namespace assist::robot::interpolation {
 
 class PoseInterpolation : public core::TaskNode {
 public:
@@ -22,7 +22,6 @@ public:
 	core::DataLinkOut<Rigid3d> d_interpolatedPose;
 	core::Params<double> d_distancePerSec;
 	core::Params<double> d_radPerSec;
-
 
     PoseInterpolation()
     : d_scheduler(initLink(&d_scheduler, "scheduler", "Scheduler"))

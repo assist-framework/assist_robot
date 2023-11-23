@@ -12,7 +12,7 @@ public:
 
     virtual unsigned size() const = 0;
 
-    virtual Rigid directModel(const Joints& q) const = 0;
+    virtual Rigid directModel(const RobotJoints& q) const = 0;
 
     virtual Rigid getLinkTransformation(unsigned , double ) const = 0;
 
@@ -29,7 +29,7 @@ public:
 class InversibleRobot : public RobotModel {
 public:
 
-    virtual bool inverseModel(const Rigid & ,  Joints& ) const = 0;
+    virtual bool inverseModel(const Rigid & , RobotJoints& ) const = 0;
 };
 
 
@@ -39,7 +39,7 @@ public:
 
     unsigned size() const override { return MODEL::size(); }
 
-    Rigid directModel(const Joints& q) const override {
+    Rigid directModel(const RobotJoints& q) const override {
         return assist::robot::directModel<MODEL>(q);
     }
 
@@ -57,7 +57,7 @@ class TInversibleRobot : public InversibleRobot {
 public:
     unsigned size() const override { return MODEL::size(); }
 
-    Rigid directModel(const Joints& q) const override {
+    Rigid directModel(const RobotJoints& q) const override {
         return assist::robot::directModel<MODEL>(q);
     }
 
@@ -70,35 +70,6 @@ public:
     }
 };
 
-class Joint : public Eigen::VectorXd {
-public:
 
-    friend inline std::istream& operator >> ( std::istream& in, Joint & rob) {
-        std::vector<double> joint_tmp;
-        while (!in.eof()) {
-            double v;
-            in>>v;
-
-            if(!in.fail())
-                joint_tmp.push_back(v);
-            else break;
-        }
-
-        rob.resize(joint_tmp.size());
-        for (unsigned i=0;i<joint_tmp.size();i++) rob[i] = joint_tmp[i];
-
-        return in;
-    }
-
-    friend inline std::ostream& operator << (std::ostream& out, const Joint & rob) {
-        for (unsigned i=0;i<rob.size();i++)
-        {
-            out << rob[i] ;
-            if(i<(rob.size()-1))
-                out << " ";
-        }
-        return out;
-    }
-};
 
 }

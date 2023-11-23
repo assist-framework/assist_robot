@@ -1,9 +1,7 @@
- #pragma once
-
 #include <assist/robot/ToolBox.h>
 #include <assist/core/model/Base.h>
 #include <assist/core/model/links/Params.h>
-//#include <assist/core/data/DataCallback.h>
+#include <assist/core/ObjectFactory.h>
 
 namespace assist::robot {
 
@@ -12,7 +10,7 @@ public:
 
     virtual unsigned size() const = 0;
 
-    virtual Rigid directModel(const Joints& q) const = 0;
+    virtual Rigid directModel(const RobotJoints& q) const = 0;
 
     virtual Rigid getLinkTransformation(unsigned , double ) const = 0;
 
@@ -29,7 +27,7 @@ public:
 class InversibleRobot : public RobotModel {
 public:
 
-    virtual bool inverseModel(const Rigid & ,  Joints& ) const = 0;
+    virtual bool inverseModel(const Rigid & , RobotJoints& ) const = 0;
 };
 
 
@@ -39,7 +37,7 @@ public:
 
     unsigned size() const override { return MODEL::size(); }
 
-    Rigid directModel(const Joints& q) const override {
+    Rigid directModel(const RobotJoints& q) const override {
         return assist::robot::directModel<MODEL>(q);
     }
 
@@ -57,7 +55,7 @@ class TInversibleRobot : public InversibleRobot {
 public:
     unsigned size() const override { return MODEL::size(); }
 
-    Rigid directModel(const Joints& q) const override {
+    Rigid directModel(const RobotJoints& q) const override {
         return assist::robot::directModel<MODEL>(q);
     }
 
@@ -70,6 +68,8 @@ public:
     }
 };
 
-typedef Eigen::VectorXd Joint;
+int DataRobotClass = assist::core::RegisterObject("DataRobotClass")
+.add_data<RobotJoints>()
+.add_data<transform::RobotTransform>();
 
 }

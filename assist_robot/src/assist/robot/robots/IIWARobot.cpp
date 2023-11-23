@@ -4,7 +4,7 @@
 #include <assist/robot/robots/IIWARobot.h>
 #include <assist/robot/ToolBox.h>
 
-namespace assist::robot {
+namespace assist::robot::robots {
 
 int IIWAModelClass = assist::core::RegisterObject("IIWAModel")
 .add_data<IIWARobotModel >  ();

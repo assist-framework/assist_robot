@@ -7,7 +7,7 @@
 #include <assist/core/type/Vec.h>
 #include <assist/robot/RobotModel.h>
 
-namespace assist::robot {
+namespace assist::robot::kinematics {
 
 class InverseDirectRobot : public core::TaskNode {
 public:
@@ -15,7 +15,7 @@ public:
     DataLinkIn<InversibleRobot> d_inModel;
     DataLinkIn<Rigid> d_inPos;
 
-    DataOut<Joint> d_outJoint;
+    DataOut<RobotJoints> d_outJoint;
 
     InverseDirectRobot()
     : d_inModel(initLink(&d_inModel, "model", "Link to the model"))

@@ -9,14 +9,14 @@
 #include <assist/core/model/TaskPolicy.h>
 #include <assist/robot/RobotModel.h>
 
-namespace assist::robot {
+namespace assist::robot::driver {
 
 class VirtualDriver : public core::TaskNode {
 public:
 
-	core::DataLinkIn<Joints> d_targetJoints;
+    core::DataLinkIn<RobotJoints> d_targetJoints;
 	core::DataLinkIn<Rigid> d_targetPose;
-	core::DataLinkOut<Joints> d_currentJoints;
+    core::DataLinkOut<RobotJoints> d_currentJoints;
 	core::DataLinkOut<Rigid> d_currentPose;
     core::DataLinkIn<RobotModel> d_robot;
 
