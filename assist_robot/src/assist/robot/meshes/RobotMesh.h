@@ -14,11 +14,11 @@ public:
 
     virtual unsigned getNbPositions(unsigned i) const = 0;
 
-    virtual const  double * positions(unsigned i) const = 0;
+    virtual const  double * getPositions(unsigned i) const = 0;
 
     virtual unsigned getNbTriangles(unsigned i) const = 0;
 
-    virtual const  unsigned * triangles(unsigned i) const = 0;
+    virtual const  unsigned * getTriangles(unsigned i) const = 0;
 
     friend inline std::istream& operator >> ( std::istream& in, RobotMeshCollection & )
     { return in; }

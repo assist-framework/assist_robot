@@ -6,6 +6,7 @@
 #include <assist/core/model/TaskPolicy.h>
 #include <assist/robot/meshes/RobotMesh.h>
 #include <assist/robot/RobotModel.h>
+#include <assist/core/type/FileName.h>
 
 namespace assist::robot::meshes {
 
@@ -50,7 +51,7 @@ public:
             return 0;
         }
 
-        const double * positions(unsigned id) const  override {
+        const double * getPositions(unsigned id) const  override {
             for (unsigned i=0;i<m_container->d_meshes.size();i++) {
                 if (m_container->d_meshes.getValue(i).index() == id) {
                     return m_container->d_meshes.getValue(i).getPositions();
@@ -68,7 +69,7 @@ public:
             return 0;
         }
 
-        const unsigned * triangles(unsigned id) const override {
+        const unsigned * getTriangles(unsigned id) const override {
             for (unsigned i=0;i<m_container->d_meshes.size();i++) {
                 if (m_container->d_meshes.getValue(i).index() == id) {
                     return m_container->d_meshes.getValue(i).getTriangles();
@@ -106,8 +107,6 @@ public:
             valid[d_meshes.getValue(i).index()] = true;
         }
 
-        std::cout << "Valid = " << valid << std::endl;
-
         for (unsigned i=0;i<valid.size();i++) {
             if (!valid[i]) {
                 d_collection.invalidate();
@@ -120,16 +119,16 @@ public:
 };
 
 
-class TmpRobotMesh : public core::TaskNode {
+class ObjRobotMesh : public core::TaskNode {
 public:
 
-    class TmpRobotMeshData : public RobotMesh {
+    class ObjRobotMeshData : public RobotMesh {
     public:
-        TmpRobotMeshData(TmpRobotMesh * r)
+        ObjRobotMeshData(ObjRobotMesh * r)
         : m_robot(r) {}
 
         unsigned index() const override {
-            return m_robot->p_id.getValue();
+            return m_robot->d_id.getValue();
         }
 
         unsigned getNbPositions() const override {
@@ -148,25 +147,33 @@ public:
             return NULL;
         }
     private:
-        TmpRobotMesh * m_robot;
+        ObjRobotMesh * m_robot;
     };
 
-    Params<unsigned> p_id;
-    DataOut<TmpRobotMeshData> p_robot;
+    Params<unsigned> d_id;
+    Params<assist::core::Filename> d_filename;
+    DataOut<ObjRobotMeshData> d_robot;
 
-    TmpRobotMesh()
-    : p_id(initParams(&p_id,"jointid", "2D image output"))
-    , p_robot(initData(&p_robot, TmpRobotMeshData(this), "robot", "2D image output"))
+    ObjRobotMesh()
+    : d_id(initParams(&d_id,"jointid", "2D image output"))
+    , d_filename(initParams(&d_filename, "filename", "2D image output"))
+    , d_robot(initData(&d_robot, ObjRobotMeshData(this), "robot", "2D image output"))
     {
-        installTask("changeId", std::bind(&TmpRobotMesh::idChange,this,std::placeholders::_1))
-        .addInputs(core::TaskInput_OnModification::create({&p_id}))
-        ;
+        installTask("changeId", std::bind(&ObjRobotMesh::idChange,this,std::placeholders::_1))
+        .addInputs(core::TaskInput_OnModification::create({&d_id}));
+
+        installTask("load", std::bind(&ObjRobotMesh::load,this,std::placeholders::_1))
+        .addInputs(core::TaskInput_OnModification::create({&d_filename}));
     }
 
+    void load(core::TaskEvent *) {
+        std::cout << "LOAD FILENAME" << d_filename.getValue() << std::endl;
+    }
 
     void idChange(core::TaskEvent * ) {
-        p_robot.beginEdit();
-        p_robot.endEdit();
+//        d_robot.beginEdit();
+//        d_robot.endEdit();
+        d_robot.notify_event(assist::core::TaskEvent_Modification::create(&d_robot)); // send event notification;
     }
 };
 

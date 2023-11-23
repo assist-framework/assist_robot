@@ -70,6 +70,32 @@ public:
     }
 };
 
-typedef Eigen::VectorXd Joint;
+class Joint : public Eigen::VectorXd {
+public:
+
+    friend inline std::istream& operator >> ( std::istream& in, Joint & rob) {
+        std::vector<double> joint_tmp;
+        while((!in.eof())) {
+            double v;
+            in>>v;
+            joint_tmp.push_back(v);
+        }
+
+        rob.resize(joint_tmp.size());
+        for (unsigned i=0;i<joint_tmp.size();i++) rob[i] = joint_tmp[i];
+
+        return in;
+    }
+
+    friend inline std::ostream& operator << (std::ostream& out, const Joint & rob) {
+        for (unsigned i=0;i<rob.size();i++)
+        {
+            out << rob[i] ;
+            if(i<(rob.size()-1))
+                out << " ";
+        }
+        return out;
+    }
+};
 
 }

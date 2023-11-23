@@ -1,0 +1,66 @@
+#include <assist/robot/meshes/IIWARobotMesh.h>
+#include <assist/core/ObjectFactory.h>
+#include <assist/robot/meshes/IIWA/mesh0.h>
+#include <assist/robot/meshes/IIWA/mesh1.h>
+#include <assist/robot/meshes/IIWA/mesh2.h>
+#include <assist/robot/meshes/IIWA/mesh3.h>
+#include <assist/robot/meshes/IIWA/mesh4.h>
+#include <assist/robot/meshes/IIWA/mesh5.h>
+#include <assist/robot/meshes/IIWA/mesh6.h>
+
+namespace assist::robot::meshes {
+
+static unsigned npos [7] = {
+    IIWAModel_Mesh0::npositions,
+    IIWAModel_Mesh1::npositions,
+    IIWAModel_Mesh2::npositions,
+    IIWAModel_Mesh3::npositions,
+    IIWAModel_Mesh4::npositions,
+    IIWAModel_Mesh5::npositions,
+    IIWAModel_Mesh6::npositions
+};
+
+static const double * pos [7] = {
+    IIWAModel_Mesh0::position,
+    IIWAModel_Mesh1::position,
+    IIWAModel_Mesh2::position,
+    IIWAModel_Mesh3::position,
+    IIWAModel_Mesh4::position,
+    IIWAModel_Mesh5::position,
+    IIWAModel_Mesh6::position
+};
+
+static unsigned ntri [7] = {
+    IIWAModel_Mesh0::ntriangles,
+    IIWAModel_Mesh1::ntriangles,
+    IIWAModel_Mesh2::ntriangles,
+    IIWAModel_Mesh3::ntriangles,
+    IIWAModel_Mesh4::ntriangles,
+    IIWAModel_Mesh5::ntriangles,
+    IIWAModel_Mesh6::ntriangles
+};
+
+static const unsigned * tri [7] = {
+    IIWAModel_Mesh0::triangles,
+    IIWAModel_Mesh1::triangles,
+    IIWAModel_Mesh2::triangles,
+    IIWAModel_Mesh3::triangles,
+    IIWAModel_Mesh4::triangles,
+    IIWAModel_Mesh5::triangles,
+    IIWAModel_Mesh6::triangles
+};
+
+unsigned IIWARobotMesh::size() const { return 7; }
+
+unsigned IIWARobotMesh::getNbPositions(unsigned i) const { return npos[i]; }
+
+const double * IIWARobotMesh::getPositions(unsigned i) const { return pos[i]; }
+
+unsigned IIWARobotMesh::getNbTriangles(unsigned i) const { return ntri[i]; }
+
+const unsigned * IIWARobotMesh::getTriangles(unsigned i) const { return tri[i]; }
+
+int IIWARobotMeshClass = core::RegisterObject("IIWARobotMesh")
+.add_data<IIWARobotMesh>();
+
+}

@@ -5,6 +5,6 @@ namespace assist::robot::meshes {
 
 int GenericMeshCollectionClass = core::RegisterObject("GenericMeshCollection")
 .add_task<GenericRobotMesh>()
-.add_task<TmpRobotMesh>();
+.add_task<ObjRobotMesh>();
 
 }
