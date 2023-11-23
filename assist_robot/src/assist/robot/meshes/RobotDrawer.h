@@ -43,7 +43,7 @@ public:
 
 
     void install(core::TaskEvent * ev) {
-        std::cout << "INSTALL" << std::endl;
+        std::cout << "INSTALL " << std::endl;
         uninstall(ev);
 
         if (d_meshes.getValue().size() != d_model.getValue().size()) {
@@ -124,8 +124,8 @@ public:
 //            draw_mesh(i+1);
 //        }
 
-        for (unsigned i=0;i<d_meshes.getValue().size();i++) {
-            const Rigid & M1 = d_model.getValue().getLinkTransformation(i,d_joints.getValue()[i]);
+        for (unsigned i=0;i<m_initPositions.size();i++) {
+//            const Rigid & M1 = d_model.getValue().getLinkTransformation(i,d_joints.getValue()[i]);
 
             std::vector<Vec3d> & init_pos_data = m_initPositions[i];
             std::vector<Vec3d> & vec_pos_data = m_out_position[i]->beginEdit();
