@@ -47,7 +47,7 @@ public:
         return assist::robot::getLinkTransformation<MODEL>(i,q);
     }
 
-    virtual std::tuple<double,double> getJointLimit(int i) const override {
+    std::tuple<double,double> getJointLimit(int i) const override {
 		return std::make_tuple(MODEL::getMinValues(i),MODEL::getMaxValues(i));
 	}
 };

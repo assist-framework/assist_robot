@@ -117,26 +117,19 @@ public:
     }
 
     void update_positions(core::TaskEvent * e) {
-        std::cout << "UPDATE POSITIOn : " << core::helper::NameDecoder::decodeFullClassName(*e->getTypeInfo()) << std::endl;
-
-//        for (unsigned i=0;i<MODEL::size();i++) {
-
-//            double N[4][4];
-//            M1.writeOpenGlMatrix((double*)N);
-//            glMultMatrixd((double*)N);
-
-//            draw_mesh(i+1);
-//        }
+        RobotTransform t;
+        if (d_transform.isConnected()) t=d_transform.getValue();
 
         for (unsigned i=0;i<m_initPositions.size();i++) {
-//            const Rigid & M1 = d_model.getValue().getLinkTransformation(i,d_joints.getValue()[i]);
+            const Rigid & M1 = d_model.getValue().getLinkTransformation(i,d_joints.getValue()[i]);
+            t.appply_transform(M1);
 
             const std::vector<Vec3d> & init_pos_data = m_initPositions[i];
             std::vector<Vec3d> & vec_pos_data = m_out_position[i]->beginEdit();
 
             vec_pos_data.resize(init_pos_data.size());
             for (unsigned j=0;j<init_pos_data.size();j++) {
-                vec_pos_data[j] = init_pos_data[j];
+                vec_pos_data[j] = t.transform_pos(init_pos_data[j]);
             }
 
             m_out_position[i]->endEdit();

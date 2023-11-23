@@ -19,14 +19,14 @@ public:
     core::DataLinkIn<RobotModel> d_robot;
 
     core::DataOut<RobotJoints> d_currentJoints;
-    core::DataOut<Rigid> d_currentPose;
+    core::DataOut<Rigid> d_currentPos;
 
 	VirtualDriver()
     : d_targetJoints(initLink(&d_targetJoints, "targetJoints", "Target Joints"))
     , d_targetPose(initLink(&d_targetPose, "targetPose", "Target Joints"))
     , d_robot(initLink(&d_robot, "robot", "Robot on which the joint interpolation is made"))
     , d_currentJoints(initData(&d_currentJoints, "currentJoints", "Target Joints"))
-    , d_currentPose(initData(&d_currentPose, "currentPose", "Target Joints"))
+    , d_currentPos(initData(&d_currentPos, "currentPos", "Target Joints"))
 	{
         installTask("Joint update", std::bind(&VirtualDriver::jointUpdate,this,std::placeholders::_1))
         .addRequirements(core::TaskRequirement_Connected::create({&d_robot,&d_targetJoints}))
@@ -40,22 +40,24 @@ public:
         .addInputs(core::TaskInput_OnTaskValidation::create())
         ;
 
-        installTask("Output update",std::bind(&VirtualDriver::outputUpdate,this,std::placeholders::_1))
-        .addRequirements(core::TaskRequirement_Connected::create({&d_robot}))
-        .addInputs(core::TaskInput_OnModification::create({&d_robot}))
-        .addInputs(core::TaskInput_OnTaskValidation::create())
-        ;
+//        installTask("Output update",std::bind(&VirtualDriver::outputUpdate,this,std::placeholders::_1))
+//        .addRequirements(core::TaskRequirement_Connected::create({&d_robot}))
+//        .addInputs(core::TaskInput_OnModification::create({&d_robot}))
+//        .addInputs(core::TaskInput_OnTaskValidation::create())
+//        ;
 
 
     }
 
-    virtual void jointUpdate(core::TaskEvent * ev) {
-//		d_robot.beginEdit().setJoints(d_targetJoints.getValue());
-        outputUpdate(ev);
+    void jointUpdate(core::TaskEvent * ) {
+//        d_currentJoints.setValue(d_targetJoints.getValue());
+
+//        d_currentPos.setValue(d_robot.getValue().directModel(d_currentJoints.getValue()));
 	}
 
     virtual void poseUpdate(core::TaskEvent * /*ev*/) {
-//		Joints temp;
+//        d_currentJoints.setValue(d_robot.getValue().directModel(d_currentJoints.getValue()));
+//        d_currentPos.setValue(d_robot.getValue().directModel(d_currentJoints.getValue()));
 //		d_robot.getValue().inverseModel(d_targetPose.getValue(), temp);
 //        d_robot.beginEdit().setJoints(temp);
 //        outputUpdate(ev);

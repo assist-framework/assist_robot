@@ -13,6 +13,8 @@ namespace assist::robot::kinematics {
 class InverseIterativeRobot : public core::TaskNode {
 public:
 
+//    typedef std::vector<bool> Vec6b;
+
 //    typedef core::Vec<MODEL::size(),double> Joint;
 //    typedef core::Vec<6,bool> TargetDof;
 //    typedef core::Vec<MODEL::size(),bool> JointDof;
@@ -26,7 +28,7 @@ public:
     Params<std::vector<bool> > d_jointDof;
 
     DataLinkIn<RobotJoints> d_inJoints;
-    DataLinkIn<RobotModel> d_inModel;
+    DataLinkIn<RobotModel> d_model;
     DataLinkIn<Rigid> d_targetPos;
 
     DataOut<RobotJoints> d_outJoint;
@@ -42,23 +44,23 @@ public:
     , d_jointDof(initParams(&d_jointDof, "jointDof", "Target Dofs"))
 
     , d_inJoints(initLink(&d_inJoints, "inJoint", "Joint input (used as initialization)"))
-    , d_inModel(initLink(&d_inModel, "model", "Link to the model"))
+    , d_model(initLink(&d_model, "model", "Link to the model"))
     , d_targetPos(initLink(&d_targetPos, "targetPos", "Input target position"))
 
     , d_outJoint(initData(&d_outJoint, "outJoint", "Joint Dofs")) {
         installTask("install", [this](core::TaskEvent*) {
             RobotJoints & joints = d_outJoint.beginEdit();
-            joints.resize(d_inModel.getValue().size()-1);
-            for (unsigned i=0;i<d_inModel.getValue().size()-1;i++) joints[i] = 0;
+            joints.resize(d_model.getValue().size()-1);
+            for (unsigned i=0;i<d_model.getValue().size()-1;i++) joints[i] = 0;
             d_outJoint.endEdit();
         })
-        .addRequirements(core::TaskRequirement_Connected::create({&d_inModel}))
+        .addRequirements(core::TaskRequirement_Connected::create({&d_model}))
         .addInputs(core::TaskInput_OnTaskValidation::create())
         ;
 
 
         installTask("computeInversKinematics", std::bind(&InverseIterativeRobot::inverseKinematics,this,std::placeholders::_1))
-        .addRequirements(core::TaskRequirement_Connected::create({&d_inModel,&d_targetPos}))
+        .addRequirements(core::TaskRequirement_Connected::create({&d_model,&d_targetPos}))
         .addInputs(core::TaskInput_OnTaskValidation::create())
         .addInputs(core::TaskInput_OnModification::create({&d_targetPos}))
         ;
@@ -69,25 +71,48 @@ public:
     }
 
     void inverseKinematics(core::TaskEvent *) {
-        std::cout << "INVERSE KIN" << std::endl;
+        auto & pos = d_targetPos.getValue();
+        RobotJoints q;
+        if (d_inJoints.isConnected() && d_inJoints.getValue().size() == d_model.getValue().size()-1) {
+            for (unsigned i=q.size();i<d_model.getValue().size()-1;i++) q[i] = 0;
+        } else {
+            q.resize(d_model.getValue().size()-1);
+            for (unsigned i=0;i<d_model.getValue().size()-1;i++) q[i] = 0;
+        }
+
+
+        std::vector<bool> jointDof = d_jointDof.getValue();
+        std::vector<bool> targetDof = d_targetDof.getValue();
+
+        jointDof.resize(d_model.getValue().size()-1,true);
+        targetDof.resize(d_model.getValue().size()-1,true);
+
+
+        iterativeInverseModel(pos.getCenter(),pos.getOrientation(),
+                              q,jointDof,targetDof,
+                              d_dx.getValue(),d_maxIt.getValue(),
+                              d_translationError.getValue(),d_rotationError.getValue());
+
+        d_outJoint.setValue(q);
+
+
     }
 
 
-    template<class MODEL>
-    Eigen::MatrixXd jacobian( const RobotJoints & q, const Vector3 & eePosition, const Quat & eeOrientation, const bJoints &jointDof,  const Vec6b &targetCartesianDof, const RobotJoints &d_x)
+    Eigen::MatrixXd jacobian( const RobotJoints & q, const Vector3 & eePosition, const Quat & eeOrientation, const std::vector<bool> &jointDof,  const std::vector<bool> &targetCartesianDof, const double d_x)
     {
 
         int JLin = 0, JCol = 0;
 
-        for (unsigned i = 0; i < MODEL::size(); ++i) {
+        for (unsigned i = 0; i < d_model.getValue().size(); ++i) {
             if (targetCartesianDof[i]) ++JLin;
             if (jointDof[i]) ++JCol;
         }
         Eigen::MatrixXd J(JLin, JCol);
 
         // End Effector
-        RobotJoints q2(MODEL::size());
-        for (unsigned i = 0; i < MODEL::size(); i++) q2[i] = q[i];
+        Eigen::VectorXd q2(d_model.getValue().size());
+        for (unsigned i = 0; i < d_model.getValue().size(); i++) q2[i] = q[i];
 
         //      double dx = 0.001;
         //      this->get_parameter("dx", dx);
@@ -96,20 +121,22 @@ public:
 
         // Loop to implement next column of J
         int j0 = 0;
-        for (unsigned j = 0; j < MODEL::size(); ++j) {
+        for (unsigned j = 0; j < d_model.getValue().size(); ++j) {
             if (! jointDof[j]) continue;
-            q2[j] += d_x[j];
-            Rigid eeRigid = directModel<MODEL>(q2);
+            q2[j] += d_x;
+//            q2[j] += d_x[j];
+            Rigid eeRigid = d_model.getValue().directModel(q2);
             Vector3 ee_pos  = eeRigid.getCenter();
             Quat ee_Quat = eeRigid.getOrientation();
 
             Vector3 trans_error = eePosition - ee_pos;
             Quat rot_error = ee_Quat * invTargetOrientation;
 
-            Eigen::VectorXd jline = eigenVector(MODEL::size(),trans_error, rot_error,targetCartesianDof);
+            Eigen::VectorXd jline = eigenVector(d_model.getValue().size(),trans_error, rot_error,targetCartesianDof);
 
             for (int i = 0; i < JLin; ++i) {
-                J(i, j0) = jline(i) / d_x[j];
+//                J(i, j0) = jline(i) / d_x[j];
+                J(i, j0) = jline(i) / d_x;
             }
 
             q2[j] = q[j];
@@ -119,8 +146,7 @@ public:
         return J;
     }
 
-    template<class MODEL>
-    bool iterativeInverseModel(const Vector3 & targetPosition, const Quat & targetOrientation, RobotJoints &q,const bJoints &jointDof, const Vec6b &targetCartesianDof,const RobotJoints &d_x, unsigned maxIt = 100, double translationError = 0.001, double rotationError = 0.0001)
+    bool iterativeInverseModel(const Vector3 & targetPosition, const Quat & targetOrientation, RobotJoints &q,const std::vector<bool> &jointDof, const std::vector<bool> &targetCartesianDof,double d_x, unsigned maxIt = 100, double translationError = 0.001, double rotationError = 0.0001)
     {
 
         Quat invTargetOrientation = targetOrientation.inverse();
@@ -129,14 +155,15 @@ public:
         unsigned it = 0;
         while (it < maxIt)
         {
-            for (unsigned i = 0; i < MODEL::size(); ++i)
+            for (unsigned i = 0; i < d_model.getValue().size(); ++i)
             {
-                if (q[i]<MODEL::getMinValues(i)) q[i]=MODEL::getMinValues(i);
-                else if (q[i]>MODEL::getMaxValues(i)) q[i]=MODEL::getMaxValues(i);
+                auto limit = d_model.getValue().getJointLimit(i);
+                if (q[i]<std::get<0>(limit)) q[i]=std::get<0>(limit);
+                else if (q[i]>std::get<1>(limit)) q[i]=std::get<1>(limit);
             }
 
 
-            Rigid eeRigid = directModel<MODEL>(q);
+            Rigid eeRigid = d_model.getValue().directModel(q);
             Vector3 eePosition = eeRigid.getCenter();
             Quat eeOrientation = eeRigid.getOrientation();
 
@@ -158,15 +185,15 @@ public:
             }
 
             // Jacobian Computation:
-            Eigen::MatrixXd J    = jacobian<MODEL>(q, eePosition, eeOrientation,jointDof, targetCartesianDof, d_x);
+            Eigen::MatrixXd J    = jacobian(q, eePosition, eeOrientation, jointDof, targetCartesianDof, d_x);
             Eigen::MatrixXd invJ = pinv(J);
 
             // Problem Resolution
-            Eigen::VectorXd Fx  = eigenVector(MODEL::size(),trError, rot_error,targetCartesianDof);
+            Eigen::VectorXd Fx  = eigenVector(d_model.getValue().size(),trError, rot_error,targetCartesianDof);
             Eigen::VectorXd mdq = invJ * Fx;  // mdq = -dq
 
             int disp = 0;
-            for (unsigned i = 0; i < MODEL::size(); ++i)
+            for (unsigned i = 0; i < d_model.getValue().size(); ++i)
             {
                 if (targetCartesianDof[i])
                 {
@@ -179,6 +206,71 @@ public:
         // q = old_q;
         std::cout << "No convergence after " << it << " of iterations of inverse model, TranslationError = " << tr_error << "   rot Error = " << rotError << std::endl;
         return false;
+    }
+
+
+    inline double computeTranslationError(const Vector3 & v, const std::vector<bool> & targetCartesianDof)
+    {
+        double t = 0.0;
+        if (targetCartesianDof[0]) t += v[0] * v[0];
+        if (targetCartesianDof[1]) t += v[1] * v[1];
+        if (targetCartesianDof[2]) t += v[2] * v[2];
+        return t;
+    }
+
+    inline double computeRotationError(const Quat & R, const std::vector<bool> & targetCartesianDof)
+    {
+        Vector3 euler = R.toEulerVector();
+
+        double error = 0.0;
+        if (targetCartesianDof[3]) error += fabs(euler[0]);
+        if (targetCartesianDof[4]) error += fabs(euler[1]);
+        if (targetCartesianDof[5]) error += fabs(euler[2]);
+
+        return error;
+    }
+
+    inline Eigen::VectorXd eigenVector(unsigned nbDofs, const Vector3 & T, const Quat & R, const std::vector<bool> & targetCartesianDof)
+    {
+        int JLin = 0;
+        for (unsigned i = 0; i < nbDofs; ++i) {
+            if (targetCartesianDof[i]) JLin++;
+        }
+
+        Eigen::VectorXd Fx(JLin);
+
+        int i0 = 0;
+        if (targetCartesianDof[0]) Fx(i0++) = T[0];
+        if (targetCartesianDof[1]) Fx(i0++) = T[1];
+        if (targetCartesianDof[2]) Fx(i0++) = T[2];
+
+        Vector3 euler = R.toEulerVector();
+
+        if (targetCartesianDof[3]) Fx(i0++) = euler[0];
+        if (targetCartesianDof[4]) Fx(i0++) = euler[1];
+        if (targetCartesianDof[5]) Fx(i0++) = euler[2];
+
+        return Fx;
+    }
+
+
+
+    inline Eigen::MatrixXd pinv(const Eigen::MatrixXd& J)
+    {
+        size_t non_redundant_dofs = std::min(J.rows(), J.cols());
+        Eigen::JacobiSVD<Eigen::MatrixXd> svd;
+        svd.compute(J, Eigen::ComputeThinU | Eigen::ComputeThinV);
+        Eigen::MatrixXd sigma = Eigen::MatrixXd::Zero(non_redundant_dofs, non_redundant_dofs);
+        for (size_t k = 0; k < non_redundant_dofs; k++) {
+            if (svd.singularValues()[k] > 0.00001)
+                sigma(k, k) = 1 / svd.singularValues()[k];
+            else
+                sigma(k, k) = 0;
+        }
+
+        Eigen::MatrixXd invJp = svd.matrixV() * sigma * svd.matrixU().transpose();
+
+        return invJp;
     }
 
 //

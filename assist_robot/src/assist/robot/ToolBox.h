@@ -19,6 +19,39 @@ namespace assist::robot::transform {
 
     class RobotTransform : public Mat4x4d {
     public:
+        RobotTransform() {
+            identity();
+        }
+
+        void appply_transform(const Rigid3d & t) {
+            Mat3x3d orientation;
+            t.getOrientation().toMatrix(orientation);
+
+
+            for (unsigned i=0;i<3;i++) {
+                for (unsigned j=0;j<3;j++) {
+
+                }
+            }
+
+            for (unsigned i=0;i<3;i++) {
+                double res[3] = { 0.0, 0.0, 0.0 };
+
+                for (unsigned j=0;j<3;j++) {
+                    for (unsigned k=0;k<3;k++) {
+                        res[j] += elems[i][k] * orientation[i][k];
+                    }
+                }
+
+                elems[i][0] = res[0];
+                elems[i][1] = res[1];
+                elems[i][2] = res[2];
+            }
+        }
+
+        Vec3d transform_pos(const Vec3d & p) {
+            return p;
+        }
 
         friend inline std::istream& operator >> ( std::istream& in, RobotTransform & rob) {
     //        std::vector<double> joint_tmp;
@@ -95,67 +128,6 @@ namespace assist::robot {
 
 	typedef typename Eigen::VectorX<bool> bJoints;
 
-	inline double computeTranslationError(const Vector3 & v, const Vec6b & targetCartesianDof)
-	{
-		double t = 0.0;
-		if (targetCartesianDof[0]) t += v[0] * v[0];
-		if (targetCartesianDof[1]) t += v[1] * v[1];
-		if (targetCartesianDof[2]) t += v[2] * v[2];
-		return t;
-	}
-
-	inline double computeRotationError(const Quat & R, const Vec6b & targetCartesianDof)
-	{
-		Vector3 euler = R.toEulerVector();
-
-		double error = 0.0;
-		if (targetCartesianDof[3]) error += fabs(euler[0]);
-		if (targetCartesianDof[4]) error += fabs(euler[1]);
-		if (targetCartesianDof[5]) error += fabs(euler[2]);
-
-		return error;
-	}
-
-	inline Eigen::VectorXd eigenVector(unsigned nbDofs, const Vector3 & T, const Quat & R, const Vec6b & targetCartesianDof)
-	{
-		int JLin = 0;
-		for (unsigned i = 0; i < nbDofs; ++i) {
-			if (targetCartesianDof[i]) JLin++;
-		}
-
-		Eigen::VectorXd Fx(JLin);
-
-		int i0 = 0;
-		if (targetCartesianDof[0]) Fx(i0++) = T[0];
-		if (targetCartesianDof[1]) Fx(i0++) = T[1];
-		if (targetCartesianDof[2]) Fx(i0++) = T[2];
-
-		Vector3 euler = R.toEulerVector();
-
-		if (targetCartesianDof[3]) Fx(i0++) = euler[0];
-		if (targetCartesianDof[4]) Fx(i0++) = euler[1];
-		if (targetCartesianDof[5]) Fx(i0++) = euler[2];
-
-		return Fx;
-	}
-
-	inline Eigen::MatrixXd pinv(const Eigen::MatrixXd& J)
-	{
-		size_t non_redundant_dofs = std::min(J.rows(), J.cols());
-		Eigen::JacobiSVD<Eigen::MatrixXd> svd;
-		svd.compute(J, Eigen::ComputeThinU | Eigen::ComputeThinV);
-		Eigen::MatrixXd sigma = Eigen::MatrixXd::Zero(non_redundant_dofs, non_redundant_dofs);
-		for (size_t k = 0; k < non_redundant_dofs; k++) {
-			if (svd.singularValues()[k] > 0.00001)
-				sigma(k, k) = 1 / svd.singularValues()[k];
-			else
-				sigma(k, k) = 0;
-		}
-
-		Eigen::MatrixXd invJp = svd.matrixV() * sigma * svd.matrixU().transpose();
-
-		return invJp;
-	}
 
 
 	template<class MODEL>
