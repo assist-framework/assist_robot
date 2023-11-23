@@ -5,29 +5,26 @@
 #include <assist/robot/ToolBox.h>
 #include <assist/core/model/TaskPolicy.h>
 
+namespace assist::robot::meshes {
 
-namespace assist::robot {
-
-class RobotMesh {
+class RobotMeshCollection {
 public:
 
-};
+    virtual unsigned size() const = 0;
 
-class BaseRobotMeshCollection {
-public:
+    virtual unsigned getNbPositions(unsigned i) const = 0;
 
+    virtual const  double * positions(unsigned i) const = 0;
 
-};
+    virtual unsigned getNbTriangles(unsigned i) const = 0;
 
-class RobotMeshCollection : public BaseRobotMeshCollection, public core::TaskNode {
-public:
+    virtual const  unsigned * triangles(unsigned i) const = 0;
 
-    core::DataListInput<RobotMesh> d_robot;
+    friend inline std::istream& operator >> ( std::istream& in, RobotMeshCollection & )
+    { return in; }
 
-    RobotMeshCollection()
-    : d_robot(initLink(&d_robot,"meshes", "2D image output")) {
-
-    }
+    friend inline std::ostream& operator << (std::ostream& out, const RobotMeshCollection & )
+    { return out; }
 
 };
 

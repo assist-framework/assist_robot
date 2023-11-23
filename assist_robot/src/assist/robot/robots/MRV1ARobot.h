@@ -66,13 +66,14 @@ public:
     MRV1ARobotModel() {}
 
     bool inverseModel(const Rigid & q, Joints& joints) const override {
-        bJoints targetDofs = Eigen::VectorX<bool>::Ones(size());
-        Joints d_x = Eigen::VectorXd::Ones(size())*0.001;
+//        bJoints targetDofs = Eigen::VectorX<bool>::Ones(size());
+//        Joints d_x = Eigen::VectorXd::Ones(size())*0.001;
 
-        return iterativeInverseModel<MRV1AModel>(q.getCenter(), q.getOrientation(),
-                                                 joints, targetDofs,
-                                                 Vec6b(true,true,true,true,true,true),
-                                                 d_x, 100, 0.001, 0.0001);
+//        return iterativeInverseModel<MRV1AModel>(q.getCenter(), q.getOrientation(),
+//                                                 joints, targetDofs,
+//                                                 Vec6b(true,true,true,true,true,true),
+//                                                 d_x, 100, 0.001, 0.0001);
+        return false;
     }
 
 };

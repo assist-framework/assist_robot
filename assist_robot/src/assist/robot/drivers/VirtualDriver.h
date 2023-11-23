@@ -53,7 +53,7 @@ public:
         outputUpdate(ev);
 	}
 
-    virtual void poseUpdate(core::TaskEvent * ev) {
+    virtual void poseUpdate(core::TaskEvent * /*ev*/) {
 //		Joints temp;
 //		d_robot.getValue().inverseModel(d_targetPose.getValue(), temp);
 //        d_robot.beginEdit().setJoints(temp);

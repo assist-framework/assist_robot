@@ -7,21 +7,40 @@
 #include <assist/robot/RobotModel.h>
 #include <assist/robot/meshes/RobotMesh.h>
 
-namespace assist::robot {
+namespace assist::robot::meshes {
 
 class RobotDrawer : virtual public core::TaskNode {
 public:
 
-    core::DataLinkIn<RobotModel> d_input;
+    core::DataLinkIn<RobotModel> d_model;
+    core::DataLinkIn<Joint> d_joints;
     core::DataLinkIn<RobotMeshCollection> d_meshes;
 
     RobotDrawer()
-    : d_input(initLink(&d_input,"input","Input pose of robot"))
-    , d_meshes(initLink(&d_meshes,"meshes","Input pose of robot"))
-    {
+    : d_model(initLink(&d_model,"model","Input pose of robot"))
+    , d_joints(initLink(&d_joints,"joints","input Joints"))
+    , d_meshes(initLink(&d_meshes,"meshes","Input pose of robot")) {
+        installTask("install", std::bind(&RobotDrawer::install,this,std::placeholders::_1))
+        .addRequirements(core::TaskRequirement_Connected::create({&d_model,&d_joints,&d_meshes}))
+        .addRequirements(core::TaskRequirement_DataValid::create({&d_meshes}))
+        .addInputs(core::TaskInput_OnModification::create({&d_joints}))
+        .addInputs(core::TaskInput_OnTaskValidation::create())
+        ;
 
+        installTask("uninstall", std::bind(&RobotDrawer::uninstall,this,std::placeholders::_1))
+        .addInputs(core::TaskInput_OnDisconnection::create({&d_model,&d_joints,&d_meshes}))
+        .addInputs(core::TaskInput_OnDataInValidation::create({&d_meshes}))
+        ;
     }
 
+
+    void install(core::TaskEvent * ) {
+        std::cout << "INSTALL " << std::endl;
+    }
+
+    void uninstall(core::TaskEvent * ) {
+        std::cout << "UNINSTALL " << std::endl;
+    }
 };
 
 
