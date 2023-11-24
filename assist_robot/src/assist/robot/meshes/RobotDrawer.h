@@ -137,7 +137,7 @@ public:
             m_out_position[i]->endEdit();
 
             const Rigid & M1 = d_model.getValue().getLinkTransformation(i,d_joints.getValue()[i]);
-            t.appply_transform(M1);
+            t.apply_transform(M1);
         }
     }
 

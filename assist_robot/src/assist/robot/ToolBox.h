@@ -24,37 +24,58 @@ namespace assist::robot::transform {
         }
 
         Rigid3d invmult(const Rigid3d & r) const {
-            std::cerr << "INV MULT NOT PMPLEMENTED" << std::endl;
-            return r;
+            Rigid3d res;
+            RobotTransform inverse;
+            inverse = this->inverted();
+            res = inverse.mult(r);
+            return res;
         }
 
         Rigid3d mult(const Rigid3d & r) const {
-            std::cerr << "MULT NOT PMPLEMENTED" << std::endl;
-            return r;
+            Mat3x3d orientation;
+            const Vec3d & position = r.getCenter();
+            r.getOrientation().toMatrix(orientation);
+
+            Mat3x3d orientation_res;
+            Vec3d position_res;
+
+            for (unsigned i=0;i<3;i++) {
+
+                orientation_res[i][0] = elems[i][0]*orientation[0][0] + elems[i][1]*orientation[1][0] + elems[i][2]*orientation[2][0];
+                orientation_res[i][1] = elems[i][0]*orientation[0][1] + elems[i][1]*orientation[1][1] + elems[i][2]*orientation[2][1];
+                orientation_res[i][2] = elems[i][0]*orientation[0][2] + elems[i][1]*orientation[1][2] + elems[i][2]*orientation[2][2];
+
+                position_res[i] = elems[i][0]*position[0] + elems[i][1]*position[1] + elems[i][2]*position[2] + elems[i][3];
+            }
+            Quat quat;
+            quat.fromMatrix(orientation_res);
+            Rigid3d res = Rigid3d(position_res,quat);
+            return res;
+
         }
 
-        void appply_transform(const Rigid3d & t) {
+        void apply_transform(const Rigid3d & t) {
             Mat3x3d orientation;
             const Vec3d & position = t.getCenter();
             t.getOrientation().toMatrix(orientation);
 
-            for (unsigned j=0;j<3;j++) {
+            for (unsigned i=0;i<3;i++) {
                 Vec4d res;
 
-                res[0] = elems[j][0]*orientation[0][0] + elems[j][1]*orientation[1][0] + elems[j][2]*orientation[2][0];
-                res[1] = elems[j][0]*orientation[0][1] + elems[j][1]*orientation[1][1] + elems[j][2]*orientation[2][1];
-                res[2] = elems[j][0]*orientation[0][2] + elems[j][1]*orientation[1][2] + elems[j][2]*orientation[2][2];
+                res[0] = elems[i][0]*orientation[0][0] + elems[i][1]*orientation[1][0] + elems[i][2]*orientation[2][0];
+                res[1] = elems[i][0]*orientation[0][1] + elems[i][1]*orientation[1][1] + elems[i][2]*orientation[2][1];
+                res[2] = elems[i][0]*orientation[0][2] + elems[i][1]*orientation[1][2] + elems[i][2]*orientation[2][2];
 
-                res[3] = elems[j][0]*position[0] + elems[j][1]*position[1] + elems[j][2]*position[2] + elems[j][3];
+                res[3] = elems[i][0]*position[0] + elems[i][1]*position[1] + elems[i][2]*position[2] + elems[i][3];
 //                res[3] *= 1.0/elems[3][3];
 
-                elems[j][0] = res[0];
-                elems[j][1] = res[1];
-                elems[j][2] = res[2];
-                elems[j][3] = res[3];
+                elems[i][0] = res[0];
+                elems[i][1] = res[1];
+                elems[i][2] = res[2];
+                elems[i][3] = res[3];
             }
 
-            //last line remains elemts[j][i] = 0 0 0 w
+            //last line remains elemts[i][j] = 0 0 0 w
         }
 
         Vec3d transform_pos(const Vec3d & p) const {
@@ -84,7 +105,18 @@ namespace assist::robot::transform {
             }
             return out;
         }
+
+        void operator=(const Mat4x4d& m)
+        {
+            for (unsigned i=0;i<4;i++) {
+                for (unsigned j=0;j<4;j++) {
+                    elems[i][j] = m[i][j];
+                }
+            }
+        }
     };
+
+
 
 
 }
