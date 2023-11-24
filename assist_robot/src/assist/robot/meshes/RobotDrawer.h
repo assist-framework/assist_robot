@@ -38,7 +38,7 @@ public:
         installTask("update_position", std::bind(&RobotDrawer::update_positions,this,std::placeholders::_1))
         .addRequirements(core::TaskRequirement_Connected::create({&d_model,&d_joints,&d_meshes}))
         .addRequirements(core::TaskRequirement_DataValid::create({&d_meshes}))
-//        .addInputs(core::TaskInput_OnTaskValidation::create())
+        .addInputs(core::TaskInput_OnTaskValidation::create())
         .addCondition(core::TaskCondition_Lambda::create([this](){ return d_joints.getValue().size()+1 == d_model.getValue().size(); }))
         .addInputs(core::TaskInput_OnModification::create({&d_joints}))
         ;
@@ -116,13 +116,11 @@ public:
         m_out_triangles.clear();
     }
 
-    void update_positions(core::TaskEvent * e) {
+    void update_positions(core::TaskEvent * ) {
         RobotTransform t;
         if (d_transform.isConnected()) t=d_transform.getValue();
 
         for (unsigned i=0;i<m_initPositions.size();i++) {
-            const Rigid & M1 = d_model.getValue().getLinkTransformation(i,d_joints.getValue()[i]);
-            t.appply_transform(M1);
 
             const std::vector<Vec3d> & init_pos_data = m_initPositions[i];
             std::vector<Vec3d> & vec_pos_data = m_out_position[i]->beginEdit();
@@ -133,6 +131,9 @@ public:
             }
 
             m_out_position[i]->endEdit();
+
+            const Rigid & M1 = d_model.getValue().getLinkTransformation(i,d_joints.getValue()[i]);
+            t.appply_transform(M1);
         }
     }
 

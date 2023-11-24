@@ -23,60 +23,65 @@ namespace assist::robot::transform {
             identity();
         }
 
+        Rigid3d invmult(const Rigid3d & r) const {
+            std::cerr << "INV MULT NOT PMPLEMENTED" << std::endl;
+            return r;
+        }
+
+        Rigid3d mult(const Rigid3d & r) const {
+            std::cerr << "MULT NOT PMPLEMENTED" << std::endl;
+            return r;
+        }
+
         void appply_transform(const Rigid3d & t) {
             Mat3x3d orientation;
+            const Vec3d & position = t.getCenter();
             t.getOrientation().toMatrix(orientation);
 
+            for (unsigned j=0;j<3;j++) {
+                Vec4d res;
 
-            for (unsigned i=0;i<3;i++) {
-                for (unsigned j=0;j<3;j++) {
+                res[0] = elems[j][0]*orientation[0][0] + elems[j][1]*orientation[1][0] + elems[j][2]*orientation[2][0];
+                res[1] = elems[j][0]*orientation[0][1] + elems[j][1]*orientation[1][1] + elems[j][2]*orientation[2][1];
+                res[2] = elems[j][0]*orientation[0][2] + elems[j][1]*orientation[1][2] + elems[j][2]*orientation[2][2];
 
-                }
+                res[3] = elems[j][0]*position[0] + elems[j][1]*position[1] + elems[j][2]*position[2] + elems[j][3];
+//                res[3] *= 1.0/elems[3][3];
+
+                elems[j][0] = res[0];
+                elems[j][1] = res[1];
+                elems[j][2] = res[2];
+                elems[j][3] = res[3];
             }
 
-            for (unsigned i=0;i<3;i++) {
-                double res[3] = { 0.0, 0.0, 0.0 };
+            //last line remains elemts[j][i] = 0 0 0 w
+        }
 
-                for (unsigned j=0;j<3;j++) {
-                    for (unsigned k=0;k<3;k++) {
-                        res[j] += elems[i][k] * orientation[i][k];
-                    }
+        Vec3d transform_pos(const Vec3d & p) const {
+            Vec3d res;
+            res[0] = elems[0][0]*p[0] + elems[0][1]*p[1] + elems[0][2]*p[2] + elems[0][3];
+            res[1] = elems[1][0]*p[0] + elems[1][1]*p[1] + elems[1][2]*p[2] + elems[1][3];
+            res[2] = elems[2][0]*p[0] + elems[2][1]*p[1] + elems[2][2]*p[2] + elems[2][3];
+            res *= 1.0/elems[3][3];
+            return res;
+        }
+
+        friend inline std::istream& operator >> ( std::istream& in, RobotTransform & t) {
+            for (unsigned i=0;i<4;i++) {
+                for (unsigned j=0;j<4;j++) {
+                    in >> t[j][i];
                 }
-
-                elems[i][0] = res[0];
-                elems[i][1] = res[1];
-                elems[i][2] = res[2];
             }
-        }
-
-        Vec3d transform_pos(const Vec3d & p) {
-            return p;
-        }
-
-        friend inline std::istream& operator >> ( std::istream& in, RobotTransform & rob) {
-    //        std::vector<double> joint_tmp;
-    //        while (!in.eof()) {
-    //            double v;
-    //            in>>v;
-
-    //            if(!in.fail())
-    //                joint_tmp.push_back(v);
-    //            else break;
-    //        }
-
-    //        rob.resize(joint_tmp.size());
-    //        for (unsigned i=0;i<joint_tmp.size();i++) rob[i] = joint_tmp[i];
-
             return in;
         }
 
-        friend inline std::ostream& operator << (std::ostream& out, const RobotTransform & rob) {
-    //        for (unsigned i=0;i<rob.size();i++)
-    //        {
-    //            out << rob[i] ;
-    //            if(i<(rob.size()-1))
-    //                out << " ";
-    //        }
+        friend inline std::ostream& operator << (std::ostream& out, const RobotTransform & t) {
+            for (unsigned i=0;i<4;i++) {
+                for (unsigned j=0;j<4;j++) {
+                    out << t[j][i] << " ";
+                }
+                out << std::endl;
+            }
             return out;
         }
     };

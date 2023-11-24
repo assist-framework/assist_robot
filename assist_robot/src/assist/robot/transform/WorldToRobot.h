@@ -10,7 +10,7 @@ class WorldToRobot : public core::TaskNode {
 public:
 
     core::DataLinkIn<Rigid> d_pos_in_world;
-    core::DataLinkIn<Mat4x4d> d_transform;
+    core::DataLinkIn<RobotTransform> d_transform;
     core::DataOut<Rigid> d_pos_in_robot;
 
     WorldToRobot()
@@ -27,8 +27,7 @@ public:
     }
 
     void computeTransform(core::TaskEvent *) {
-        std::cerr << "Compute transform not implemented !!!" << std::endl;
-        d_pos_in_robot.setValue(d_pos_in_world.getValue());
+        d_pos_in_robot.setValue(d_transform.getValue().invmult(d_pos_in_world.getValue()));
     }
 
 };
