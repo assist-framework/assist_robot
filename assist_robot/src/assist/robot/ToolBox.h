@@ -69,7 +69,7 @@ namespace assist::robot::transform {
         friend inline std::istream& operator >> ( std::istream& in, RobotTransform & t) {
             for (unsigned i=0;i<4;i++) {
                 for (unsigned j=0;j<4;j++) {
-                    in >> t[j][i];
+                    in >> t[i][j];
                 }
             }
             return in;
@@ -78,7 +78,7 @@ namespace assist::robot::transform {
         friend inline std::ostream& operator << (std::ostream& out, const RobotTransform & t) {
             for (unsigned i=0;i<4;i++) {
                 for (unsigned j=0;j<4;j++) {
-                    out << t[j][i] << " ";
+                    out << t[i][j] << " ";
                 }
                 out << std::endl;
             }
