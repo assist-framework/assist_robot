@@ -44,6 +44,10 @@ public:
         ;
     }
 
+    unsigned mesh_size() {
+        if (d_meshes.isValid()) return d_meshes.getValue().size();
+        return 0;
+    }
 
     void register_data() {
         if (d_meshes.getValue().size() != d_model.getValue().size()) {
@@ -97,7 +101,7 @@ public:
             }
         }
 
-//        update_positions();
+        update_positions(NULL);
     }
 
     void uninstall(core::TaskEvent * ) {
@@ -135,6 +139,14 @@ public:
             const Rigid & M1 = d_model.getValue().getLinkTransformation(i,d_joints.getValue()[i]);
             t.appply_transform(M1);
         }
+    }
+
+    const std::vector<Vec3d> & getPosition(unsigned i) {
+        return m_out_position[i]->getValue();
+    }
+
+    const std::vector<Vec3u> & getTriangles(unsigned i) {
+        return m_out_triangles[i]->getValue();
     }
 
 private:
