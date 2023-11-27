@@ -76,7 +76,7 @@ public:
 //		Base.writeOpenGlMatrix((double*)N);
 //		glMultMatrixd((double*)N);
 //		draw_mesh(0);
-        assist::gl::DrawTool::resetMaterial();
+//        assist::gl::DrawTool::resetMaterial();
 
         for (unsigned i=0;i<object->mesh_size();i++) {
             const std::vector<Vec3d> & positions = object->getPosition(i);

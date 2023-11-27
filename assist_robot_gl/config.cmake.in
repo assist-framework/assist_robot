@@ -4,5 +4,5 @@
 @PACKAGE_INIT@
 
 find_package(assist_core REQUIRED)
-find_package(assist_glfw REQUIRED)
+find_package(assist_gl REQUIRED)
 find_package(assist_robot REQUIRED)
