@@ -23,14 +23,14 @@ public:
     , d_meshes(initLink(&d_meshes,"meshes","Input pose of robot"))
     , d_transform(initLink(&d_transform,"transform","Input pose of robot")){
         installTask("install", std::bind(&RobotDrawer::install,this,std::placeholders::_1))
-        .addRequirements(core::TaskRequirement_Connected::create({&d_model,&d_joints,&d_meshes}))
+        .addRequirements(core::TaskRequirement_Connected::create({&d_model,&d_meshes}))
         .addRequirements(core::TaskRequirement_DataValid::create({&d_meshes}))
 //        .addInputs(core::TaskInput_OnModification::create({&d_joints}))
         .addInputs(core::TaskInput_OnTaskValidation::create())
         ;
 
         installTask("uninstall", std::bind(&RobotDrawer::uninstall,this,std::placeholders::_1))
-        .addInputs(core::TaskInput_OnDisconnection::create({&d_model,&d_joints,&d_meshes}))
+        .addInputs(core::TaskInput_OnDisconnection::create({&d_model,&d_meshes}))
         .addInputs(core::TaskInput_OnDataInValidation::create({&d_meshes}))
         ;
 
@@ -39,8 +39,7 @@ public:
         .addRequirements(core::TaskRequirement_Connected::create({&d_model,&d_joints,&d_meshes}))
         .addRequirements(core::TaskRequirement_DataValid::create({&d_meshes}))
         .addInputs(core::TaskInput_OnTaskValidation::create())
-        .addCondition(core::TaskCondition_Lambda::create([this](){ return d_joints.getValue().size()+1 == d_model.getValue().size(); }))
-        .addInputs(core::TaskInput_OnModification::create({&d_joints}))
+        .addInputs(core::TaskInput_OnModification::create({&d_joints,&d_transform}))
         ;
     }
 
@@ -105,8 +104,6 @@ public:
     }
 
     void uninstall(core::TaskEvent * ) {
-        std::cout << "UNINSTALL " << std::endl;
-
         for (unsigned i=0;i<m_out_position.size();i++) {
             unregisterOutputData(m_out_position[i]);
             delete m_out_position[i];
@@ -136,7 +133,8 @@ public:
 
             m_out_position[i]->endEdit();
 
-            const Rigid & M1 = d_model.getValue().getLinkTransformation(i,d_joints.getValue()[i]);
+            double joint = d_joints.isConnected() && d_joints.getValue().size() > i ? d_joints.getValue()[i] : 0;
+            const Rigid & M1 = d_model.getValue().getLinkTransformation(i,joint);
             t.apply_transform(M1);
         }
     }

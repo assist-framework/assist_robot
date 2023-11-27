@@ -68,7 +68,7 @@ public:
 //        glMatrixMode(GL_MODELVIEW);
 //        glPushMatrix();
 
-//		assist::gl::DrawTool::setMaterial(Vec4f(0.6,0.6,0.6,1.0),Vec4f(0,0,0,0),Vec4f(1,1,1,1),45.0f);
+        assist::gl::DrawTool::setMaterial(Vec4f(0.6,0.6,0.6,1.0),Vec4f(0,0,0,0),Vec4f(1,1,1,1),45.0f);
 //        glLoadIdentity();
 
 //		Rigid Base = object->getData().getBasePosition();
@@ -80,7 +80,7 @@ public:
 
         for (unsigned i=0;i<object->mesh_size();i++) {
             const std::vector<Vec3d> & positions = object->getPosition(i);
-            const std::vector<Vec3u> & triangles = object->getTriangles(i);
+            const std::vector<Vec3u> & triangles = m_triangles[i];
 
 //            Rigid M1 = object->getData().getLinkTransformation(i,object->getData().getJoints()[i]);
 
@@ -93,7 +93,7 @@ public:
             glDrawElements(GL_TRIANGLES, triangles.size()*3, GL_UNSIGNED_INT, triangles.data());
     //		glScaled(1.0/scale,1.0/scale,1.0/scale);
 		}
-//		assist::gl::DrawTool::resetMaterial();
+        assist::gl::DrawTool::resetMaterial();
 
 
 //        glPopMatrix();
@@ -127,18 +127,27 @@ public:
 
     void computeNormals(RobotDrawer * object) {
         m_normals.resize(object->mesh_size());
+        m_triangles.resize(object->mesh_size());
         for (unsigned i=0;i<object->mesh_size();i++) {
             const std::vector<Vec3d> & positions = object->getPosition(i);
             const std::vector<Vec3u> & triangles = object->getTriangles(i);
             std::vector<Vec3d> & normals = m_normals[i];
+            std::vector<Vec3u> & tris = m_triangles[i];
 
             normals.clear();
             normals.resize(positions.size());
 
+            tris.clear();
+
             for (unsigned triangleID=0;triangleID<triangles.size();triangleID++) {
-                const Vec3d & v1 = positions[triangles[triangleID][0]];
-                const Vec3d & v2 = positions[triangles[triangleID][1]];
-                const Vec3d & v3 = positions[triangles[triangleID][2]];
+                auto triangle = triangles[triangleID];
+
+                tris.push_back(Vec3u(triangle[0],triangle[2],triangle[1]));
+
+
+                const Vec3d & v1 = positions[triangle[0]];
+                const Vec3d & v2 = positions[triangle[1]];
+                const Vec3d & v3 = positions[triangle[2]];
 
                 const Vec3d n = cross(v2 - v1, v3 - v1);
 
@@ -217,6 +226,7 @@ public:
 
 public:
     std::vector<std::vector<Vec3d> > m_normals;
+    std::vector<std::vector<Vec3u> > m_triangles;
 //	std::vector<Vec3d> m_tangeants;
 
 

@@ -83,7 +83,7 @@ namespace assist::robot::transform {
             res[0] = elems[0][0]*p[0] + elems[0][1]*p[1] + elems[0][2]*p[2] + elems[0][3];
             res[1] = elems[1][0]*p[0] + elems[1][1]*p[1] + elems[1][2]*p[2] + elems[1][3];
             res[2] = elems[2][0]*p[0] + elems[2][1]*p[1] + elems[2][2]*p[2] + elems[2][3];
-            res *= 1.0/elems[3][3];
+            res *= elems[3][3];
             return res;
         }
 
