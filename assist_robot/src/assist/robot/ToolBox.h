@@ -54,6 +54,51 @@ namespace assist::robot::transform {
 
         }
 
+        void setPosition(Vec3d position)
+        {
+            elems[0][3] = position[0];
+            elems[1][3] = position[1];
+            elems[2][3] = position[2];
+        }
+
+        void setOrientation(Quat quat)
+        {
+            Mat3x3d orientation;
+            quat.toMatrix(orientation);
+            for (unsigned i=0;i<3;i++)
+            {
+                for (unsigned j=0;j<3;j++)
+                {
+                    elems[i][j] = orientation[i][j];
+                }
+            }
+        }
+
+        Vec3d getPosition() const
+        {
+            Vec3d position;
+            position[0] = elems[0][3];
+            position[1] = elems[1][3];
+            position[2] = elems[2][3];
+            return position;
+        }
+
+        Quat getOrientation() const
+        {
+            Quat quat;
+            Mat3x3d orientation;
+
+            for (unsigned i=0;i<3;i++)
+            {
+                for (unsigned j=0;j<3;j++)
+                {
+                     orientation[i][j] = elems[i][j];
+                }
+            }
+            quat.fromMatrix(orientation);
+            return quat;
+        }
+
         void apply_transform(const Rigid3d & t) {
             Mat3x3d orientation;
             const Vec3d & position = t.getCenter();

@@ -73,19 +73,19 @@ public:
     void inverseKinematics(core::TaskEvent *) {
         auto & pos = d_targetPos.getValue();
         RobotJoints q;
-        if (d_inJoints.isConnected() && d_inJoints.getValue().size() == d_model.getValue().size()-1) {
-            for (unsigned i=q.size();i<d_model.getValue().size()-1;i++) q[i] = 0;
+        q.resize(d_model.getValue().size());
+        if (d_inJoints.isConnected() && d_inJoints.getValue().size() == d_model.getValue().size()) {
+            for (unsigned i=0;i<d_model.getValue().size();i++) q[i] = d_inJoints.getValue()[0];
         } else {
-            q.resize(d_model.getValue().size()-1);
-            for (unsigned i=0;i<d_model.getValue().size()-1;i++) q[i] = 0;
+            for (unsigned i=0;i<d_model.getValue().size();i++) q[i] = 0;
         }
 
 
         std::vector<bool> jointDof = d_jointDof.getValue();
         std::vector<bool> targetDof = d_targetDof.getValue();
 
-        jointDof.resize(d_model.getValue().size()-1,true);
-        targetDof.resize(d_model.getValue().size()-1,true);
+        jointDof.resize(d_model.getValue().size(),true);
+        targetDof.resize(d_model.getValue().size(),true);
 
 
         iterativeInverseModel(pos.getCenter(),pos.getOrientation(),
