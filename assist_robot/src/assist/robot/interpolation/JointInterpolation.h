@@ -44,9 +44,18 @@ public:
     virtual void execute(core::TaskEvent * )
 	{
         RobotJoints & out = d_interpolatedJoints.beginEdit();
+        Eigen::VectorXd q;
+        Eigen::VectorXd q_t;
+        q.resize(d_model.getValue().size());
+        q_t.resize(d_model.getValue().size());
 
-        Eigen::VectorXd q   = d_currJoints.getValue();
-        Eigen::VectorXd q_t = d_targetJoints.getValue();
+        if (d_targetJoints.getValue().size() == d_model.getValue().size() && d_currJoints.getValue().size() == d_model.getValue().size()) {
+            q   = d_currJoints.getValue();
+            q_t = d_targetJoints.getValue();
+        } else {
+            return; //error, different joints size;
+        }
+
         if(q_t.size()!=d_currJoints.getValue().size()) return;
 
         Eigen::VectorXd dq  = q_t - q;  // initialization

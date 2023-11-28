@@ -50,9 +50,12 @@ public:
     }
 
     void jointUpdate(core::TaskEvent * ) {
-//        d_currentJoints.setValue(d_targetJoints.getValue());
+        if (d_targetJoints.getValue().size() == d_robot.getValue().size()) {
+            d_currentJoints.setValue(d_targetJoints.getValue());
 
-//        d_currentPos.setValue(d_robot.getValue().directModel(d_currentJoints.getValue()));
+            d_currentPos.setValue(d_robot.getValue().directModel(d_currentJoints.getValue()));
+        }
+
 	}
 
     virtual void poseUpdate(core::TaskEvent * /*ev*/) {

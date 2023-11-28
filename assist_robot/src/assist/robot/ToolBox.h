@@ -45,7 +45,9 @@ namespace assist::robot::transform {
                 orientation_res[i][1] = elems[i][0]*orientation[0][1] + elems[i][1]*orientation[1][1] + elems[i][2]*orientation[2][1];
                 orientation_res[i][2] = elems[i][0]*orientation[0][2] + elems[i][1]*orientation[1][2] + elems[i][2]*orientation[2][2];
 
+
                 position_res[i] = elems[i][0]*position[0] + elems[i][1]*position[1] + elems[i][2]*position[2] + elems[i][3];
+                position_res[i] *= elems[3][3];
             }
             Quat quat;
             quat.fromMatrix(orientation_res);
@@ -112,7 +114,7 @@ namespace assist::robot::transform {
                 res[2] = elems[i][0]*orientation[0][2] + elems[i][1]*orientation[1][2] + elems[i][2]*orientation[2][2];
 
                 res[3] = elems[i][0]*position[0] + elems[i][1]*position[1] + elems[i][2]*position[2] + elems[i][3];
-//                res[3] *= 1.0/elems[3][3];
+//              res[3] *= 1.0/elems[3][3];
 
                 elems[i][0] = res[0];
                 elems[i][1] = res[1];
