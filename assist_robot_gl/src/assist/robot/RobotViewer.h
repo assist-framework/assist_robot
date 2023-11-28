@@ -1,116 +1,103 @@
 #pragma once
 
-
-
-
 #include <Eigen/Core>
 #include <Eigen/Dense>
 #include <Eigen/Geometry>
 
-#include <assist/robot/RobotDrawer.h>
+#include <assist/robot/meshes/RobotDrawer.h>
 #include <assist/core/type/RigidTypes.h>
 #include <assist/gl/visual/VisualModel.h>
 #include <assist/gl/camera/AbsoluteCamera.h>
 #include <assist/gl/visual/DrawTool.h>
+
 #include <GL/gl.h>
-
-
 
 #include <iostream>
 #include <fstream>
 
-#include <assist/robot/IIWARobot.h>
-#include <assist/robot/robots/iiwa.h>
+namespace assist::robot::meshes {
 
-namespace assist::robot {
-
-template<class ROBOT,class MODEL_MESH>
-class RobotViewer : public gl::VisualModel<RobotDrawer<ROBOT> > {
+class RobotViewer : public gl::VisualModel<RobotDrawer> {
 public:
-    typedef typename ROBOT::MODEL MODEL;
 
-    typedef core::Vec<MODEL::size(),double> Joint;
-    typedef core::Vec<6,bool> TargetDof;
-    typedef core::Vec<MODEL::size(),bool> JointDof;
+//    typedef core::Vec<6,bool> TargetDof;
 
-    RobotViewer()
-	{
-		computeNormals();
-//		computeTangeants();
+    RobotViewer() {
+//		computeNormals();
 	}
 
-    void internalBBox(gl::BoundingBox & res, unsigned meshId, const Rigid & M1) {
-        const double * X = MODEL_MESH::getMeshPositions(meshId);
-        unsigned szX = MODEL_MESH::getMeshPositionSize(meshId);
+//    void internalBBox(gl::BoundingBox & res, unsigned meshId, const Rigid & M1) {
+//        const double * X = MODEL_MESH::getMeshPositions(meshId);
+//        unsigned szX = MODEL_MESH::getMeshPositionSize(meshId);
 
-        for (unsigned j=0;j<szX;j+=3) {
-            Vector3 pos(X[j],X[j+1],X[j+2]);
-            Vector3 pos_in_space = M1.getOrientation().rotate(pos) + M1.getCenter();
-            res.include(Vector3(pos_in_space[0],pos_in_space[1],pos_in_space[2]));
-        }
-    }
-    virtual void computeBBox(RobotDrawer<ROBOT> * object, gl::BoundingBox & bbox)
-    {
-		if(!object->isDataAvail()) return;
+//        for (unsigned j=0;j<szX;j+=3) {
+//            Vector3 pos(X[j],X[j+1],X[j+2]);
+//            Vector3 pos_in_space = M1.getOrientation().rotate(pos) + M1.getCenter();
+//            res.include(Vector3(pos_in_space[0],pos_in_space[1],pos_in_space[2]));
+//        }
+//    }
 
-		Rigid T = object->getData().getBasePosition();
-		internalBBox(bbox,0,T);
-
-		if(!object->isDataAvail()) return;
-        for (unsigned i=0;i<MODEL::size();i++) {
-            Rigid M1 = object->getData().getLinkTransformation(i,object->getData().getJoints()[i]);
-
-            T = T * M1;
-
-            internalBBox(bbox,i+1,T);
+    void computeBBox(gl::BoundingBox & res) override {
+        for (unsigned i=0;i<getThis()->mesh_size();i++) {
+            const std::vector<Vec3d> & positions = getThis()->getPosition(i);
+            for (unsigned j=0;j<positions.size();j++) {
+                res.include(positions[j]);
+            }
         }
     }
 
 
-    virtual void draw(RobotDrawer<ROBOT> * object,gl::BaseCamera * /*c*/) override {
+    virtual void draw(RobotDrawer * object,gl::BaseCamera * /*c*/) override {
 
-		if(!object->isDataAvail()) return;
-		glPushAttrib(GL_ALL_ATTRIB_BITS);
-
-
-		glColorMaterial(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE);
-
-		glShadeModel(GL_SMOOTH);
-		glEnableClientState(GL_VERTEX_ARRAY);
-		glEnable(GL_NORMALIZE);
-		glEnable(GL_BLEND);
-		glEnable(GL_DEPTH_TEST);
-		glDepthMask(GL_TRUE);
-		glDepthFunc(GL_LEQUAL);//          glDisable(GL_LIGHTING);
+        computeNormals(object);
+//		if(!object->isDataAvail()) return;
+//        glPushAttrib(GL_ALL_ATTRIB_BITS);
 
 
-		glMatrixMode(GL_MODELVIEW);
-		glPushMatrix();
+//		glColorMaterial(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE);
 
-		assist::gl::DrawTool::setMaterial(Vec4f(0.6,0.6,0.6,1.0),Vec4f(0,0,0,0),Vec4f(1,1,1,1),45.0f);
-//		glLoadIdentity();
+//		glShadeModel(GL_SMOOTH);
+        glEnableClientState(GL_VERTEX_ARRAY);
+//		glEnable(GL_NORMALIZE);
+//		glEnable(GL_BLEND);
+//		glEnable(GL_DEPTH_TEST);
+//		glDepthMask(GL_TRUE);
+//		glDepthFunc(GL_LEQUAL);//          glDisable(GL_LIGHTING);
 
-		Rigid Base = object->getData().getBasePosition();
-		double N[4][4];
-		Base.writeOpenGlMatrix((double*)N);
-		glMultMatrixd((double*)N);
-		draw_mesh(0);
+
+//        glMatrixMode(GL_MODELVIEW);
+//        glPushMatrix();
+
+        assist::gl::DrawTool::setMaterial(Vec4f(0.6,0.6,0.6,1.0),Vec4f(0,0,0,0),Vec4f(1,1,1,1),45.0f);
+//        glLoadIdentity();
+
+//		Rigid Base = object->getData().getBasePosition();
+//		double N[4][4];
+//		Base.writeOpenGlMatrix((double*)N);
+//		glMultMatrixd((double*)N);
+//		draw_mesh(0);
 //        assist::gl::DrawTool::resetMaterial();
 
-        for (unsigned i=0;i<MODEL::size();i++) {
-            Rigid M1 = object->getData().getLinkTransformation(i,object->getData().getJoints()[i]);
+        for (unsigned i=0;i<object->mesh_size();i++) {
+            const std::vector<Vec3d> & positions = object->getPosition(i);
+            const std::vector<Vec3u> & triangles = m_triangles[i];
 
-			double N[4][4];
-			M1.writeOpenGlMatrix((double*)N);
-			glMultMatrixd((double*)N);
+//            Rigid M1 = object->getData().getLinkTransformation(i,object->getData().getJoints()[i]);
 
-            draw_mesh(i+1);
+//			double N[4][4];
+//			M1.writeOpenGlMatrix((double*)N);
+//			glMultMatrixd((double*)N);
+
+            glVertexPointer(3, GL_DOUBLE, 0, positions.data());
+            glNormalPointer(GL_DOUBLE, 0, reinterpret_cast<void*>(m_normals.data()));
+            glDrawElements(GL_TRIANGLES, triangles.size()*3, GL_UNSIGNED_INT, triangles.data());
+    //		glScaled(1.0/scale,1.0/scale,1.0/scale);
 		}
-//		assist::gl::DrawTool::resetMaterial();
+        assist::gl::DrawTool::resetMaterial();
 
 
-        glPopMatrix();
-		glPopAttrib();
+//        glPopMatrix();
+//        glPopAttrib();
 
 
 
@@ -124,63 +111,56 @@ public:
 //        glDisable(GL_LIGHTING);
     }
 
-    void draw_mesh(unsigned meshId) {
-        const double * position = MODEL_MESH::getMeshPositions(meshId);
-        unsigned ntriangles = MODEL_MESH::getMeshTriangleSize(meshId);
-        const unsigned * triangles = MODEL_MESH::getMeshTriangles(meshId);
+//    void draw_mesh(const std::vector<Vec3d> & positions,const std::vector<Vec3u> & triangles) {
+//        const double * position = MODEL_MESH::getMeshPositions(meshId);
+//        unsigned ntriangles = MODEL_MESH::getMeshTriangleSize(meshId);
+//        const unsigned * triangles = MODEL_MESH::getMeshTriangles(meshId);
 
-		double scale = this->getThis()->getData().p_scale.getValue();
-		glScaled(scale,scale,scale);
+//		double scale = this->getThis()->getData().p_scale.getValue();
+//		glScaled(scale,scale,scale);
 //		glEnable(GL_NORMALIZE);
 
-		glVertexPointer(3, GL_DOUBLE, 0, position);
-		glNormalPointer(GL_DOUBLE, 0, reinterpret_cast<void*>(m_normals.data()));
-		glDrawElements(GL_TRIANGLES, ntriangles, GL_UNSIGNED_INT, triangles);
-		glScaled(1.0/scale,1.0/scale,1.0/scale);
 
+
+//    }
+
+
+    void computeNormals(RobotDrawer * object) {
+        m_normals.resize(object->mesh_size());
+        m_triangles.resize(object->mesh_size());
+        for (unsigned i=0;i<object->mesh_size();i++) {
+            const std::vector<Vec3d> & positions = object->getPosition(i);
+            const std::vector<Vec3u> & triangles = object->getTriangles(i);
+            std::vector<Vec3d> & normals = m_normals[i];
+            std::vector<Vec3u> & tris = m_triangles[i];
+
+            normals.clear();
+            normals.resize(positions.size());
+
+            tris.clear();
+
+            for (unsigned triangleID=0;triangleID<triangles.size();triangleID++) {
+                auto triangle = triangles[triangleID];
+
+                tris.push_back(Vec3u(triangle[0],triangle[2],triangle[1]));
+
+
+                const Vec3d & v1 = positions[triangle[0]];
+                const Vec3d & v2 = positions[triangle[1]];
+                const Vec3d & v3 = positions[triangle[2]];
+
+                const Vec3d n = cross(v2 - v1, v3 - v1);
+
+                normals[triangles[triangleID][0]] += n;
+                normals[triangles[triangleID][1]] += n;
+                normals[triangles[triangleID][2]] += n;
+            }
+
+            for (unsigned i=0;i<normals.size();i++) {
+                normals[i].normalize();
+            }
+        }
     }
-
-
-	void computeNormals()
-	{
-
-		for (unsigned meshId=0;meshId<=MODEL::size();++meshId)
-		{
-			const double * position = MODEL_MESH::getMeshPositions(meshId);
-			const std::size_t nbn = MODEL_MESH::getMeshPositionSize(meshId);
-			unsigned ntriangles = MODEL_MESH::getMeshTriangleSize(meshId);
-			const unsigned * triangles = MODEL_MESH::getMeshTriangles(meshId);
-
-
-            m_normals.clear();
-			m_normals.resize(nbn);
-//            std::memset(m_normals.data(), 0, sizeof(m_normals[0]) * nbn); // bulk reset with zeros
-
-			for (unsigned triangleID=0;triangleID<ntriangles/3;++triangleID)
-			{
-				const Vec3d v1 = Vec3d(position[triangles[triangleID * 3 + 0] * 3 + 0]
-									  ,position[triangles[triangleID * 3 + 0] * 3 + 1]
-									  ,position[triangles[triangleID * 3 + 0] * 3 + 2]);
-				const Vec3d v2 = Vec3d(position[triangles[triangleID * 3 + 1] * 3 + 0]
-									  ,position[triangles[triangleID * 3 + 1] * 3 + 1]
-									  ,position[triangles[triangleID * 3 + 1] * 3 + 2]);
-				const Vec3d v3 = Vec3d(position[triangles[triangleID * 3 + 2] * 3 + 0]
-									  ,position[triangles[triangleID * 3 + 2] * 3 + 1]
-									  ,position[triangles[triangleID * 3 + 2] * 3 + 2]);
-
-				const Vec3d n = cross(v2 - v1, v3 - v1);
-
-				m_normals[triangles[triangleID * 3 + 0]] += n;
-				m_normals[triangles[triangleID * 3 + 1]] += n;
-				m_normals[triangles[triangleID * 3 + 2]] += n;
-			}
-
-			for (auto &normal: m_normals)
-			{
-				normal.normalize();
-			}
-		}
-	}
 
 
 //
@@ -244,17 +224,9 @@ public:
 //
 //	}
 
-
-
-    virtual void computeBBox(assist::gl::BoundingBox & bbox) override {
-        computeBBox(this->getThis(),bbox);
-    }
-
-    virtual void draw(gl::BaseCamera * c) override { draw(this->getThis(),c); }
-
-
 public:
-	std::vector<Vec3d> m_normals;
+    std::vector<std::vector<Vec3d> > m_normals;
+    std::vector<std::vector<Vec3u> > m_triangles;
 //	std::vector<Vec3d> m_tangeants;
 
 

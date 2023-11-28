@@ -14,103 +14,205 @@
 #include <iomanip>
 
 
-namespace assist::robot
-{
-	typedef typename Eigen::VectorXd Joints;
+namespace assist::robot::transform {
+
+
+    class RobotTransform : public Mat4x4d {
+    public:
+        RobotTransform() {
+            identity();
+        }
+
+        Rigid3d invmult(const Rigid3d & r) const {
+            Rigid3d res;
+            RobotTransform inverse;
+            inverse = this->inverted();
+            res = inverse.mult(r);
+            return res;
+        }
+
+        Rigid3d mult(const Rigid3d & r) const {
+            Mat3x3d orientation;
+            const Vec3d & position = r.getCenter();
+            r.getOrientation().toMatrix(orientation);
+
+            Mat3x3d orientation_res;
+            Vec3d position_res;
+
+            for (unsigned i=0;i<3;i++) {
+
+                orientation_res[i][0] = elems[i][0]*orientation[0][0] + elems[i][1]*orientation[1][0] + elems[i][2]*orientation[2][0];
+                orientation_res[i][1] = elems[i][0]*orientation[0][1] + elems[i][1]*orientation[1][1] + elems[i][2]*orientation[2][1];
+                orientation_res[i][2] = elems[i][0]*orientation[0][2] + elems[i][1]*orientation[1][2] + elems[i][2]*orientation[2][2];
+
+                position_res[i] = elems[i][0]*position[0] + elems[i][1]*position[1] + elems[i][2]*position[2] + elems[i][3];
+            }
+            Quat quat;
+            quat.fromMatrix(orientation_res);
+            Rigid3d res = Rigid3d(position_res,quat);
+            return res;
+
+        }
+
+        void setPosition(Vec3d position)
+        {
+            elems[0][3] = position[0];
+            elems[1][3] = position[1];
+            elems[2][3] = position[2];
+        }
+
+        void setOrientation(Quat quat)
+        {
+            Mat3x3d orientation;
+            quat.toMatrix(orientation);
+            for (unsigned i=0;i<3;i++)
+            {
+                for (unsigned j=0;j<3;j++)
+                {
+                    elems[i][j] = orientation[i][j];
+                }
+            }
+        }
+
+        Vec3d getPosition() const
+        {
+            Vec3d position;
+            position[0] = elems[0][3];
+            position[1] = elems[1][3];
+            position[2] = elems[2][3];
+            return position;
+        }
+
+        Quat getOrientation() const
+        {
+            Quat quat;
+            Mat3x3d orientation;
+
+            for (unsigned i=0;i<3;i++)
+            {
+                for (unsigned j=0;j<3;j++)
+                {
+                     orientation[i][j] = elems[i][j];
+                }
+            }
+            quat.fromMatrix(orientation);
+            return quat;
+        }
+
+        void apply_transform(const Rigid3d & t) {
+            Mat3x3d orientation;
+            const Vec3d & position = t.getCenter();
+            t.getOrientation().toMatrix(orientation);
+
+            for (unsigned i=0;i<3;i++) {
+                Vec4d res;
+
+                res[0] = elems[i][0]*orientation[0][0] + elems[i][1]*orientation[1][0] + elems[i][2]*orientation[2][0];
+                res[1] = elems[i][0]*orientation[0][1] + elems[i][1]*orientation[1][1] + elems[i][2]*orientation[2][1];
+                res[2] = elems[i][0]*orientation[0][2] + elems[i][1]*orientation[1][2] + elems[i][2]*orientation[2][2];
+
+                res[3] = elems[i][0]*position[0] + elems[i][1]*position[1] + elems[i][2]*position[2] + elems[i][3];
+//                res[3] *= 1.0/elems[3][3];
+
+                elems[i][0] = res[0];
+                elems[i][1] = res[1];
+                elems[i][2] = res[2];
+                elems[i][3] = res[3];
+            }
+
+            //last line remains elemts[i][j] = 0 0 0 w
+        }
+
+        Vec3d transform_pos(const Vec3d & p) const {
+            Vec3d res;
+            res[0] = elems[0][0]*p[0] + elems[0][1]*p[1] + elems[0][2]*p[2] + elems[0][3];
+            res[1] = elems[1][0]*p[0] + elems[1][1]*p[1] + elems[1][2]*p[2] + elems[1][3];
+            res[2] = elems[2][0]*p[0] + elems[2][1]*p[1] + elems[2][2]*p[2] + elems[2][3];
+            res *= elems[3][3];
+            return res;
+        }
+
+        friend inline std::istream& operator >> ( std::istream& in, RobotTransform & t) {
+            for (unsigned i=0;i<4;i++) {
+                for (unsigned j=0;j<4;j++) {
+                    in >> t[i][j];
+                }
+            }
+            return in;
+        }
+
+        friend inline std::ostream& operator << (std::ostream& out, const RobotTransform & t) {
+            for (unsigned i=0;i<4;i++) {
+                for (unsigned j=0;j<4;j++) {
+                    out << t[i][j] << " ";
+                }
+                out << std::endl;
+            }
+            return out;
+        }
+
+        void operator=(const Mat4x4d& m)
+        {
+            for (unsigned i=0;i<4;i++) {
+                for (unsigned j=0;j<4;j++) {
+                    elems[i][j] = m[i][j];
+                }
+            }
+        }
+    };
+
+
+
+
+}
+
+namespace assist::robot {
+
+    typedef transform::RobotTransform RobotTransform;
+
+    class RobotJoints : public Eigen::VectorXd {
+    public:
+
+        RobotJoints() : Eigen::VectorXd() {}
+
+        RobotJoints(Eigen::VectorXd x) : Eigen::VectorXd(x) {}
+
+        void operator=(Eigen::VectorXd & x) { *this = x; }
+
+//        operator Eigen::VectorXd() const { return *this; }
+
+        friend inline std::istream& operator >> ( std::istream& in, RobotJoints & rob) {
+            std::vector<double> joint_tmp;
+            while (!in.eof()) {
+                double v;
+                in>>v;
+
+                if(!in.fail())
+                    joint_tmp.push_back(v);
+                else break;
+            }
+
+            rob.resize(joint_tmp.size());
+            for (unsigned i=0;i<joint_tmp.size();i++) rob[i] = joint_tmp[i];
+
+            return in;
+        }
+
+        friend inline std::ostream& operator << (std::ostream& out, const RobotJoints & rob) {
+            for (unsigned i=0;i<rob.size();i++) {
+                out << rob[i] ;
+
+                if(i<(rob.size()-1)) out << " ";
+            }
+            return out;
+        }
+    };
+
 	typedef typename Eigen::VectorX<bool> bJoints;
 
-#if __cplusplus >= 202002L
-	template<typename T>
-	concept KINEMATIC_MODEL = requires(T /* x */)
-	{
-		//This is a concept. It sets requirements for the MODEL template that is used in the next section
-		//This static class must contain the Denavit-Hartenberg parameters describing the robot kinematics.
-
-		//This first requirement states that the class should implement a static method called size() that should strictly return
-		//an unsigned : it's the nuber of DOF of the robot.
-		{T::size()} 				-> std::same_as<unsigned>;
-		//Return whether it is the modified version od DH or not
-		{T::isModified()} 			-> std::same_as<bool>;
-		//This next requirement states that the class should implement a static method called getTheta() that takes one argument
-		//that in which an integer can be cast, and returns strictly a double
-		{T::getTheta((int) 1)} 		-> std::same_as<double>;
-		{T::getAlpha((int) 1)} 		-> std::same_as<double>;
-		{T::getOffset((int) 1)} 	-> std::same_as<double>;
-		{T::getLength((int) 1)} 	-> std::same_as<double>;
-		{T::getMinValues((int) 1)} 	-> std::same_as<double>;
-		{T::getMaxValues((int) 1)} 	-> std::same_as<double>;
-	};
-#endif
 
 
-	inline double computeTranslationError(const Vector3 & v, const Vec6b & targetCartesianDof)
-	{
-		double t = 0.0;
-		if (targetCartesianDof[0]) t += v[0] * v[0];
-		if (targetCartesianDof[1]) t += v[1] * v[1];
-		if (targetCartesianDof[2]) t += v[2] * v[2];
-		return t;
-	}
-
-	inline double computeRotationError(const Quat & R, const Vec6b & targetCartesianDof)
-	{
-		Vector3 euler = R.toEulerVector();
-
-		double error = 0.0;
-		if (targetCartesianDof[3]) error += fabs(euler[0]);
-		if (targetCartesianDof[4]) error += fabs(euler[1]);
-		if (targetCartesianDof[5]) error += fabs(euler[2]);
-
-		return error;
-	}
-
-	inline Eigen::VectorXd eigenVector(unsigned nbDofs, const Vector3 & T, const Quat & R, const Vec6b & targetCartesianDof)
-	{
-		int JLin = 0;
-		for (unsigned i = 0; i < nbDofs; ++i) {
-			if (targetCartesianDof[i]) JLin++;
-		}
-
-		Eigen::VectorXd Fx(JLin);
-
-		int i0 = 0;
-		if (targetCartesianDof[0]) Fx(i0++) = T[0];
-		if (targetCartesianDof[1]) Fx(i0++) = T[1];
-		if (targetCartesianDof[2]) Fx(i0++) = T[2];
-
-		Vector3 euler = R.toEulerVector();
-
-		if (targetCartesianDof[3]) Fx(i0++) = euler[0];
-		if (targetCartesianDof[4]) Fx(i0++) = euler[1];
-		if (targetCartesianDof[5]) Fx(i0++) = euler[2];
-
-		return Fx;
-	}
-
-	inline Eigen::MatrixXd pinv(const Eigen::MatrixXd& J)
-	{
-		size_t non_redundant_dofs = std::min(J.rows(), J.cols());
-		Eigen::JacobiSVD<Eigen::MatrixXd> svd;
-		svd.compute(J, Eigen::ComputeThinU | Eigen::ComputeThinV);
-		Eigen::MatrixXd sigma = Eigen::MatrixXd::Zero(non_redundant_dofs, non_redundant_dofs);
-		for (size_t k = 0; k < non_redundant_dofs; k++) {
-			if (svd.singularValues()[k] > 0.00001)
-				sigma(k, k) = 1 / svd.singularValues()[k];
-			else
-				sigma(k, k) = 0;
-		}
-
-		Eigen::MatrixXd invJp = svd.matrixV() * sigma * svd.matrixU().transpose();
-
-		return invJp;
-	}
-
-
-#if __cplusplus >= 202002L
-	template<KINEMATIC_MODEL MODEL>
-#else
 	template<class MODEL>
-#endif
 	Rigid getLinkTransformation(unsigned i, double q)
 	{
 		double theta = MODEL::getTheta(i);
@@ -175,12 +277,8 @@ namespace assist::robot
 		return Rigid(position,orientation);
 	}
 
-#if __cplusplus >= 202002L
-	template<KINEMATIC_MODEL MODEL>
-#else
 	template<class MODEL>
-#endif
-	Rigid directModel(const Joints& q)
+    Rigid directModel(const RobotJoints & q)
 	{
 		Rigid T = Rigid(Vector3(0,0,0), Quat(0,0,0,1));
 		for (unsigned i = 0; i < MODEL::size(); i++)
@@ -188,145 +286,7 @@ namespace assist::robot
 		return T;
 	}
 
-#if __cplusplus >= 202002L
-	template<KINEMATIC_MODEL MODEL>
-#else
-	template<class MODEL>
-#endif
-	Eigen::MatrixXd jacobian( const Joints & q, const Vector3 & eePosition, const Quat & eeOrientation, const bJoints &jointDof,  const Vec6b &targetCartesianDof, const Joints &d_x)
-	{
-
-		int JLin = 0, JCol = 0;
-
-		for (unsigned i = 0; i < MODEL::size(); ++i) {
-			if (targetCartesianDof[i]) ++JLin;
-			if (jointDof[i]) ++JCol;
-		}
-		Eigen::MatrixXd J(JLin, JCol);
-
-		// End Effector
-        Joints q2(MODEL::size());
-        for (unsigned i = 0; i < MODEL::size(); i++) q2[i] = q[i];
-
-		//      double dx = 0.001;
-		//      this->get_parameter("dx", dx);
-
-		Quat invTargetOrientation = eeOrientation.inverse();
-
-		// Loop to implement next column of J
-		int j0 = 0;
-		for (unsigned j = 0; j < MODEL::size(); ++j) {
-			if (! jointDof[j]) continue;
-			q2[j] += d_x[j];
-			Rigid eeRigid = directModel<MODEL>(q2);
-			Vector3 ee_pos  = eeRigid.getCenter();
-			Quat ee_Quat = eeRigid.getOrientation();
-
-			Vector3 trans_error = eePosition - ee_pos;
-			Quat rot_error = ee_Quat * invTargetOrientation;
-
-			Eigen::VectorXd jline = eigenVector(MODEL::size(),trans_error, rot_error,targetCartesianDof);
-
-			for (int i = 0; i < JLin; ++i) {
-				J(i, j0) = jline(i) / d_x[j];
-			}
-
-			q2[j] = q[j];
-			++j0;
-		}
-
-		return J;
-	}
-
-#if __cplusplus >= 202002L
-	template<KINEMATIC_MODEL MODEL>
-#else
-	template<class MODEL>
-#endif
-	bool iterativeInverseModel(const Vector3 & targetPosition, const Quat & targetOrientation, Joints &q,const bJoints &jointDof, const Vec6b &targetCartesianDof,const Joints &d_x, unsigned maxIt = 100, double translationError = 0.001, double rotationError = 0.0001)
-	{
-
-		Quat invTargetOrientation = targetOrientation.inverse();
-
-		double tr_error,rotError;
-		unsigned it = 0;
-		while (it < maxIt)
-		{
-			for (unsigned i = 0; i < MODEL::size(); ++i)
-			{
-				if (q[i]<MODEL::getMinValues(i)) q[i]=MODEL::getMinValues(i);
-				else if (q[i]>MODEL::getMaxValues(i)) q[i]=MODEL::getMaxValues(i);
-			}
-
-
-			Rigid eeRigid = directModel<MODEL>(q);
-			Vector3 eePosition = eeRigid.getCenter();
-			Quat eeOrientation = eeRigid.getOrientation();
-
-			// Error calculations:
-			Vector3 trError = targetPosition - eePosition;
-			tr_error = trError.norm();
-			Quat rot_error = eeOrientation * invTargetOrientation;
-
-			//          std::cout << "OK R TranslationError = " << tr_error << "   rot Error = " << rotError << std::endl;
-			//          std::cout << "Target Quat = " << targetOrientation << "   Robot Quat = " << eeOrientation << std::endl;
-			//          std::cout << "QuatErr = " << rot_error << std::endl;
-
-			rotError = computeRotationError(rot_error,targetCartesianDof);
-
-			if (tr_error < translationError && rotError < rotationError)
-			{
-				std::cout << std::setprecision(4) << "converged q final:" << q << std::endl;
-				return true;
-			}
-
-			// Jacobian Computation:
-			Eigen::MatrixXd J    = jacobian<MODEL>(q, eePosition, eeOrientation,jointDof, targetCartesianDof, d_x);
-			Eigen::MatrixXd invJ = pinv(J);
-
-			// Problem Resolution
-			Eigen::VectorXd Fx  = eigenVector(MODEL::size(),trError, rot_error,targetCartesianDof);
-			Eigen::VectorXd mdq = invJ * Fx;  // mdq = -dq
-
-			int disp = 0;
-			for (unsigned i = 0; i < MODEL::size(); ++i)
-			{
-				if (targetCartesianDof[i])
-				{
-					q[i] -= mdq(disp++);
-				}
-			}
-			it++;
-		}
-
-		// q = old_q;
-		std::cout << "No convergence after " << it << " of iterations of inverse model, TranslationError = " << tr_error << "   rot Error = " << rotError << std::endl;
-		return false;
-	}
-
-
-
-
 
 
 }
 
-//Stream operator overloading
-inline std::istream& operator>> ( std::istream& in, assist::robot::Joints & v )
-{
-	std::vector<double> tempVec;
-	in >> tempVec;
-	v = Eigen::Map<Eigen::VectorXd,0>(tempVec.data(),tempVec.size());
-	return in;
-}
-
-inline std::ostream& operator<< ( std::ostream& out, const assist::robot::Joints & v )
-{
-	for (unsigned i=0;i<v.size();i++)
-	{
-		out << v[i] ;
-		if(i<(v.size()-1))
-			out << " ";
-	}
-	return out;
-}
