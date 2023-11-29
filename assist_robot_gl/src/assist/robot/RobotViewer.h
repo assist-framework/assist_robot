@@ -22,7 +22,18 @@ public:
 
 //    typedef core::Vec<6,bool> TargetDof;
 
-    RobotViewer() {
+    Params<Vec4f> d_ambient;
+    Params<Vec4f> d_diffuse;
+    Params<Vec4f> d_specular;
+    Params<Vec4f> d_emissive;
+    Params<float> d_shininess;
+
+    RobotViewer()
+    : d_ambient(initParams(&d_ambient,Vec4f(0.1f,0.1f,0.1f,0.0f), "ambient","ambiant mtl"))
+    , d_diffuse(initParams(&d_diffuse,Vec4f(0.8f,0.8f,0.8f,1.0f), "diffuse","diffuse mtl"))
+    , d_specular(initParams(&d_specular,Vec4f(1.0f,1.0f,1.0f,0.0f), "specular","specular mtl"))
+    , d_emissive(initParams(&d_emissive,Vec4f(0.0f,0.0f,0.0f,0.0f), "emissive","emissive mtl"))
+    , d_shininess(initParams(&d_shininess,45.0f, "shininess","shininess mtl")) {
 //		computeNormals();
 	}
 
@@ -47,7 +58,8 @@ public:
     }
 
 
-    virtual void draw(RobotDrawer * object,gl::BaseCamera * /*c*/) override {
+    virtual void draw(gl::BaseCamera * /*c*/) override {
+        RobotDrawer * object = getThis();
 
         computeNormals(object);
 //		if(!object->isDataAvail()) return;
@@ -57,7 +69,6 @@ public:
 //		glColorMaterial(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE);
 
 //		glShadeModel(GL_SMOOTH);
-        glEnableClientState(GL_VERTEX_ARRAY);
 //		glEnable(GL_NORMALIZE);
 //		glEnable(GL_BLEND);
 //		glEnable(GL_DEPTH_TEST);
@@ -68,7 +79,7 @@ public:
 //        glMatrixMode(GL_MODELVIEW);
 //        glPushMatrix();
 
-        assist::gl::DrawTool::setMaterial(Vec4f(0.6,0.6,0.6,1.0),Vec4f(0,0,0,0),Vec4f(1,1,1,1),45.0f);
+//        assist::gl::DrawTool::setMaterial(Vec4f(0.6,0.6,0.6,1.0),Vec4f(0,0,0,0),Vec4f(1,1,1,1),45.0f);
 //        glLoadIdentity();
 
 //		Rigid Base = object->getData().getBasePosition();
@@ -78,9 +89,27 @@ public:
 //		draw_mesh(0);
 //        assist::gl::DrawTool::resetMaterial();
 
+        glEnable(GL_LIGHTING);
+        glLightModeli(GL_LIGHT_MODEL_TWO_SIDE, GL_TRUE);
+        glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
+
+        Vec4f ambient = d_ambient.getValue();
+        Vec4f diffuse = d_diffuse.getValue();
+        Vec4f specular = d_specular.getValue();
+        Vec4f emissive = d_emissive.getValue();
+        float shininess = d_shininess.getValue();
+
+        glMaterialfv (GL_FRONT_AND_BACK, GL_AMBIENT, ambient.data());
+        glMaterialfv (GL_FRONT_AND_BACK, GL_DIFFUSE, diffuse.data());
+        glMaterialfv (GL_FRONT_AND_BACK, GL_SPECULAR, specular.data());
+        glMaterialfv (GL_FRONT_AND_BACK, GL_EMISSION, emissive.data());
+        glMaterialf (GL_FRONT_AND_BACK, GL_SHININESS, shininess);
+
+        glEnableClientState(GL_VERTEX_ARRAY);
         for (unsigned i=0;i<object->mesh_size();i++) {
             const std::vector<Vec3d> & positions = object->getPosition(i);
-            const std::vector<Vec3u> & triangles = m_triangles[i];
+            const std::vector<Vec3u> & triangles = object->getTriangles(i);
+            const std::vector<Vec3d> & normals = m_normals[i];
 
 //            Rigid M1 = object->getData().getLinkTransformation(i,object->getData().getJoints()[i]);
 
@@ -89,11 +118,22 @@ public:
 //			glMultMatrixd((double*)N);
 
             glVertexPointer(3, GL_DOUBLE, 0, positions.data());
-            glNormalPointer(GL_DOUBLE, 0, reinterpret_cast<void*>(m_normals.data()));
+            glNormalPointer(GL_DOUBLE, 0, normals.data());
             glDrawElements(GL_TRIANGLES, triangles.size()*3, GL_UNSIGNED_INT, triangles.data());
     //		glScaled(1.0/scale,1.0/scale,1.0/scale);
-		}
-        assist::gl::DrawTool::resetMaterial();
+
+//            for (unsigned int i = 0; i < positions.size(); i++) {
+//                glBegin(GL_LINES);
+//                glColor3f (1.0, 0, 0.0);
+//                glVertex3dv(positions[i].data());
+//                Vec3d p = positions[i] + normals[i]*0.01;
+//                glVertex3dv(p.data());
+//                glEnd();
+//            }
+        }
+        glDisableClientState(GL_NORMAL_ARRAY);
+        glDisable(GL_LIGHTING);
+//        assist::gl::DrawTool::resetMaterial();
 
 
 //        glPopMatrix();
@@ -127,29 +167,23 @@ public:
 
     void computeNormals(RobotDrawer * object) {
         m_normals.resize(object->mesh_size());
-        m_triangles.resize(object->mesh_size());
         for (unsigned i=0;i<object->mesh_size();i++) {
             const std::vector<Vec3d> & positions = object->getPosition(i);
             const std::vector<Vec3u> & triangles = object->getTriangles(i);
             std::vector<Vec3d> & normals = m_normals[i];
-            std::vector<Vec3u> & tris = m_triangles[i];
 
             normals.clear();
             normals.resize(positions.size());
 
-            tris.clear();
-
             for (unsigned triangleID=0;triangleID<triangles.size();triangleID++) {
                 auto triangle = triangles[triangleID];
-
-                tris.push_back(Vec3u(triangle[0],triangle[2],triangle[1]));
-
 
                 const Vec3d & v1 = positions[triangle[0]];
                 const Vec3d & v2 = positions[triangle[1]];
                 const Vec3d & v3 = positions[triangle[2]];
 
-                const Vec3d n = cross(v2 - v1, v3 - v1);
+                Vec3d n = cross(v2 - v1, v3 - v1);
+                n.normalize();
 
                 normals[triangles[triangleID][0]] += n;
                 normals[triangles[triangleID][1]] += n;
@@ -226,7 +260,6 @@ public:
 
 public:
     std::vector<std::vector<Vec3d> > m_normals;
-    std::vector<std::vector<Vec3u> > m_triangles;
 //	std::vector<Vec3d> m_tangeants;
 
 
