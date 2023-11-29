@@ -29,10 +29,10 @@ public:
     Params<float> d_shininess;
 
     RobotViewer()
-    : d_ambient(initParams(&d_ambient,Vec4f(0.1f,0.1f,0.1f,0.0f), "ambient","ambiant mtl"))
+    : d_ambient(initParams(&d_ambient,Vec4f(0.1f,0.1f,0.1f,1.0f), "ambient","ambiant mtl"))
     , d_diffuse(initParams(&d_diffuse,Vec4f(0.8f,0.8f,0.8f,1.0f), "diffuse","diffuse mtl"))
-    , d_specular(initParams(&d_specular,Vec4f(1.0f,1.0f,1.0f,0.0f), "specular","specular mtl"))
-    , d_emissive(initParams(&d_emissive,Vec4f(0.0f,0.0f,0.0f,0.0f), "emissive","emissive mtl"))
+    , d_specular(initParams(&d_specular,Vec4f(0.1f,0.1f,0.1f,1.0f), "specular","specular mtl"))
+    , d_emissive(initParams(&d_emissive,Vec4f(0.1f,0.1f,0.1f,1.0f), "emissive","emissive mtl"))
     , d_shininess(initParams(&d_shininess,45.0f, "shininess","shininess mtl")) {
 //		computeNormals();
 	}
@@ -66,7 +66,7 @@ public:
 //        glPushAttrib(GL_ALL_ATTRIB_BITS);
 
 
-//		glColorMaterial(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE);
+        glColorMaterial(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE);
 
 //		glShadeModel(GL_SMOOTH);
 //		glEnable(GL_NORMALIZE);
@@ -91,7 +91,7 @@ public:
 
         glEnable(GL_LIGHTING);
         glLightModeli(GL_LIGHT_MODEL_TWO_SIDE, GL_TRUE);
-        glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
+//        glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
 
         Vec4f ambient = d_ambient.getValue();
         Vec4f diffuse = d_diffuse.getValue();
@@ -105,17 +105,18 @@ public:
         glMaterialfv (GL_FRONT_AND_BACK, GL_EMISSION, emissive.data());
         glMaterialf (GL_FRONT_AND_BACK, GL_SHININESS, shininess);
 
-        glShadeModel(GL_SMOOTH);
+//        glShadeModel(GL_SMOOTH);
+
+//        glEnableClientState(GL_VERTEX_ARRAY);
+
+//        glEnable(GL_NORMALIZE);
+//        glEnable(GL_BLEND);
+//        glEnable(GL_DEPTH_TEST);
+//        glDepthMask(GL_TRUE);
+//        glDepthFunc(GL_LEQUAL);
 
         glEnableClientState(GL_VERTEX_ARRAY);
-
-        glEnable(GL_NORMALIZE);
-        glEnable(GL_BLEND);
-        glEnable(GL_DEPTH_TEST);
-        glDepthMask(GL_TRUE);
-        glDepthFunc(GL_LEQUAL);
-
-        glEnableClientState(GL_VERTEX_ARRAY);
+        glEnableClientState(GL_NORMAL_ARRAY);
 
         for (unsigned i=0;i<object->mesh_size();i++) {
             const std::vector<Vec3d> & positions = object->getPosition(i);
@@ -142,8 +143,10 @@ public:
 //                glEnd();
 //            }
         }
+
+        glDisableClientState(GL_VERTEX_ARRAY);
         glDisableClientState(GL_NORMAL_ARRAY);
-        glDisable(GL_LIGHTING);
+//        glDisable(GL_LIGHTING);
 //        assist::gl::DrawTool::resetMaterial();
 
 
