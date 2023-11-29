@@ -105,7 +105,18 @@ public:
         glMaterialfv (GL_FRONT_AND_BACK, GL_EMISSION, emissive.data());
         glMaterialf (GL_FRONT_AND_BACK, GL_SHININESS, shininess);
 
+        glShadeModel(GL_SMOOTH);
+
         glEnableClientState(GL_VERTEX_ARRAY);
+
+        glEnable(GL_NORMALIZE);
+        glEnable(GL_BLEND);
+        glEnable(GL_DEPTH_TEST);
+        glDepthMask(GL_TRUE);
+        glDepthFunc(GL_LEQUAL);
+
+        glEnableClientState(GL_VERTEX_ARRAY);
+
         for (unsigned i=0;i<object->mesh_size();i++) {
             const std::vector<Vec3d> & positions = object->getPosition(i);
             const std::vector<Vec3u> & triangles = object->getTriangles(i);
