@@ -53,6 +53,9 @@ public:
             q   = d_currJoints.getValue();
             q_t = d_targetJoints.getValue();
         } else {
+            //recopy target on interpolated, allows at least to have the correct joints size to start the graph
+            out = RobotJoints(q_t);
+            d_interpolatedJoints.endEdit();
             return; //error, different joints size;
         }
 
