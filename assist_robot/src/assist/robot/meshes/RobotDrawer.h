@@ -49,7 +49,7 @@ public:
     }
 
     void register_data() {
-        if (d_meshes.getValue().size() != d_model.getValue().size()) {
+        if (d_meshes.getValue().size()-1 != d_model.getValue().size()) {
             std::cerr << "INCONSISTENT MODEL SIZE : mesh=" << d_meshes.getValue().size() << " and model=" << d_model.getValue().size() << std::endl;
             return;
         }
