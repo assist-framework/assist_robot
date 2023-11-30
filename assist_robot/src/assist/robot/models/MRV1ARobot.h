@@ -79,9 +79,8 @@ public:
         }
 
         Mat3x3d M ;
-        std::cerr << targetOrientation;
+
         targetOrientation.toMatrix(M);
-        std::cerr << M;
 
         double nx = M[0][0], ny = M[1][0], nz = M[2][0];
         double ox = M[0][1], oy = M[1][1], oz = M[2][1];
