@@ -32,6 +32,7 @@ public:
 
     void inverseKinematics(core::TaskEvent *){
         RobotJoints q;
+        q.resize(d_inModel.getValue().size());
         if(d_inModel.getValue().inverseModel(d_inPos.getValue(),q))
         {
             d_outJoint.setValue(q);
