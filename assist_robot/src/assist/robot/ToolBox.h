@@ -240,8 +240,7 @@ namespace assist::robot {
 //		const double dh_st = sin(theta);
 		const double dh_ca = cos(alpha);
 		const double dh_sa = sin(alpha);
-		const double dh_a = offset;
-		const double dh_d = length;
+
 
 		const double ct = cos(theta + q);
 		const double st = sin(theta + q);
@@ -251,6 +250,8 @@ namespace assist::robot {
 
 		if (! MODEL::isModified())
 		{ //// THIS IS THE NORMAL VERSION OF DH
+            const double dh_a = length;
+            const double dh_d = offset;
 			M(0,0) =  ct;
 			M(0,1) = -st*dh_ca;
 			M(0,2) =  st*dh_sa;
@@ -263,13 +264,14 @@ namespace assist::robot {
 			M(2,1) =  dh_sa;
 			M(2,2) =  dh_ca;
 
-			position[0] =  dh_d*ct;
-			position[1] =  dh_d*st;
-			position[2] =  dh_a;
+            position[0] =  dh_a*ct;
+            position[1] =  dh_a*st;
+            position[2] =  dh_d;
 		}
 		else
 		{ //// THIS IS THE MODIFIED VERSION OF DH
-
+            const double dhm_d = length;
+            const double dhm_r = offset;
 			M(0,0) =   ct ;
 			M(0,1) =  -st;
 			M(0,2) =  0;
@@ -282,9 +284,9 @@ namespace assist::robot {
 			M(2,1) = dh_sa * ct;
 			M(2,2) = dh_ca;
 
-            position[0] = dh_a;
-            position[1] = -dh_d * dh_sa;
-            position[2] = dh_d * dh_ca;
+            position[0] = dhm_d;
+            position[1] = -dhm_r * dh_sa;
+            position[2] = dhm_r * dh_ca;
 		}
 
 		Quat orientation;
