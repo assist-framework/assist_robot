@@ -23,6 +23,37 @@ namespace assist::robot::transform {
             identity();
         }
 
+        RobotTransform(const Mat4x4d m) {
+            for (unsigned i=0;i<4;i++) {
+                for (unsigned j=0;j<4;j++) {
+                    elems[i][j] = m[i][j];
+                }
+            }
+        }
+
+        RobotTransform(const Rigid3d t) {
+            identity();
+            Mat3x3d orientation;
+            const Vec3d & position = t.getCenter();
+            t.getOrientation().toMatrix(orientation);
+
+            for (unsigned i=0;i<3;i++) {
+                Vec4d res;
+
+                res[0] = elems[i][0]*orientation[0][0] + elems[i][1]*orientation[1][0] + elems[i][2]*orientation[2][0];
+                res[1] = elems[i][0]*orientation[0][1] + elems[i][1]*orientation[1][1] + elems[i][2]*orientation[2][1];
+                res[2] = elems[i][0]*orientation[0][2] + elems[i][1]*orientation[1][2] + elems[i][2]*orientation[2][2];
+
+                res[3] = elems[i][0]*position[0] + elems[i][1]*position[1] + elems[i][2]*position[2] + elems[i][3];
+//              res[3] *= 1.0/elems[3][3];
+
+                elems[i][0] = res[0];
+                elems[i][1] = res[1];
+                elems[i][2] = res[2];
+                elems[i][3] = res[3];
+            }
+        }
+
         Rigid3d invmult(const Rigid3d & r) const {
             Rigid3d res;
             RobotTransform inverse;
@@ -175,6 +206,8 @@ namespace assist::robot::transform {
                 }
             }
         }
+
+
     };
 
 
