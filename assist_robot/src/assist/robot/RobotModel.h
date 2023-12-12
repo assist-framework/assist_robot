@@ -29,7 +29,7 @@ public:
 class InversibleRobot : public RobotModel {
 public:
 
-    virtual bool inverseModel(const Rigid & , RobotJoints& ) const = 0;
+    virtual bool inverseModel(const Rigid & , RobotJoints&) const = 0;
 };
 
 

@@ -141,63 +141,89 @@ public:
              RobotTransform T_14 = T_16 * T_46.inverse();
 
              float P_14_xy =  sqrtf(pow(T_14(0, 3), 2) + pow(T_14(1, 3), 2));
-             float theta3_psi = acos((pow(P_14_xy, 2) - pow(a[2], 2) - pow(a[1], 2)) / (-2 * a[1] * a[2]));
+             float cos_theta3_psi = ((pow(P_14_xy, 2) - pow(a[2], 2) - pow(a[1], 2)) / (-2 * a[1] * a[2]));
+             float theta3_psi;
+             if ( cos_theta3_psi <-1 || cos_theta3_psi >1 ) valid_sol[i] = false;
+             else  theta3_psi = acos(cos_theta3_psi);
+
+
 
             // Elbow up or down
-            if ((i + 1) % 2 == 0)
-            {
-                // Computing theta3.
-                outIkSols[i][2] = M_PI - theta3_psi;
-                // Masking theta3 for CoppeliaSim(invert value for ang > 180).
-                if (outIkSols[i][2] > M_PI)
-                    outIkSols[i][2] = outIkSols[i][2] - M_PI * 2;
-                // Computing theta2.
-                outIkSols[i][1] = atan2(-T_14(1, 3), -T_14(0, 3)) - asin((-a[2] * sin(outIkSols[i][2])) / P_14_xy);
-                // Computing theta4.
-                 RobotTransform T_12 = getLinkTransformation(1, outIkSols[i][1]);
-                 RobotTransform T_23 = getLinkTransformation(2, outIkSols[i][2]);
-                 RobotTransform T_03 = T_01 * T_12 * T_23;
+             if (valid_sol[i] == true)
+             {
+                 if ((i + 1) % 2 == 0)
+                 {
+                     // Computing theta3.
+                     outIkSols[i][2] = M_PI - theta3_psi;
+                     // Masking theta3 for CoppeliaSim(invert value for ang > 180).
+                     if (outIkSols[i][2] > M_PI)
+                         outIkSols[i][2] = outIkSols[i][2] - M_PI * 2;
+                     // Computing theta2.
+                     outIkSols[i][1] = atan2(-T_14(1, 3), -T_14(0, 3)) - asin((-a[2] * sin(outIkSols[i][2])) / P_14_xy);
+                     // Computing theta4.
+                      RobotTransform T_12 = getLinkTransformation(1, outIkSols[i][1]);
+                      RobotTransform T_23 = getLinkTransformation(2, outIkSols[i][2]);
+                      RobotTransform T_03 = T_01 * T_12 * T_23;
 
-                 RobotTransform T_36 = T_03.inverse() * T_06;
-                 RobotTransform T_34 = T_36 * T_46.inverse();
+                      RobotTransform T_36 = T_03.inverse() * T_06;
+                      RobotTransform T_34 = T_36 * T_46.inverse();
 
-                 outIkSols[i][3] = atan2(T_34(1, 0), T_34(0, 0));
-            }
-            else
-            {
-                // Computing theta3.
-                outIkSols[i][2] = M_PI + theta3_psi;
-                // Masking theta3 for CoppeliaSim(invert value for ang > 180).
-                if (outIkSols[i][2] > M_PI)
-                    outIkSols[i][2] = outIkSols[i][2] - M_PI *2;
-                // Computing theta2.
-                outIkSols[i][1] = atan2(-T_14(1, 3), -T_14(0, 3)) - asin(-a[2] * sin(outIkSols[i][2]) / P_14_xy);
-                // Computing theta4.
-                RobotTransform T_12 = getLinkTransformation(1, outIkSols[i][1]);
-                RobotTransform T_23 = getLinkTransformation(2, outIkSols[i][2]);
-                RobotTransform T_03 = T_01 * T_12 * T_23;
+                      outIkSols[i][3] = atan2(T_34(1, 0), T_34(0, 0));
+                 }
+                 else
+                 {
+                     // Computing theta3.
+                     outIkSols[i][2] = M_PI + theta3_psi;
+                     // Masking theta3 for CoppeliaSim(invert value for ang > 180).
+                     if (outIkSols[i][2] > M_PI)
+                         outIkSols[i][2] = outIkSols[i][2] - M_PI *2;
+                     // Computing theta2.
+                     outIkSols[i][1] = atan2(-T_14(1, 3), -T_14(0, 3)) - asin(-a[2] * sin(outIkSols[i][2]) / P_14_xy);
+                     // Computing theta4.
+                     RobotTransform T_12 = getLinkTransformation(1, outIkSols[i][1]);
+                     RobotTransform T_23 = getLinkTransformation(2, outIkSols[i][2]);
+                     RobotTransform T_03 = T_01 * T_12 * T_23;
 
-                RobotTransform T_36 = T_03.inverse() * T_06;
-                RobotTransform T_34 = T_36 * T_46.inverse();
+                     RobotTransform T_36 = T_03.inverse() * T_06;
+                     RobotTransform T_34 = T_36 * T_46.inverse();
 
-                outIkSols[i][3] = atan2(T_34(1, 0), T_34(0, 0));
-            }
+                     outIkSols[i][3] = atan2(T_34(1, 0), T_34(0, 0));
+                 }
+             }
+
         }
+
+        //keep joints closest to currents
+        float joints_min_diff = MAXFLOAT;
+        int index = -1;
         for (unsigned j = 0; j<m_numIkSol; j++)
         {
-            //only taking the first solution, can be improved
+
             if (valid_sol[j])
             {
+                float tmp = 0;
                 for (unsigned i = 0; i<6; i++)
                 {
-                    //only taking the first solution, can be improved
-                    joints[i] = outIkSols[j][i];
+
+                    tmp += abs(outIkSols[j][i]-joints[i]);
                 }
-                return true;
+                if (tmp < joints_min_diff)
+                {
+                    joints_min_diff = tmp;
+                    index = j;
+                }
             }
         }
-        std::cerr << "inverse model could not converge" << std::endl;
-        return false;
+        if (index > 0)
+        {
+            for (unsigned i = 0; i<6; i++)
+            {
+                joints[i] = outIkSols[index][i];
+            }
+            return true;
+        }
+        else return false;
+
     }
 };
 
