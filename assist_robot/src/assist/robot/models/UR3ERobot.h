@@ -74,6 +74,10 @@ public:
 
         double d[6];
         double a[6];
+        bool valid_sol[m_numIkSol];
+        for (int i = 0; i < m_numIkSol; i++ ){
+            valid_sol[i] = true;
+        }
         for (int i = 0; i < 6; i++ ){
             d[i] = UR3EModel::getOffset(i);
             a[i] = UR3EModel::getLength(i);
@@ -90,9 +94,11 @@ public:
         Rigid3d r2 = T_06.mult(r);
         Vector3 P05 = r2.getCenter();
         const float theta1_psi = atan2(P05[1], P05[0]);
-
+        float theta1_phi;
         // There are two possible solutions for theta1, that depend on whether the shoulder joint (joint 2) is left or right.
-        const float theta1_phi = acos( (d[3]) / (sqrt( pow(P05[1], 2) + pow(P05[0], 2) ) ) );
+        float cos_theta1_phi = ( (d[3]) / (sqrt( pow(P05[1], 2) + pow(P05[0], 2) ) ) );
+        if ( cos_theta1_phi <-1 || cos_theta1_phi >1 ) return false;
+        else  theta1_phi= acos( (d[3]) / (sqrt( pow(P05[1], 2) + pow(P05[0], 2) ) ) );
 
         for (int i = -4; i < int (m_numIkSol) - 4 ; i++)
         {
@@ -112,7 +118,10 @@ public:
 
             // Computing theta6.
             if (outIkSols[i][4] == 0 || outIkSols[i][4] == 2 * M_PI) // If theta5 is equal to zero.
+            {
                 outIkSols[i][5] = 0.0f; // Give arbitrary value to theta6
+                valid_sol[i] = false;
+            }
             else
             {
                 RobotTransform T_61 = T_16.inverse();
@@ -174,12 +183,21 @@ public:
                 outIkSols[i][3] = atan2(T_34(1, 0), T_34(0, 0));
             }
         }
-        for (unsigned i = 0; i<6; i++)
+        for (unsigned j = 0; j<m_numIkSol; j++)
         {
             //only taking the first solution, can be improved
-            joints[i] = outIkSols[0][i];
+            if (valid_sol[j])
+            {
+                for (unsigned i = 0; i<6; i++)
+                {
+                    //only taking the first solution, can be improved
+                    joints[i] = outIkSols[j][i];
+                }
+                return true;
+            }
         }
-        return true;
+        std::cerr << "inverse model could not converge" << std::endl;
+        return false;
     }
 };
 
