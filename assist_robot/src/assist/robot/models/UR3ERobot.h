@@ -196,12 +196,13 @@ public:
         //keep joints closest to currents
         float joints_min_diff = MAXFLOAT;
         int index = -1;
+        float tmp = 0;
         for (unsigned j = 0; j<m_numIkSol; j++)
         {
 
             if (valid_sol[j])
             {
-                float tmp = 0;
+                tmp = 0;
                 for (unsigned i = 0; i<6; i++)
                 {
 
