@@ -20,7 +20,7 @@ public:
     , d_pos_in_world(initLink(&d_pos_in_world,"pos_in_world", "2D image output"))
     {
         installTask("computeTransform", std::bind(&RobotToWorld::computeTransform,this,std::placeholders::_1))
-        .addRequirements(core::TaskRequirement_Connected::create({&d_pos_in_robot,&d_transform,&d_pos_in_world}))
+        .addRequirements(core::TaskRequirement_Connected::create({&d_pos_in_robot,&d_transform}))
         .addInputs(core::TaskInput_OnModification::create({&d_pos_in_robot,&d_transform}))
         .addInputs(core::TaskInput_OnTaskValidation::create())
         ;

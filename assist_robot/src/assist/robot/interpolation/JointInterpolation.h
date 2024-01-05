@@ -34,7 +34,7 @@ public:
     , d_interpolatedJoints(initLink(&d_interpolatedJoints, "interpolatedJoints", "Curretn joint inputed in the robot"))
 	{
         installTask("execute", std::bind(&JointInterpolation::execute,this,std::placeholders::_1))
-        .addRequirements(core::TaskRequirement_Connected::create({&d_targetJoints,&d_interpolatedJoints,&d_currJoints,&d_model}))
+        .addRequirements(core::TaskRequirement_Connected::create({&d_targetJoints,&d_currJoints,&d_model}))
         .addInputs(core::TaskInput_OnModification::create({&d_scheduler}))
         .addInputs(core::TaskInput_OnTaskValidation::create())
         ;

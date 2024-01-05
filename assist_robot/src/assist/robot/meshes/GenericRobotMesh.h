@@ -93,7 +93,7 @@ public:
         d_collection.invalidate();
 
         installTask("validation", std::bind(&GenericRobotMesh::validation,this,std::placeholders::_1))
-        .addRequirements(core::TaskRequirement_Connected::create({&d_model,&d_collection}))
+        .addRequirements(core::TaskRequirement_Connected::create({&d_model}))
         .addInputs(core::TaskInput_OnConnection::create({&d_meshes}))
         .addInputs(core::TaskInput_OnDisconnection::create({&d_meshes}))
         .addInputs(core::TaskInput_OnModification::create({&d_meshes}))
