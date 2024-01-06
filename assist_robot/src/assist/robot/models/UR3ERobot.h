@@ -75,7 +75,7 @@ public:
         double d[6];
         double a[6];
         bool valid_sol[m_numIkSol];
-        for (int i = 0; i < m_numIkSol; i++ ){
+        for (unsigned i = 0; i < m_numIkSol; i++ ){
             valid_sol[i] = true;
         }
         for (int i = 0; i < 6; i++ ){
