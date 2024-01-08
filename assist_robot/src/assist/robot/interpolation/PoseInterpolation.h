@@ -16,7 +16,7 @@ namespace assist::robot::interpolation {
 class PoseInterpolation : public core::TaskNode {
 public:
 
-	core::DataLinkIn<core::DataRTScheduler> d_scheduler;
+    SignalIn d_scheduler;
 	core::DataLinkIn<Rigid3d> d_targetPose;
     core::DataLinkIn<Rigid3d> d_currPos;
 	core::DataLinkOut<Rigid3d> d_interpolatedPose;

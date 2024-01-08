@@ -15,7 +15,7 @@ public:
     core::Params<double> d_radPerTicks;
     core::Params<bool> d_impactAllJoints;
 
-	core::DataLinkIn<core::DataRTScheduler> d_scheduler;
+    SignalIn d_scheduler;
     core::DataLinkIn<RobotJoints> d_currJoints;
     core::DataLinkIn<RobotJoints> d_targetJoints;
     core::DataLinkIn<RobotModel> d_model;
