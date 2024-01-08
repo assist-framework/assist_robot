@@ -33,7 +33,7 @@ public:
 	{
         installTask("execute", std::bind(&PoseInterpolation::execute,this,std::placeholders::_1))
         .addRequirements(core::TaskRequirement_Connected::create({&d_targetPose,&d_interpolatedPose,&d_currPos}))
-        .addInputs(core::TaskInput_OnModification::create({&d_scheduler}))
+        .addInputs(core::TaskInput_OnAnyEvent::create({&d_scheduler}))
         .addInputs(core::TaskInput_OnTaskValidation::create())
         ;
 
