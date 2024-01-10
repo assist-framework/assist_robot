@@ -55,6 +55,8 @@ struct UR3EModel {
     }
 
 
+
+
 };
 
 class UR3ERobotModel : public TInversibleRobot<UR3EModel> {
@@ -67,8 +69,7 @@ public:
         targetOrientation = q.getOrientation();
         targetPosition = q.getCenter();
 
-        static constexpr unsigned int m_numIkSol = 8;
-        static constexpr unsigned int m_numDoF = 6;
+
         float outIkSols[m_numIkSol][m_numDoF];
 
 
@@ -78,7 +79,7 @@ public:
         for (unsigned i = 0; i < m_numIkSol; i++ ){
             valid_sol[i] = true;
         }
-        for (int i = 0; i < 6; i++ ){
+        for (unsigned int i = 0; i < size(); i++ ){
             d[i] = UR3EModel::getOffset(i);
             a[i] = UR3EModel::getLength(i);
         }
@@ -193,7 +194,31 @@ public:
 
         }
 
-        //keep joints closest to currents
+        Rigid3d Floor(Vec3d(0,0,100), Quat(0,0,0,1));
+        LimitPlane(outIkSols, Floor, valid_sol);
+
+        int index = ChooseSolMinChange(outIkSols, valid_sol, joints);
+
+        if (index > 0)
+        {
+            for (unsigned i = 0; i<size(); i++)
+            {
+                joints[i] = outIkSols[index][i];
+            }
+            return true;
+        }
+        else return false;
+
+    }
+
+
+private:
+    static constexpr unsigned int m_numIkSol = 8;
+    static constexpr unsigned int m_numDoF = 6;
+
+     int ChooseSolMinChange(const float outIkSols[m_numIkSol][m_numDoF], const bool valid_sol[m_numIkSol], const RobotJoints PreviousJoints) const
+    {
+        // keep the solution with joints as close to previous joints as possible
         float joints_min_diff = MAXFLOAT;
         int index = -1;
         float tmp = 0;
@@ -203,10 +228,10 @@ public:
             if (valid_sol[j])
             {
                 tmp = 0;
-                for (unsigned i = 0; i<6; i++)
+                for (unsigned i = 0; i<size(); i++)
                 {
 
-                    tmp += abs(outIkSols[j][i]-joints[i]);
+                    tmp += abs(outIkSols[j][i]-PreviousJoints[i]);
                 }
                 if (tmp < joints_min_diff)
                 {
@@ -215,17 +240,47 @@ public:
                 }
             }
         }
-        if (index > 0)
-        {
-            for (unsigned i = 0; i<6; i++)
-            {
-                joints[i] = outIkSols[index][i];
-            }
-            return true;
-        }
-        else return false;
+
+        return index;
 
     }
+
+    void LimitPlane(const float outIkSols[m_numIkSol][m_numDoF], Rigid3d Plane, bool* valid_sol) const
+    {
+        // plane equation : 𝑎𝑥+𝑏𝑦+𝑐𝑧=𝑑
+        // n = {a,b,c} is a normal of the plane
+        // v = {x,y,z}
+        // 𝐧⋅𝐯>𝑑 if and only if 𝐯 is in same half-space as 𝐧
+        // 𝐧⋅𝐯=𝑑 if and only if 𝐯 is in the plane through 𝐩 with normal vector 𝐧.
+        // 𝐧⋅𝐯<𝑑 if and only if 𝐯 is in the opposite half-space from 𝐧.
+
+        Vec3d Zaxis(0,0,1);
+        Vec3d v = Plane.getCenter();
+        Vec3d n = Plane.getOrientation().quatVectMult(Zaxis).toEulerVector();
+        int d = n.dot(v);
+        Rigid T(Vector3(0,0,0), Quat(0,0,0,1));
+
+
+        for (unsigned j = 0; j<m_numIkSol; j++)
+        {
+
+            if (valid_sol[j])
+            {
+                T = Rigid(Vector3(0,0,0), Quat(0,0,0,1));
+
+                for (unsigned i = 0; i<size(); i++)
+                {
+
+                    T *= getLinkTransformation(i,outIkSols[j][i]);
+                    Vec3d pos = T.getCenter();
+                    if(n.dot(pos) < d) valid_sol[j] = false;
+                }
+
+            }
+        }
+    }
+
+
 };
 
 }
