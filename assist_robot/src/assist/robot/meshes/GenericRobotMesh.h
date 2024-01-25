@@ -89,7 +89,7 @@ public:
     GenericRobotMesh()
     : d_model(initLink(&d_model,"model", "2D image output"))
     , d_meshes(initLink(&d_meshes,"meshes", "2D image output"))
-    , d_collection(initData(&d_collection, RobotListMeshCollection(this), "collection", "2D image output")) {
+    , d_collection(initParams(&d_collection, RobotListMeshCollection(this), "collection", "2D image output")) {
         d_collection.invalidate();
 
         installTask("validation", std::bind(&GenericRobotMesh::validation,this,std::placeholders::_1))
