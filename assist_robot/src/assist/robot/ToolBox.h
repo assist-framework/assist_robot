@@ -331,9 +331,13 @@ namespace assist::robot {
 	template<class MODEL>
     Rigid directModel(const RobotJoints & q)
 	{
-		Rigid T = Rigid(Vector3(0,0,0), Quat(0,0,0,1));
-		for (unsigned i = 0; i < MODEL::size(); i++)
-			T *= getLinkTransformation<MODEL>(i,q[i]);
+        Rigid T = Rigid(Vector3(0,0,0), Quat(0,0,0,1));
+        if(q.size() == MODEL::size())
+        {
+            for (unsigned i = 0; i < MODEL::size(); i++)
+                T *= getLinkTransformation<MODEL>(i,q[i]);
+        }
+
 		return T;
 	}
 

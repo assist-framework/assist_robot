@@ -2,6 +2,7 @@
 #include <assist/core/model/Base.h>
 #include <assist/core/model/links/Params.h>
 #include <assist/core/ObjectFactory.h>
+#include <assist/core/factory/TypeConvFactory.h>
 
 namespace assist::robot {
 
@@ -72,4 +73,29 @@ int DataRobotClass = assist::core::RegisterObject("DataRobotClass")
 .add_data<RobotJoints>()
 .add_data<transform::RobotTransform>();
 
+int conv = assist::core::TypeConvFactory::RegisterConversion("")
+.add<std::vector<double>,RobotJoints>([](const std::vector<double> *res,RobotJoints *data){
+    //the joint order in ur_driver is strange
+    data->resize(res->size());
+    if(res->size()>1)
+    {
+        (*data)[0] = (*res)[res->size()-1];
+        for (unsigned i=1; i< res->size(); i++){
+            (*data)[i] = (*res)[i-1];
+        }
+    }})
+
+.add<RobotJoints,std::vector<double>>([](const RobotJoints *res, std::vector<double> *data){
+
+    data->resize(res->size());
+
+    for (unsigned i=0; i< res->size(); i++)
+    {
+        (*data)[i] = (*res)[i];
+    }
+});
+
+
 }
+
+
