@@ -38,7 +38,7 @@ public:
     virtual void execute(core::TaskEvent *)
 	{
         unsigned size = d_trajectory.getValue().size();
-        if(m_index >= 0 && m_index <size && !m_ended)
+        if(m_index <size && !m_ended)
         {
             d_interpolatedPose.setValue(d_trajectory.getValue()[m_index]);
         }
