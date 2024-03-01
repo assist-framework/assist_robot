@@ -12,7 +12,7 @@ class DirectModel : public core::TaskNode {
 public:
     core::DataLinkOut<Rigid> d_eefPose;
     core::DataLinkIn<RobotJoints> d_joints;
-    core::DataLinkInOut<RobotModel> d_robot;
+    core::DataLinkIn<RobotModel> d_robot;
 
 	DirectModel()
 	: d_eefPose (initLink(&d_eefPose,"eefPose", "Volumic image input"))
