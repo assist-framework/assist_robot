@@ -16,7 +16,7 @@ namespace assist::robot::interpolation {
 class TrajectoryInterpolation : public core::TaskNode {
 public:
 
-    SignalIn d_signal;
+    SignalIn<core::RTEvent> d_signal;
     core::DataLinkIn<std::vector<Rigid3d>> d_trajectory;
 	core::DataLinkOut<Rigid3d> d_interpolatedPose;
     Params<bool> p_backAndForth;
