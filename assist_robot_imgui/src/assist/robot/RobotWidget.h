@@ -13,14 +13,14 @@
 
 namespace assist::robot {
 
-class RobotTransformWidget : public visual::WidgetData {
+class RobotTransformWidget : public visual::WidgetData<RobotTransform> {
 public:
 
     RobotTransformWidget(core::BaseDataContainer::WPtr d)
-    : WidgetData(d) {}
+    : WidgetData<RobotTransform>(d) {}
 
     void draw(float /*w*/, float /*h*/) {
-        const RobotTransform * d = getValue<RobotTransform>();
+        const RobotTransform * d = this->getValue();
         if (!d) return;
 
         const RobotTransform & data = *d;
@@ -64,7 +64,7 @@ public:
     }
 
     void update_scale(double scale) {
-        if (auto data = beginEdit<RobotTransform>()) {
+        if (auto data = this->beginEdit()) {
             (*data)[3][3] = scale;
             endEdit();
         }
@@ -72,7 +72,7 @@ public:
 
 
     void update_translation(Vec3f tr) {
-        if (auto data = beginEdit<RobotTransform>()) {
+        if (auto data = this->beginEdit()) {
             (*data)[0][3] = tr[0];
             (*data)[1][3] = tr[1];
             (*data)[2][3] = tr[2];
@@ -81,7 +81,7 @@ public:
     }
 
     void update_rotation(Vec3f euler) {
-        if (auto data = beginEdit<RobotTransform>()) {
+        if (auto data = this->beginEdit()) {
             auto q = Quatd::fromEuler(euler[0]*M_PI/180.0,
                                       euler[1]*M_PI/180.0,
                                       euler[2]*M_PI/180.0);
@@ -92,30 +92,30 @@ public:
                     (*data)[i][j] = mat[i][j];
                 }
             }
-            endEdit();
+            this->endEdit();
         }
     }
 };
 
 
 
-class RobotJointsWidget : public visual::WidgetData {
+class RobotJointsWidget : public visual::WidgetData<RobotJoints> {
 public:
 
     RobotJointsWidget(core::BaseDataContainer::WPtr d)
-    : WidgetData(d) {}
+    : WidgetData<RobotJoints>(d) {}
 
     void draw(float /*w*/, float /*h*/) {
-        const RobotJoints * d = getValue<RobotJoints>();
+        const RobotJoints * d = getValue();
         if (!d) return;
 
         const RobotJoints & data = *d;
 
         int size = data.size();
         if (ImGui::InputInt("size", &size)) {
-            if (RobotJoints * joints = beginEdit<RobotJoints>()) {
+            if (RobotJoints * joints = this->beginEdit()) {
                 joints->resize(size);
-                endEdit();
+                this->endEdit();
             }
         }
 
@@ -125,9 +125,9 @@ public:
             float v = data[i];
             m_name[i] = std::string("Joint") + std::to_string(i);
             if (ImGui::SliderFloat(m_name[i].c_str(), &v, -M_PI,M_PI)) {
-                if (auto joints = beginEdit<RobotJoints>()) {
+                if (auto joints = this->beginEdit()) {
                     (*joints)[i] = v;
-                    endEdit();
+                    this->endEdit();
                 }
             }
         }

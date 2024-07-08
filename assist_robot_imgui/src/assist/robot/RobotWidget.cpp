@@ -5,8 +5,8 @@
 namespace assist::robot {
 
 int robotWidgetCLASS = assist::visual::WidgetFactory::RegisterClass()
-.add_widget<RobotTransform,RobotTransformWidget>()
-.add_widget<RobotJoints,RobotJointsWidget>();
+.add_data_widget<RobotTransform,RobotTransformWidget>()
+.add_data_widget<RobotJoints,RobotJointsWidget>();
 
 }
 
