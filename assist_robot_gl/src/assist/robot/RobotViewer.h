@@ -35,7 +35,7 @@ public:
     , d_emissive(initParams(&d_emissive,Vec4f(0.1f,0.1f,0.1f,1.0f), "emissive","emissive mtl"))
     , d_shininess(initParams(&d_shininess,45.0f, "shininess","shininess mtl")) {
 //		computeNormals();
-	}
+    }
 
 //    void internalBBox(gl::BoundingBox & res, unsigned meshId, const Rigid & M1) {
 //        const double * X = MODEL_MESH::getMeshPositions(meshId);
@@ -66,7 +66,7 @@ public:
 //        glPushAttrib(GL_ALL_ATTRIB_BITS);
 
 
-        glColorMaterial(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE);
+//        glColorMaterial(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE);
 
 //		glShadeModel(GL_SMOOTH);
 //		glEnable(GL_NORMALIZE);
@@ -90,7 +90,7 @@ public:
 //        assist::gl::DrawTool::resetMaterial();
 
         glEnable(GL_LIGHTING);
-        glLightModeli(GL_LIGHT_MODEL_TWO_SIDE, GL_TRUE);
+//        glLightModeli(GL_LIGHT_MODEL_TWO_SIDE, GL_TRUE);
 //        glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
 
         Vec4f ambient = d_ambient.getValue();
@@ -115,8 +115,8 @@ public:
 //        glDepthMask(GL_TRUE);
 //        glDepthFunc(GL_LEQUAL);
 
-        glEnableClientState(GL_VERTEX_ARRAY);
-        glEnableClientState(GL_NORMAL_ARRAY);
+//        glEnableClientState(GL_VERTEX_ARRAY);
+//        glEnableClientState(GL_NORMAL_ARRAY);
 
         for (unsigned i=0;i<object->mesh_size();i++) {
             const std::vector<Vec3d> & positions = object->getPosition(i);
@@ -144,8 +144,8 @@ public:
 //            }
         }
 
-        glDisableClientState(GL_VERTEX_ARRAY);
-        glDisableClientState(GL_NORMAL_ARRAY);
+//        glDisableClientState(GL_VERTEX_ARRAY);
+//        glDisableClientState(GL_NORMAL_ARRAY);
 //        glDisable(GL_LIGHTING);
 //        assist::gl::DrawTool::resetMaterial();
 
