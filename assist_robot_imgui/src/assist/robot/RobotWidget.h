@@ -13,11 +13,11 @@
 
 namespace assist::robot {
 
-class RobotTransformWidget : public visual::WidgetData<RobotTransform> {
+class RobotTransformWidget : public visual::TBaseWidgetData<RobotTransform> {
 public:
 
-    RobotTransformWidget(core::BaseDataContainer::WPtr d)
-    : WidgetData<RobotTransform>(d) {}
+    RobotTransformWidget(core::Base::SPtr d)
+    : TBaseWidgetData<RobotTransform>(d) {}
 
     void draw(float /*w*/, float /*h*/) {
         const RobotTransform * d = this->getValue();
@@ -99,11 +99,11 @@ public:
 
 
 
-class RobotJointsWidget : public visual::WidgetData<RobotJoints> {
+class RobotJointsWidget : public visual::TBaseWidgetData<RobotJoints> {
 public:
 
-    RobotJointsWidget(core::BaseDataContainer::WPtr d)
-    : WidgetData<RobotJoints>(d) {}
+    RobotJointsWidget(core::Base::SPtr d)
+    : TBaseWidgetData<RobotJoints>(d) {}
 
     void draw(float /*w*/, float /*h*/) {
         const RobotJoints * d = getValue();
