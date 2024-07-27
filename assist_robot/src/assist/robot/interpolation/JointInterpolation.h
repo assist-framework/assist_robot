@@ -25,7 +25,7 @@ public:
     JointInterpolation()
     : d_radPerTicks(initParams(&d_radPerTicks, 0.1, "radPerTicks", "Norm of the dq made for each tick"))
     , d_impactAllJoints(initParams(&d_impactAllJoints,true, "impactAllJoints", "Norm of the dq made for each tick"))
-    , d_scheduler(initLink(&d_scheduler, "scheduler", "Scheduler"))
+    , d_scheduler(initSignal(&d_scheduler, "scheduler", "Scheduler"))
     , d_currJoints(initLink(&d_currJoints, "currJoints", "Target Joints"))
     , d_targetJoints(initLink(&d_targetJoints, "targetJoints", "Target Joints"))
     , d_model(initLink(&d_model, "model", "model of the robot"))
@@ -33,7 +33,7 @@ public:
 	{
         installTask("execute", std::bind(&JointInterpolation::execute,this,std::placeholders::_1))
         .addRequirements(core::TaskRequirement_Connected::create({&d_targetJoints,&d_currJoints,&d_model}))
-        .addInputs(core::TaskInput_OnAnyEvent::create({&d_scheduler}))
+        .addInputs(core::TaskInput_OnSignal::create({&d_scheduler}))
         .addInputs(core::TaskInput_OnTaskValidation::create())
         ;
 

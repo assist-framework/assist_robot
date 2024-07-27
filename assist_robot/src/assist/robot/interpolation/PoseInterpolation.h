@@ -24,7 +24,7 @@ public:
 	core::Params<double> d_radPerSec;
 
     PoseInterpolation()
-    : d_scheduler(initLink(&d_scheduler, "scheduler", "Scheduler"))
+    : d_scheduler(initSignal(&d_scheduler, "scheduler", "Scheduler"))
     , d_targetPose(initLink(&d_targetPose, "targetPose", "Target Joints"))
     , d_currPos(initLink(&d_currPos, "currPos", "Robot on which the joint interpolation is made"))
     , d_interpolatedPose(initLink(&d_interpolatedPose, "interpolatedPose", "Curretn joint inputed in the robot"))
@@ -33,7 +33,7 @@ public:
 	{
         installTask("execute", std::bind(&PoseInterpolation::execute,this,std::placeholders::_1))
         .addRequirements(core::TaskRequirement_Connected::create({&d_targetPose,&d_interpolatedPose,&d_currPos}))
-        .addInputs(core::TaskInput_OnAnyEvent::create({&d_scheduler}))
+        .addInputs(core::TaskInput_OnSignal::create({&d_scheduler}))
         .addInputs(core::TaskInput_OnTaskValidation::create())
         ;
 

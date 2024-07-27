@@ -22,14 +22,14 @@ public:
     Params<bool> p_backAndForth;
 
     TrajectoryInterpolation()
-    : d_signal(initLink(&d_signal, "scheduler", "Scheduler"))
+    : d_signal(initSignal(&d_signal, "scheduler", "Scheduler"))
     , d_trajectory(initLink(&d_trajectory, "trajectory", "Target trajectory"))
     , d_interpolatedPose(initLink(&d_interpolatedPose, "interpolatedPose", "Current joint inputed in the robot"))
     , p_backAndForth(initParams(&p_backAndForth,false, "goBackAndForth", "the needle will go back and forth along the trajectory"))
     {
         installTask("execute", std::bind(&TrajectoryInterpolation::execute,this,std::placeholders::_1))
         .addRequirements(core::TaskRequirement_Connected::create({&d_trajectory,&d_interpolatedPose}))
-        .addInputs(core::TaskInput_OnAnyEvent::create({&d_signal}))
+        .addInputs(core::TaskInput_OnSignal::create({&d_signal}))
         .addInputs(core::TaskInput_OnTaskValidation::create())
         ;
 
