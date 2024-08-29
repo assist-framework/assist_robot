@@ -1,3 +1,4 @@
 add_assist_plugin(robot/assist_robot/assist_robot)
 add_assist_plugin(robot/assist_robot/assist_robot_gl)
 add_assist_plugin(robot/assist_robot/assist_robot_imgui)
+#add_ros2_plugin(robot/assist_robot/assist_robot_ur)
