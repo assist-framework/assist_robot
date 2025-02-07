@@ -1,6 +1,6 @@
 #pragma once
 
-#include <assist/core/model/TaskNode.h>
+#include <assist/core/model/nodes/TaskNode.h>
 #include <assist/robot/RobotModel.h>
 #include <assist/core/type/Mat.h>
 #include <assist/core/model/TaskPolicy.h>

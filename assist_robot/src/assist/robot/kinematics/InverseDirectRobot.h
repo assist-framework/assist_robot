@@ -3,7 +3,7 @@
 #include <Eigen/Core>
 #include <Eigen/Dense>
 #include <Eigen/Geometry>
-#include <assist/core/model/TaskNode.h>
+#include <assist/core/model/nodes/TaskNode.h>
 #include <assist/core/type/Vec.h>
 #include <assist/robot/RobotModel.h>
 #include <assist/core/model/TaskPolicy.h>

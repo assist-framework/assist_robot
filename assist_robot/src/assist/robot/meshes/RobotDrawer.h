@@ -1,7 +1,7 @@
 #pragma once
 
 #include <assist/core/model/Base.h>
-#include <assist/core/model/TaskNode.h>
+#include <assist/core/model/nodes/TaskNode.h>
 #include <assist/core/type/RigidTypes.h>
 #include <assist/core/Context.h>
 #include <assist/robot/RobotModel.h>
