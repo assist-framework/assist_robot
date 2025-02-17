@@ -25,8 +25,8 @@ public:
     : d_targetJoints(initLink(&d_targetJoints, "targetJoints", "Target Joints"))
     , d_targetPose(initLink(&d_targetPose, "targetPose", "Target Joints"))
     , d_robot(initLink(&d_robot, "robot", "Robot on which the joint interpolation is made"))
-    , d_currentJoints(initData(&d_currentJoints, "currentJoints", "Target Joints"))
-    , d_currentPos(initData(&d_currentPos, "currentPos", "Target Joints"))
+    , d_currentJoints(initDataOut(&d_currentJoints, "currentJoints", "Target Joints"))
+    , d_currentPos(initDataOut(&d_currentPos, "currentPos", "Target Joints"))
 	{
         installTask("Joint update", std::bind(&VirtualDriver::jointUpdate,this,std::placeholders::_1))
         .addRequirements(core::TaskRequirement_Connected::create({&d_robot,&d_targetJoints}))

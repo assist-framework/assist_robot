@@ -89,7 +89,7 @@ public:
     GenericRobotMesh()
     : d_model(initLink(&d_model,"model", "2D image output"))
     , d_meshes(initLink(&d_meshes,"meshes", "2D image output"))
-    , d_collection(initParams(&d_collection, RobotListMeshCollection(this), "collection", "2D image output")) {
+    , d_collection(initDataOut(&d_collection, RobotListMeshCollection(this), "collection", "2D image output")) {
         d_collection.invalidate();
 
         installTask("validation", std::bind(&GenericRobotMesh::validation,this,std::placeholders::_1))
@@ -157,7 +157,7 @@ public:
     ObjRobotMesh()
     : d_id(initParams(&d_id,"jointid", "2D image output"))
     , d_filename(initParams(&d_filename, "filename", "2D image output"))
-    , d_robot(initData(&d_robot, ObjRobotMeshData(this), "robot", "2D image output"))
+    , d_robot(initDataOut(&d_robot, ObjRobotMeshData(this), "robot", "2D image output"))
     {
         installTask("changeId", std::bind(&ObjRobotMesh::idChange,this,std::placeholders::_1))
         .addInputs(core::TaskInput_OnModification::create({&d_id}));

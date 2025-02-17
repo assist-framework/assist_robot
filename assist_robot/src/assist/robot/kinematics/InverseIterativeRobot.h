@@ -47,7 +47,7 @@ public:
     , d_model(initLink(&d_model, "model", "Link to the model"))
     , d_targetPos(initLink(&d_targetPos, "targetPos", "Input target position"))
 
-    , d_outJoint(initData(&d_outJoint, "outJoint", "Joint Dofs")) {
+    , d_outJoint(initDataOut(&d_outJoint, "outJoint", "Joint Dofs")) {
         installTask("install", [this](core::TaskEvent*) {
             RobotJoints & joints = d_outJoint.beginEdit();
             joints.resize(d_model.getValue().size()-1);

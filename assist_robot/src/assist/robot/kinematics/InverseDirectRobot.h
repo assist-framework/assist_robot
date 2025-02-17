@@ -24,7 +24,7 @@ public:
     , d_inPos(initLink(&d_inPos, "targetPos", "Input target position"))
     , d_currentJoints(initLink(&d_currentJoints, "currentJoints", "currentJoints"))
 
-    , d_outJoint(initData(&d_outJoint, "outJoint", "Joint Dofs")) {
+    , d_outJoint(initDataOut(&d_outJoint, "outJoint", "Joint Dofs")) {
         installTask("computeInversKinematics", std::bind(&InverseDirectRobot::inverseKinematics,this,std::placeholders::_1))
         .addRequirements(core::TaskRequirement_Connected::create({&d_inModel,&d_inPos}))
         .addInputs(core::TaskInput_OnTaskValidation::create())

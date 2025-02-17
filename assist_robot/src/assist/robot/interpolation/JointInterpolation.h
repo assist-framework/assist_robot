@@ -29,7 +29,7 @@ public:
     , d_currJoints(initLink(&d_currJoints, "currJoints", "Target Joints"))
     , d_targetJoints(initLink(&d_targetJoints, "targetJoints", "Target Joints"))
     , d_model(initLink(&d_model, "model", "model of the robot"))
-    , d_interpolatedJoints(initParams(&d_interpolatedJoints, "interpolatedJoints", "Curretn joint inputed in the robot"))
+    , d_interpolatedJoints(initDataOut(&d_interpolatedJoints, "interpolatedJoints", "Curretn joint inputed in the robot"))
 	{
         installTask("execute", std::bind(&JointInterpolation::execute,this,std::placeholders::_1))
         .addRequirements(core::TaskRequirement_Connected::create({&d_targetJoints,&d_currJoints,&d_model}))
