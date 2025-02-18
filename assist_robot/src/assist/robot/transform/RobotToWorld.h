@@ -17,7 +17,7 @@ public:
     RobotToWorld()
     : d_pos_in_robot (initLink(&d_pos_in_robot,"pos_in_robot", "Volumic image input"))
     , d_transform(initLink(&d_transform,"transform", "2D image output"))
-    , d_pos_in_world(initParams(&d_pos_in_world,"pos_in_world", "2D image output"))
+    , d_pos_in_world(initDataOut(&d_pos_in_world,"pos_in_world", "2D image output"))
     {
         installTask("computeTransform", std::bind(&RobotToWorld::computeTransform,this,std::placeholders::_1))
         .addRequirements(core::TaskRequirement_Connected::create({&d_pos_in_robot,&d_transform}))

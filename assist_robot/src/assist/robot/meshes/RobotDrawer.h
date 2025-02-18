@@ -105,13 +105,13 @@ public:
 
     void uninstall(core::TaskEvent * ) {
         for (unsigned i=0;i<m_out_position.size();i++) {
-            unregisterParameter(m_out_position[i]);
+            unregisterDataOut(m_out_position[i]);
             delete m_out_position[i];
         }
         m_out_position.clear();
 
         for (unsigned i=0;i<m_out_triangles.size();i++) {
-            unregisterParameter(m_out_triangles[i]);
+            unregisterDataOut(m_out_triangles[i]);
             delete m_out_triangles[i];
         }
         m_out_triangles.clear();

@@ -22,18 +22,18 @@ public:
 
 //    typedef core::Vec<6,bool> TargetDof;
 
-    Params<Vec4f> d_ambient;
-    Params<Vec4f> d_diffuse;
-    Params<Vec4f> d_specular;
-    Params<Vec4f> d_emissive;
-    Params<float> d_shininess;
+    Data<Vec4f> d_ambient;
+    Data<Vec4f> d_diffuse;
+    Data<Vec4f> d_specular;
+    Data<Vec4f> d_emissive;
+    Data<float> d_shininess;
 
     RobotViewer()
-    : d_ambient(initParams(&d_ambient,Vec4f(0.1f,0.1f,0.1f,1.0f), "ambient","ambiant mtl"))
-    , d_diffuse(initParams(&d_diffuse,Vec4f(0.8f,0.8f,0.8f,1.0f), "diffuse","diffuse mtl"))
-    , d_specular(initParams(&d_specular,Vec4f(0.1f,0.1f,0.1f,1.0f), "specular","specular mtl"))
-    , d_emissive(initParams(&d_emissive,Vec4f(0.1f,0.1f,0.1f,1.0f), "emissive","emissive mtl"))
-    , d_shininess(initParams(&d_shininess,45.0f, "shininess","shininess mtl")) {
+    : d_ambient(initData(&d_ambient,Vec4f(0.1f,0.1f,0.1f,1.0f), "ambient","ambiant mtl"))
+    , d_diffuse(initData(&d_diffuse,Vec4f(0.8f,0.8f,0.8f,1.0f), "diffuse","diffuse mtl"))
+    , d_specular(initData(&d_specular,Vec4f(0.1f,0.1f,0.1f,1.0f), "specular","specular mtl"))
+    , d_emissive(initData(&d_emissive,Vec4f(0.1f,0.1f,0.1f,1.0f), "emissive","emissive mtl"))
+    , d_shininess(initData(&d_shininess,45.0f, "shininess","shininess mtl")) {
 //		computeNormals();
     }
 
