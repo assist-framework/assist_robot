@@ -159,18 +159,15 @@ public:
     , d_filename(initParams(&d_filename, "filename", "2D image output"))
     , d_robot(initDataOut(&d_robot, ObjRobotMeshData(this), "robot", "2D image output"))
     {
-        installTask("changeId", std::bind(&ObjRobotMesh::idChange,this,std::placeholders::_1))
-        .addInputs(core::TaskInput_OnModification::create({&d_id}));
-
-        installTask("load", std::bind(&ObjRobotMesh::load,this,std::placeholders::_1))
-        .addInputs(core::TaskInput_OnModification::create({&d_filename}));
+        d_id.addCallback([=](){ idChange(); });
+        d_filename.addCallback([=](){ load(); });
     }
 
-    void load(core::TaskEvent *) {
+    void load() {
         std::cout << "LOAD FILENAME" << d_filename.getValue() << std::endl;
     }
 
-    void idChange(core::TaskEvent * ) {
+    void idChange() {
 //        d_robot.beginEdit();
 //        d_robot.endEdit();
         d_robot.signal_modification.notify_event(&d_robot); // send event notification;
