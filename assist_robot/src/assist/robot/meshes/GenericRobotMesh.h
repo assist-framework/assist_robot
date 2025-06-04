@@ -159,8 +159,8 @@ public:
     , d_filename(initParams(&d_filename, "filename", "2D image output"))
     , d_robot(initDataOut(&d_robot, ObjRobotMeshData(this), "robot", "2D image output"))
     {
-        d_id.addCallback([=](){ idChange(); });
-        d_filename.addCallback([=](){ load(); });
+        d_id.addCallback(this,[this](){ idChange(); });
+        d_filename.addCallback(this,[this](){ load(); });
     }
 
     void load() {
