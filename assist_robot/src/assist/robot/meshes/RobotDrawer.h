@@ -59,14 +59,12 @@ public:
             std::string name = std::string("pos") + std::to_string(i);
             DataOut<std::vector<Vec3d> > * data = new DataOut<std::vector<Vec3d> >(initDataOut(data,name.c_str(),"list of Position"));
             m_out_position.push_back(data);
-            registerDataOut(m_out_position[i]->createShared());
         }
 
         for (unsigned i=m_out_triangles.size();i<d_meshes.getValue().size();i++) {
             std::string name = std::string("tri") + std::to_string(i);
             DataOut<std::vector<Vec3u> > * data = new DataOut<std::vector<Vec3u> >(initDataOut(data,name.c_str(),"list of Triangles"));
             m_out_triangles.push_back(data);
-            registerDataOut(m_out_triangles[i]->createShared());
         }
     }
 
@@ -103,13 +101,11 @@ public:
 
     void uninstall(core::TaskEvent * ) {
         for (unsigned i=0;i<m_out_position.size();i++) {
-            unregisterDataOut(m_out_position[i]);
             delete m_out_position[i];
         }
         m_out_position.clear();
 
         for (unsigned i=0;i<m_out_triangles.size();i++) {
-            unregisterDataOut(m_out_triangles[i]);
             delete m_out_triangles[i];
         }
         m_out_triangles.clear();
