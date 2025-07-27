@@ -78,6 +78,17 @@ public:
             return 0;
         }
 
+        bool operator<<(core::DataEvent_Validity * ev) {
+            GenericRobotMesh * owner = (GenericRobotMesh*) ev->getOwner();
+            if (!owner->d_model.isConnected()) return false;
+
+            for (unsigned i=0;i<owner->d_meshes.size();i++) {
+                if (! owner->d_meshes.getValue(i).index()) return false;
+            }
+
+            return true;
+        }
+
     private:
         GenericRobotMesh * m_container;
     };
@@ -90,31 +101,13 @@ public:
     : d_model(initLink(&d_model,"model", "2D image output"))
     , d_meshes(initLink(&d_meshes,"meshes", "2D image output"))
     , d_collection(initDataOut(&d_collection, RobotListMeshCollection(this), "collection", "2D image output")) {
-        d_collection.invalidate();
-
-        installTask("validation", std::bind(&GenericRobotMesh::validation,this,std::placeholders::_1))
-        .addRequirements(core::TaskRequirement_Connected::create({&d_model}))
-        .addInputs(core::TaskInput_OnConnection::create({&d_meshes}))
-        .addInputs(core::TaskInput_OnDisconnection::create({&d_meshes}))
-        .addInputs(core::TaskInput_OnModification::create({&d_meshes}))
-        .addInputs(core::TaskInput_OnTaskValidation::create())
-        ;
-    }
-
-    void validation(core::TaskEvent * ) {
-        std::vector<bool> valid(d_model.getValue().size()+1,false);
-        for (unsigned i=0;i<d_meshes.size();i++) {
-            valid[d_meshes.getValue(i).index()] = true;
-        }
-
-        for (unsigned i=0;i<valid.size();i++) {
-            if (!valid[i]) {
-                d_collection.invalidate();
-                return;
-            }
-        }
-
-        d_collection.validate();
+        // installTask("validation", std::bind(&GenericRobotMesh::validation,this,std::placeholders::_1))
+        // .addRequirements(core::TaskRequirement_Connected::create({&d_model}))
+        // .addInputs(core::TaskInput_OnConnection::create({&d_meshes,&d_model}))
+        // .addInputs(core::TaskInput_OnDisconnection::create({&d_meshes,&d_model}))
+        // .addInputs(core::TaskInput_OnModification::create({&d_meshes,&d_model}))
+        // // .addInputs(core::TaskInput_OnTaskValidation::create())
+        // ;
     }
 };
 
