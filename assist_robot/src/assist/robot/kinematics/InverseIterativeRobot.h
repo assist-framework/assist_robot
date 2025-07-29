@@ -66,7 +66,7 @@ public:
         ;
 
 //        c_joint.addInput(&d_inPosition);
-//        c_joint.addCallback(std::bind(&InverseRobot::updateJoints,this));
+//        c_joint.signal_modification.add_callback(std::bind(&InverseRobot::updateJoints,this));
 
     }
 

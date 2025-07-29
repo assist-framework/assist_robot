@@ -152,8 +152,8 @@ public:
     , d_filename(initParams(&d_filename, "filename", "2D image output"))
     , d_robot(initDataOut(&d_robot, ObjRobotMeshData(this), "robot", "2D image output"))
     {
-        d_id.addCallback([this](){ idChange(); });
-        d_filename.addCallback([this](){ load(); });
+        d_id.signal_modification.add_callback([this](core::TaskEvent_Modification*){ idChange(); });
+        d_filename.signal_modification.add_callback([this](core::TaskEvent_Modification*){ load(); });
     }
 
     void load() {
@@ -163,7 +163,7 @@ public:
     void idChange() {
 //        d_robot.beginEdit();
 //        d_robot.endEdit();
-        d_robot.signal_modification.notify_event(&d_robot); // send event notification;
+        d_robot.signal_modification.notify(&d_robot); // send event notification;
     }
 };
 
