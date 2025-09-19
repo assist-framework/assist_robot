@@ -163,7 +163,7 @@ public:
     void idChange() {
 //        d_robot.beginEdit();
 //        d_robot.endEdit();
-        d_robot.signal_modification.notify(&d_robot); // send event notification;
+        d_robot.signal_modification.notify_event(&d_robot); // send event notification;
     }
 };
 
