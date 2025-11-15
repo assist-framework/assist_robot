@@ -69,9 +69,21 @@ public:
     }
 };
 
-int DataRobotClass = assist::core::RegisterObject("DataRobotClass")
-.add_data<RobotJoints>()
-.add_data<transform::RobotTransform>();
+int DataRobotClass = assist::core::RegisterObject()
+.add_data<RobotJoints>(R"(* The `RobotJoints` class is a specialized container for representing a
+     * robot's joint configuration, inheriting from `Eigen::VectorXd`. It provides
+     * convenient initialization from an Eigen vector, as well as input/output
+     * streaming operators for reading from and writing to text streams. This allows
+     * joint configurations to be easily serialized, deserialized, and used within
+     * numerical computations and robotic control algorithms.)")
+.add_data<transform::RobotTransform>(R"(* The `RobotTransform` class represents a 4x4 homogeneous transformation matrix,
+     * used for encoding both rotation and translation in 3D space. It provides
+     * constructors from another matrix or a `Rigid3d` pose, and supports operations
+     * such as multiplication with `Rigid3d` objects, inverse transformations, and
+     * application of additional transformations. The class also allows setting and
+     * retrieving position, orientation, and scale components, transforming points,
+     * and streaming the matrix to and from text streams. This is essential for
+     * robotic kinematics, coordinate frame conversions, and spatial computations.)");
 
 int conv = assist::core::TypeConvFactory::RegisterConversion("")
 .add<std::vector<double>,RobotJoints>([](const std::vector<double> *res,RobotJoints *data){

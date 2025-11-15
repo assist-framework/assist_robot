@@ -1,40 +1,46 @@
 #pragma once
 
-#include <assist/core/model/nodes/TaskNode.h>
+#include <assist/core/model/nodes/SimpleTaskNode.h>
 #include <assist/robot/RobotModel.h>
-#include <assist/core/model/TaskPolicy.h>
+#include <assist/core/model/tasks/TaskRequirements.h>
 
 namespace assist::robot::transform {
 
-class Converter : public core::TaskNode {
+class Converter
+    : public core::SimpleTaskNode
+    , public core::TaskRequirement<core::TaskRequirement_Connected>
+    , public core::TaskInput<core::TaskInput_OnModification, core::TaskInput_OnTaskValidation>
+{
 public:
-
     core::DataLinkIn<Rigid> d_pos_to_convert;
     core::DataLinkOut<Rigid> d_pos_converted;
     core::Params<bool> d_convertMilimeterToMeter;
 
     Converter()
-    : d_pos_to_convert(initLink(&d_pos_to_convert,"pos_to_convert", "Pose to be converted"))
-    , d_pos_converted(initLink(&d_pos_converted,"pos_converted", "Converted pose"))
-    , d_convertMilimeterToMeter(initParams(&d_convertMilimeterToMeter,"convert_mm_to_m", "Convert from mm to m?"))
+        : d_pos_to_convert(_init("pos_to_convert", "Pose to be converted"))
+        , d_pos_converted(_init("pos_converted", "Converted pose"))
+        , d_convertMilimeterToMeter(_init("convert_mm_to_m", "Convert from millimeters to meters if true"))
     {
-        installTask("convert", std::bind(&Converter::convert,this,std::placeholders::_1))
-        .addRequirements(core::TaskRequirement_Connected::create({&d_pos_to_convert,&d_pos_converted}))
-        .addInputs(core::TaskInput_OnModification::create({&d_pos_to_convert}))
-        .addInputs(core::TaskInput_OnTaskValidation::create())
-        ;
+        addRequirementsConnected({&d_pos_to_convert, &d_pos_converted});
     }
-    void convert(core::TaskEvent *) {
+
+protected:
+    void on_modification(core::TaskEvent_Modification *) override {
+        convert();
+    }
+
+    void on_validation(core::TaskEvent_TaskValidation *) override {
+        convert();
+    }
+
+private:
+    void convert() {
         Rigid pos = d_pos_to_convert.getValue();
-        Rigid posConverted;
         if (d_convertMilimeterToMeter.getValue())
-            d_pos_converted.setValue(Rigid(pos.getCenter() / 1000, pos.getOrientation()));
+            d_pos_converted.setValue(Rigid(pos.getCenter() / 1000.0, pos.getOrientation()));
         else
-            d_pos_converted.setValue(Rigid(pos.getCenter() * 1000, pos.getOrientation()));
+            d_pos_converted.setValue(Rigid(pos.getCenter() * 1000.0, pos.getOrientation()));
     }
-
-
 };
 
-}
-
+} // namespace assist::robot::transform

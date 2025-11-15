@@ -1,99 +1,101 @@
 #pragma once
 
-
 #include <assist/core/model/Base.h>
-#include <assist/core/model/nodes/TaskNode.h>
+#include <assist/core/model/nodes/SimpleTaskNode.h>
 #include <assist/core/components/RTScheduler.h>
+#include <assist/core/type/RigidTypes.h>
+#include <assist/core/model/tasks/TaskRequirements.h>
 #include <assist/robot/ToolBox.h>
 #include <assist/robot/RobotModel.h>
-#include <assist/core/model/TaskPolicy.h>
-#include <assist/core/type/RigidTypes.h>
-
-
+#include <vector>
+#include <chrono>
+#include <limits>
 
 namespace assist::robot::interpolation {
 
-class PoseInterpolation : public core::TaskNode {
+class PoseInterpolation
+    : public core::SimpleTaskNode
+    , public core::TaskRequirement<core::TaskRequirement_Connected>
+    , public core::TaskInput<core::TaskInput_OnSignal<core::RTEvent>, core::TaskInput_OnTaskValidation>
+{
 public:
-
-    SignalIn<core::RTEvent> d_scheduler;
-	core::DataLinkIn<Rigid3d> d_targetPose;
+    core::DataLinkIn<Rigid3d> d_targetPose;
     core::DataLinkIn<Rigid3d> d_currPos;
-	core::DataLinkOut<Rigid3d> d_interpolatedPose;
-	core::Params<double> d_distancePerSec;
-	core::Params<double> d_radPerSec;
+    core::DataLinkOut<Rigid3d> d_interpolatedPose;
+    core::Params<double> d_distancePerSec;
+    core::Params<double> d_radPerSec;
 
     PoseInterpolation()
-    : d_scheduler(initSignal(&d_scheduler, "scheduler", "Scheduler"))
-    , d_targetPose(initLink(&d_targetPose, "targetPose", "Target Joints"))
-    , d_currPos(initLink(&d_currPos, "currPos", "Robot on which the joint interpolation is made"))
-    , d_interpolatedPose(initLink(&d_interpolatedPose, "interpolatedPose", "Curretn joint inputed in the robot"))
-    , d_distancePerSec(initParams(&d_distancePerSec, 0.1, "mPerS", "Norm of the dq made for each tick"))
-    , d_radPerSec(initParams(&d_radPerSec, 0.1, "radPerS", "Norm of the dq made for each tick"))
-	{
-        installTask("execute", std::bind(&PoseInterpolation::execute,this,std::placeholders::_1))
-        .addRequirements(core::TaskRequirement_Connected::create({&d_targetPose,&d_interpolatedPose,&d_currPos}))
-        .addInputs(core::TaskInput_OnSignal::create({&d_scheduler}))
-        .addInputs(core::TaskInput_OnTaskValidation::create())
-        ;
-
-		m_init = false;
+        : d_targetPose(_init("targetPose", "Desired target pose"))
+        , d_currPos(_init("currPos", "Current robot pose used for interpolation"))
+        , d_interpolatedPose(_init("interpolatedPose", "Interpolated pose applied to the robot"))
+        , d_distancePerSec(_init(0.1, "mPerS", "Linear interpolation speed in meters per second"))
+        , d_radPerSec(_init(0.1, "radPerS", "Angular interpolation speed in radians per second"))
+    {
+        addRequirementsConnected({&d_targetPose, &d_interpolatedPose, &d_currPos});
+        core::TaskInput_OnSignal<core::RTEvent>::setSignalName("scheduler");
+        m_init = false;
     }
 
-    virtual void execute(core::TaskEvent *)
-	{
-		if(!m_init)
-		{
-			m_lastTime = std::chrono::high_resolution_clock::now();
-			m_init = true;
-		}
+protected:
+    void on_signal(core::RTEvent *) override {
+        if (!m_init) {
+            m_lastTime = std::chrono::high_resolution_clock::now();
+            m_init = true;
+            return;
+        }
 
-		std::chrono::high_resolution_clock::time_point now = std::chrono::high_resolution_clock::now();
+        auto now = std::chrono::high_resolution_clock::now();
+        double dt = std::chrono::duration_cast<std::chrono::microseconds>(now - m_lastTime).count() / 1'000'000.0;
 
-		double distancePerTicks = d_distancePerSec.getValue() * std::chrono::duration_cast<std::chrono::microseconds>(now - m_lastTime).count()/1000000.0;
-		double radPerTicks      = d_radPerSec.getValue()      * std::chrono::duration_cast<std::chrono::microseconds>(now - m_lastTime).count()/1000000.0;
+        double distancePerTicks = d_distancePerSec.getValue() * dt;
+        double radPerTicks      = d_radPerSec.getValue() * dt;
 
-		m_lastTime = now;
+        m_lastTime = now;
 
         Rigid3d q   = d_currPos.getValue();
-		Rigid3d q_t = d_targetPose.getValue();
+        Rigid3d q_t = d_targetPose.getValue();
 
-		Vec3d dp = q_t.getCenter() - q.getCenter();
-		Quat dq = q.getOrientation().inverse()*q_t.getOrientation();
+        Vec3d dp = q_t.getCenter() - q.getCenter();
+        Quat dq = q.getOrientation().inverse() * q_t.getOrientation();
 
-		double factThe  = 1;
-		double factPose = 1;
+        double factThe  = 1.0;
+        double factPose = 1.0;
 
-		if (distancePerTicks == 0.0) {
-			dp = Vec3d(0, 0, 0);
-		} else if (dp.norm() > std::numeric_limits<double>::epsilon()) {
-			factPose = distancePerTicks / dp.norm();
-			factPose = (factPose > 1) ? 1 : factPose;
-		}
+        if (distancePerTicks == 0.0) {
+            dp = Vec3d(0,0,0);
+        } else if (dp.norm() > std::numeric_limits<double>::epsilon()) {
+            factPose = distancePerTicks / dp.norm();
+            if (factPose > 1.0) factPose = 1.0;
+        }
 
+        double d_the;
+        Vec3d axis;
+        dq.quatToAxis(axis, d_the);
 
-		double d_the;
-		Vec3d temp;
-		dq.quatToAxis(temp, d_the);
+        if (radPerTicks == 0.0) {
+            d_the = 0.0;
+        } else if (d_the > std::numeric_limits<double>::epsilon()) {
+            factThe = radPerTicks / d_the;
+            if (factThe > 1.0) factThe = 1.0;
+        }
 
-		if (radPerTicks == 0.0) {
-			d_the = 0;
-		} else if (d_the > std::numeric_limits<double>::epsilon()) {
-			factThe = radPerTicks / d_the;
-			factThe = (factThe > 1) ? 1 : factThe;
-		}
+        double fact = std::fmin(factPose, factThe);
 
-		double fact = fmin(factPose, factThe);
-		dp         = dp * fact;
-		d_the       = d_the * fact;
-		dq.axisToQuat(temp, d_the);
-		d_interpolatedPose.setValue(Rigid(q.getCenter() + dp, q.getOrientation() * dq));
+        dp   *= fact;
+        d_the = d_the * fact;
 
-	}
+        dq.axisToQuat(axis, d_the);
+        d_interpolatedPose.setValue(Rigid(q.getCenter() + dp, q.getOrientation() * dq));
+    }
 
-	bool m_init;
-	std::chrono::high_resolution_clock::time_point m_lastTime;
+    void on_validation(core::TaskEvent_TaskValidation *) override {
+        on_signal(nullptr);
+    }
 
+private:
+    bool m_init;
+    std::chrono::high_resolution_clock::time_point m_lastTime;
 };
 
-}
+} // namespace assist::robot::interpolation

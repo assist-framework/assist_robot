@@ -60,7 +60,17 @@ unsigned UR3ERobotMesh::getNbTriangles(unsigned i) const { return ntri[i]; }
 
 const unsigned * UR3ERobotMesh::getTriangles(unsigned i) const { return tri[i]; }
 
-int UR3ERobotMeshClass = core::RegisterObject("UR3ERobotMesh")
-.add_data<UR3ERobotMesh>();
+int UR3ERobotMeshClass = core::RegisterObject()
+.add_data<UR3ERobotMesh>(R"(* `UR3ERobotMesh` provides access to the geometric mesh of the UR3E robot.
+     * It exposes the number of meshes, vertex positions, and triangle indices
+     * for each mesh, enabling visualization, collision checking, or simulation
+     * tasks.)"
+
+
+
+
+
+
+);
 
 }

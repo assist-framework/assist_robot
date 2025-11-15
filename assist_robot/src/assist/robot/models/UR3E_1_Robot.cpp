@@ -6,7 +6,19 @@
 
 namespace assist::robot::models {
 
-int UR3E_1_ModelClass = assist::core::RegisterObject("UR3E_1_Model")
-.add_data<UR3E_1_RobotModel >  ();
+int UR3E_1_ModelClass = assist::core::RegisterObject()
+.add_data<UR3E_1_RobotModel >  (R"(* The `UR3E_1_RobotModel` class represents the UR3E robotic manipulator
+     * and provides an implementation of the inverse kinematics model for the robot.
+     * Given a desired end-effector pose (`Rigid`), the `inverseModel` method computes
+     * feasible joint configurations (`RobotJoints`) that achieve the target pose,
+     * respecting kinematic constraints and joint limits.
+     *
+     * Multiple inverse kinematics solutions are computed for different arm configurations
+     * (elbow up/down, wrist orientations), and the solution closest to the previous
+     * joint configuration is selected. Additionally, solutions that violate a defined
+     * workspace plane are filtered out to prevent collisions or invalid poses.
+     *
+     * This model is designed for real-time control, motion planning, and simulation
+     * of the UR3E robot in various robotics frameworks.)");
 
 }

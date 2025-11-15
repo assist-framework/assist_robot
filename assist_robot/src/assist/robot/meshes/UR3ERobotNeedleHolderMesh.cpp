@@ -60,7 +60,10 @@ unsigned UR3ERobotNeedleHolderMesh::getNbTriangles(unsigned i) const { return nt
 
 const unsigned * UR3ERobotNeedleHolderMesh::getTriangles(unsigned i) const { return tri[i]; }
 
-int UR3ERobotNeedleHolderMeshClass = core::RegisterObject("UR3ERobotNeedleHolderMesh")
-.add_data<UR3ERobotNeedleHolderMesh>();
+int UR3ERobotNeedleHolderMeshClass = core::RegisterObject()
+.add_data<UR3ERobotNeedleHolderMesh>(R"(* `UR3ERobotNeedleHolderMesh` provides the 3D mesh of the UR3E's
+     * needle holder. Implements `RobotMeshCollection` to access
+     * vertex positions, triangle indices, and mesh count for
+     * visualization and simulation.)");
 
 }

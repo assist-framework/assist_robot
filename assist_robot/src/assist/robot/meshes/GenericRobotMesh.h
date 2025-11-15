@@ -3,7 +3,6 @@
 #include <assist/core/model/Base.h>
 #include <assist/core/model/nodes/TaskNode.h>
 #include <assist/robot/ToolBox.h>
-#include <assist/core/model/TaskPolicy.h>
 #include <assist/robot/meshes/RobotMesh.h>
 #include <assist/robot/RobotModel.h>
 #include <assist/core/type/FileName.h>
@@ -30,7 +29,7 @@ public:
     { return out; }
 };
 
-class GenericRobotMesh : public core::TaskNode {
+class GenericRobotMesh : public core::AssistNode {
 public:
 
     class RobotListMeshCollection : public RobotMeshCollection {
@@ -112,7 +111,7 @@ public:
 };
 
 
-class ObjRobotMesh : public core::TaskNode {
+class ObjRobotMesh : public core::AssistNode {
 public:
 
     class ObjRobotMeshData : public RobotMesh {

@@ -6,7 +6,14 @@
 
 namespace assist::robot::models {
 
-int UR3EModelClass = assist::core::RegisterObject("UR3EModel")
-.add_data<UR3ERobotModel >  ();
+int UR3EModelClass = assist::core::RegisterObject()
+.add_data<UR3ERobotModel >  (R"(* The `UR3ERobotModel` component implements the inverse kinematics for a UR3E
+     * robotic manipulator. Given a desired end-effector pose (`Rigid`), it computes
+     * the corresponding joint angles (`RobotJoints`) by evaluating multiple IK
+     * solutions. The algorithm considers different configurations of the arm (elbow
+     * up/down, wrist orientation) and applies joint limits as well as a floor plane
+     * constraint. Among all valid solutions, the one minimizing deviation from a
+     * previous joint configuration is selected. This allows for smooth and feasible
+     * motion planning in real-time control tasks.)");
 
 }

@@ -3,7 +3,10 @@
 
 namespace assist::robot::transform {
 
-int ConverterClass = assist::core::RegisterObject("Converter")
-.add_task<Converter >  ();
+int ConverterClass = assist::core::RegisterObject()
+.add_task<Converter >  (R"(* The `Converter` component converts a position between millimeters and meters.
+     * It accepts a pose in the input frame and a boolean parameter to select conversion.
+     * Based on this flag, it outputs the scaled pose for downstream processing in the task graph.)"
+);
 
 }
