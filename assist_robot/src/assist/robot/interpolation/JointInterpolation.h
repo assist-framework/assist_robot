@@ -13,8 +13,7 @@ namespace assist::robot::interpolation {
 
 class JointInterpolation
     : public core::SimpleTaskNode
-    , public core::TaskRequirement<core::TaskRequirement_Connected>
-    , public core::TaskInput<core::TaskInput_OnSignal<core::RTEvent>, core::TaskInput_OnTaskValidation>
+, public core::TaskPolicy<core::TaskRequirement_Connected, core::TaskInput_OnSignal<core::RTEvent>, core::TaskInput_OnTaskValidation>
 {
 public:
     core::Params<double> d_radPerTicks;
@@ -26,7 +25,8 @@ public:
     core::DataOut<RobotJoints> d_interpolatedJoints;
 
     JointInterpolation()
-        : d_radPerTicks(_init(0.1, "radPerTicks", "Norm of the dq made for each tick"))
+        : core::TaskInput_OnSignal<core::RTEvent>("scheduler")
+        , d_radPerTicks(_init(0.1, "radPerTicks", "Norm of the dq made for each tick"))
         , d_impactAllJoints(_init(true, "impactAllJoints", "Impact all joints flag"))
         , d_currJoints(_init("currJoints", "Current joint positions"))
         , d_targetJoints(_init("targetJoints", "Target joint positions"))
@@ -34,7 +34,6 @@ public:
         , d_interpolatedJoints(_init("interpolatedJoints", "Interpolated joint positions"))
     {
         addRequirementsConnected({&d_currJoints, &d_targetJoints, &d_model});
-        core::TaskInput_OnSignal<core::RTEvent>::setSignalName("scheduler");
     }
 
 protected:

@@ -13,8 +13,7 @@ namespace assist::robot::interpolation {
 
 class TrajectoryInterpolation
     : public core::SimpleTaskNode
-    , public core::TaskRequirement<core::TaskRequirement_Connected>
-    , public core::TaskInput<core::TaskInput_OnSignal<core::RTEvent>, core::TaskInput_OnTaskValidation>
+, public core::TaskPolicy<core::TaskRequirement_Connected, core::TaskInput_OnSignal<core::RTEvent>, core::TaskInput_OnTaskValidation>
 {
 public:
     core::DataLinkIn<std::vector<Rigid3d>> d_trajectory;
@@ -22,12 +21,12 @@ public:
     Params<bool> p_backAndForth;
 
     TrajectoryInterpolation()
-        : d_trajectory(_init("trajectory", "Target trajectory"))
+        : core::TaskInput_OnSignal<core::RTEvent>("scheduler")
+        , d_trajectory(_init("trajectory", "Target trajectory"))
         , d_interpolatedPose(_init("interpolatedPose", "Current pose interpolated along the trajectory"))
         , p_backAndForth(_init(false, "goBackAndForth", "If true, the needle will go back and forth along the trajectory"))
     {
         addRequirementsConnected({&d_trajectory, &d_interpolatedPose});
-        core::TaskInput_OnSignal<core::RTEvent>::setSignalName("scheduler");
     }
 
 protected:

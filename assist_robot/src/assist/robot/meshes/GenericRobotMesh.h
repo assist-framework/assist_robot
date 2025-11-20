@@ -151,8 +151,10 @@ public:
     , d_filename(initParams(&d_filename, "filename", "2D image output"))
     , d_robot(initDataOut(&d_robot, ObjRobotMeshData(this), "robot", "2D image output"))
     {
+        #ifdef NOINPUT
         d_id.add_callback([this](){ idChange(); });
         d_filename.add_callback([this](){ load(); });
+        #endif
     }
 
     void load() {

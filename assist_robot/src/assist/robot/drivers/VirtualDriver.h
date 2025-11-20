@@ -22,6 +22,7 @@ public:
     core::DataOut<RobotJoints> d_currentJoints;
     core::DataOut<Rigid> d_currentPos;
 
+    #ifdef NOINPUT
     // =====================================================
     // Task: Joint update
     // =====================================================
@@ -89,6 +90,15 @@ public:
         m_task_poseUpdate.addRequirementsConnected({&d_robot, &d_targetPose});
         m_task_poseUpdate.addInputModification({&d_targetPose});
     }
+    #else
+    VirtualDriver()
+        : d_targetJoints(_init("targetJoints", "Target joint values for the virtual driver"))
+        , d_targetPose(_init("targetPose", "Target end-effector pose for the virtual driver"))
+        , d_robot(_init("robot", "Robot model used for kinematics"))
+        , d_currentJoints(_init("currentJoints", "Current joint values of the virtual driver"))
+        , d_currentPos(_init("currentPos", "Current end-effector pose of the virtual driver"))
+    {}
+    #endif
 
     // keep original methods if externally referenced (no-op / preserved)
     void jointUpdate(core::TaskEvent *) {

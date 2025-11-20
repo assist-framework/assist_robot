@@ -15,8 +15,7 @@ namespace assist::robot::interpolation {
 
 class PoseInterpolation
     : public core::SimpleTaskNode
-    , public core::TaskRequirement<core::TaskRequirement_Connected>
-    , public core::TaskInput<core::TaskInput_OnSignal<core::RTEvent>, core::TaskInput_OnTaskValidation>
+, public core::TaskPolicy<core::TaskRequirement_Connected, core::TaskInput_OnSignal<core::RTEvent>, core::TaskInput_OnTaskValidation>
 {
 public:
     core::DataLinkIn<Rigid3d> d_targetPose;
@@ -26,14 +25,14 @@ public:
     core::Params<double> d_radPerSec;
 
     PoseInterpolation()
-        : d_targetPose(_init("targetPose", "Desired target pose"))
+        : core::TaskInput_OnSignal<core::RTEvent>("scheduler")
+        , d_targetPose(_init("targetPose", "Desired target pose"))
         , d_currPos(_init("currPos", "Current robot pose used for interpolation"))
         , d_interpolatedPose(_init("interpolatedPose", "Interpolated pose applied to the robot"))
         , d_distancePerSec(_init(0.1, "mPerS", "Linear interpolation speed in meters per second"))
         , d_radPerSec(_init(0.1, "radPerS", "Angular interpolation speed in radians per second"))
     {
         addRequirementsConnected({&d_targetPose, &d_interpolatedPose, &d_currPos});
-        core::TaskInput_OnSignal<core::RTEvent>::setSignalName("scheduler");
         m_init = false;
     }
 

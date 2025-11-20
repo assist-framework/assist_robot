@@ -15,8 +15,7 @@ namespace assist::robot::kinematics {
 
 class InverseIterativeRobot
     : public core::SimpleTaskNode
-    , public core::TaskRequirement<core::TaskRequirement_Connected>
-    , public core::TaskInput<core::TaskInput_OnTaskValidation, core::TaskInput_OnModification>
+, public core::TaskPolicy<core::TaskRequirement_Connected, core::TaskInput_OnTaskValidation, core::TaskInput_OnModification>
 {
 public:
     Params<unsigned> d_maxIt;
