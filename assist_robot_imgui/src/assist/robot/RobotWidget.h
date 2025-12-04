@@ -16,7 +16,7 @@ namespace assist::robot {
 class RobotTransformWidget : public visual::TBaseWidgetData<RobotTransform> {
 public:
 
-    RobotTransformWidget(core::Base * d)
+    RobotTransformWidget(core::ConnectableData<RobotTransform> * d)
     : TBaseWidgetData<RobotTransform>(d) {}
 
     void draw(float /*w*/, float /*h*/) {
@@ -102,7 +102,7 @@ public:
 class RobotJointsWidget : public visual::TBaseWidgetData<RobotJoints> {
 public:
 
-    RobotJointsWidget(core::Base * d)
+    RobotJointsWidget(core::ConnectableData<RobotJoints> * d)
     : TBaseWidgetData<RobotJoints>(d) {}
 
     void draw(float /*w*/, float /*h*/) {
