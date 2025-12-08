@@ -27,8 +27,8 @@ public:
     Params<Vec4f> d_emissive;
     Params<float> d_shininess;
 
-    RobotViewer(RobotDrawer * r)
-    : gl::VisualModel<RobotDrawer>(r)
+    RobotViewer(RobotDrawer * r, BaseVisualModel * parent)
+    : gl::VisualModel<RobotDrawer>(r,parent)
     , d_ambient(initParams(&d_ambient,Vec4f(0.1f,0.1f,0.1f,1.0f), "ambient","ambiant mtl"))
     , d_diffuse(initParams(&d_diffuse,Vec4f(0.8f,0.8f,0.8f,1.0f), "diffuse","diffuse mtl"))
     , d_specular(initParams(&d_specular,Vec4f(0.1f,0.1f,0.1f,1.0f), "specular","specular mtl"))
