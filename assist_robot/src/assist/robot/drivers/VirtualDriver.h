@@ -31,13 +31,13 @@ public:
 
         installTask("joint_update", "Update joints from targetJoints")
         .addRequirement<core::TaskRequirement_Connected>(&d_robot, &d_targetJoints)
-        .addInput<core::TaskInput_OnModification>(core::make_trampoline<&VirtualDriver::joint_update>(),this,&d_robot, &d_targetJoints)
-        .addInput<core::TaskInput_OnTaskValidation>(core::make_trampoline<&VirtualDriver::joint_validation>(),this);
+        .addInput<core::TaskInput_OnModification>(core::make_trampoline<&VirtualDriver::joint_update>(this),&d_robot, &d_targetJoints)
+        .addInput<core::TaskInput_OnTaskValidation>(core::make_trampoline<&VirtualDriver::joint_validation>(this));
 
         installTask("pose_update", "Update joints from targetJoints")
         .addRequirement<core::TaskRequirement_Connected>(&d_robot, &d_targetJoints)
-        .addInput<core::TaskInput_OnModification>(core::make_trampoline<&VirtualDriver::pose_update>(),this,&d_targetPose)
-        .addInput<core::TaskInput_OnTaskValidation>(core::make_trampoline<&VirtualDriver::pose_validation>(),this);
+        .addInput<core::TaskInput_OnModification>(core::make_trampoline<&VirtualDriver::pose_update>(this),&d_targetPose)
+        .addInput<core::TaskInput_OnTaskValidation>(core::make_trampoline<&VirtualDriver::pose_validation>(this));
     }
 
     void joint_validation(core::TaskEvent_TaskValidation *) {
