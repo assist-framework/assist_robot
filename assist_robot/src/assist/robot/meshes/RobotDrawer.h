@@ -43,7 +43,7 @@ public:
     //-----------------------------------------------------------------
     void on_validation(core::TaskEvent_TaskValidation *) override {
         install();
-        update_positions(nullptr);
+        update_positions();
     }
 
     void on_invalidation(core::TaskEvent_TaskInvalidation *) override {
@@ -51,7 +51,7 @@ public:
     }
 
     void on_modification(core::TaskEvent_Modification *) override {
-        update_positions(nullptr);
+        update_positions();
     }
 
     //-----------------------------------------------------------------
@@ -111,7 +111,7 @@ private:
         m_out_triangles.clear();
     }
 
-    void update_positions(core::TaskEvent *) {
+    void update_positions() {
         RobotTransform t;
         if (d_transform.isConnected()) t = d_transform.getValue();
 

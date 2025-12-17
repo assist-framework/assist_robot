@@ -11,9 +11,8 @@
 
 namespace assist::robot::interpolation {
 
-class TrajectoryInterpolation
-    : public core::SimpleTaskNode
-, public core::TaskPolicy<core::TaskRequirement_Connected, core::TaskInput_OnSignal<core::RTEvent>, core::TaskInput_OnTaskValidation>
+class TrajectoryInterpolation : public core::SimpleTaskNode
+                              , public core::TaskPolicy<core::TaskRequirement_Connected, core::TaskInput_OnAnySignal, core::TaskInput_OnTaskValidation>
 {
 public:
     core::DataLinkIn<std::vector<Rigid3d>> d_trajectory;
@@ -21,7 +20,7 @@ public:
     Params<bool> p_backAndForth;
 
     TrajectoryInterpolation()
-        : core::TaskInput_OnSignal<core::RTEvent>("scheduler")
+        : core::TaskInput_OnAnySignal("scheduler","Signal running the task")
         , d_trajectory(_init("trajectory", "Target trajectory"))
         , d_interpolatedPose(_init("interpolatedPose", "Current pose interpolated along the trajectory"))
         , p_backAndForth(_init(false, "goBackAndForth", "If true, the needle will go back and forth along the trajectory"))
@@ -30,7 +29,7 @@ public:
     }
 
 protected:
-    void on_signal(core::RTEvent *) override
+    void on_any_signal() override
     {
         if (!m_initialised) {
             m_initialised = true;
@@ -55,7 +54,7 @@ protected:
 
     void on_validation(core::TaskEvent_TaskValidation *) override {
         // Behaviour identical to signal-triggered execution
-        on_signal(nullptr);
+        on_any_signal();
     }
 
 public:

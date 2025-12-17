@@ -56,15 +56,15 @@ public:
 protected:
 
     void on_modification(core::TaskEvent_Modification* ) override {
-        inverseKinematics(nullptr);
+        inverseKinematics();
     }
 
     void on_validation(core::TaskEvent_TaskValidation* ) override {
-        inverseKinematics(nullptr);
+        inverseKinematics();
     }
 
 private:
-    void inverseKinematics(core::TaskEvent* ) {
+    inline void inverseKinematics() {
         const auto & pos = d_targetPos.getValue();
         RobotJoints q;
         q.resize(d_model.getValue().size());

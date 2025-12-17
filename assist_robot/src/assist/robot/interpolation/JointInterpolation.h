@@ -13,7 +13,7 @@ namespace assist::robot::interpolation {
 
 class JointInterpolation
     : public core::SimpleTaskNode
-, public core::TaskPolicy<core::TaskRequirement_Connected, core::TaskInput_OnSignal<core::RTEvent>, core::TaskInput_OnTaskValidation>
+, public core::TaskPolicy<core::TaskRequirement_Connected, core::TaskInput_OnAnySignal, core::TaskInput_OnTaskValidation>
 {
 public:
     core::Params<double> d_radPerTicks;
@@ -25,7 +25,7 @@ public:
     core::DataOut<RobotJoints> d_interpolatedJoints;
 
     JointInterpolation()
-        : core::TaskInput_OnSignal<core::RTEvent>("scheduler")
+        : core::TaskInput_OnAnySignal("scheduler","Signal running the task")
         , d_radPerTicks(_init(0.1, "radPerTicks", "Norm of the dq made for each tick"))
         , d_impactAllJoints(_init(true, "impactAllJoints", "Impact all joints flag"))
         , d_currJoints(_init("currJoints", "Current joint positions"))
@@ -38,7 +38,7 @@ public:
 
 protected:
 
-    void on_signal(core::RTEvent *) override {
+    void on_any_signal() override {
         executeTask();
     }
 

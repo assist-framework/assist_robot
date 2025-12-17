@@ -15,7 +15,7 @@ namespace assist::robot::interpolation {
 
 class PoseInterpolation
     : public core::SimpleTaskNode
-, public core::TaskPolicy<core::TaskRequirement_Connected, core::TaskInput_OnSignal<core::RTEvent>, core::TaskInput_OnTaskValidation>
+, public core::TaskPolicy<core::TaskRequirement_Connected, core::TaskInput_OnAnySignal, core::TaskInput_OnTaskValidation>
 {
 public:
     core::DataLinkIn<Rigid3d> d_targetPose;
@@ -25,7 +25,7 @@ public:
     core::Params<double> d_radPerSec;
 
     PoseInterpolation()
-        : core::TaskInput_OnSignal<core::RTEvent>("scheduler")
+        : core::TaskInput_OnAnySignal("scheduler","Signal running the task")
         , d_targetPose(_init("targetPose", "Desired target pose"))
         , d_currPos(_init("currPos", "Current robot pose used for interpolation"))
         , d_interpolatedPose(_init("interpolatedPose", "Interpolated pose applied to the robot"))
@@ -37,7 +37,7 @@ public:
     }
 
 protected:
-    void on_signal(core::RTEvent *) override {
+    void on_any_signal() override {
         if (!m_init) {
             m_lastTime = std::chrono::high_resolution_clock::now();
             m_init = true;
@@ -89,7 +89,7 @@ protected:
     }
 
     void on_validation(core::TaskEvent_TaskValidation *) override {
-        on_signal(nullptr);
+        on_any_signal();
     }
 
 private:

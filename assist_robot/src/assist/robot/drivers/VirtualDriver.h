@@ -65,7 +65,7 @@ public:
         // outputUpdate(ev);
     }
 
-    void outputUpdate(core::TaskEvent *) {
+    void outputUpdate() {
         // preserved original commented logic
         // if(!d_robot.isConnected())
         //     return;
