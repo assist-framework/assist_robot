@@ -58,7 +58,7 @@ public:
     }
 
 
-    void draw(const gl::DisplayFlag * /*c*/) override {
+    void draw(gl::VisualFlags * /*c*/) override {
         RobotDrawer * object = getThis();
 
         computeNormals(object);
