@@ -1,8 +1,8 @@
 <p>This page is generated automatically.</p><p>Here you can find all the components listed in the factory for the plugin <strong>assist_robot</strong>.</p>
 
- + Data<\ref DataDataassistrobotRobotJoints>
-
  + Data<\ref DataDataassistrobottransformRobotTransform>
+
+ + Data<\ref DataDataassistrobotRobotJoints>
 
  + Data<\ref DataDataassistrobotmeshesIIWARobotMesh>
 
@@ -20,15 +20,15 @@
 
  + Data<\ref DataDataassistrobotmodelsUR3E_1_RobotModel>
 
- + \ref ComponentassistrobotdriverVirtualDriver
-
- + \ref ComponentassistrobotinterpolationJointInterpolation
-
- + \ref ComponentassistrobotinterpolationPoseInterpolation
+ + \ref ComponentassistrobotkinematicsDirectModel
 
  + \ref ComponentassistrobotinterpolationTrajectoryInterpolation
 
- + \ref ComponentassistrobotkinematicsDirectModel
+ + \ref ComponentassistrobotinterpolationPoseInterpolation
+
+ + \ref ComponentassistrobotinterpolationJointInterpolation
+
+ + \ref ComponentassistrobotdriverVirtualDriver
 
  + \ref ComponentassistrobotkinematicsInverseDirectRobot
 
