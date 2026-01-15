@@ -21,6 +21,81 @@ public:
     core::DataOut<RobotJoints> d_currentJoints;
     core::DataOut<Rigid> d_currentPos;
 
+
+    class JointUpdateTask : public core::LocalTask
+                          , public core::TaskPolicy<core::TaskRequirement_Connected,core::TaskInput_OnModification,core::TaskInput_OnTaskValidation> {
+    public:
+
+        core::DataLinkIn<RobotModel> & d_robot;
+        core::DataLinkIn<RobotJoints> & d_targetJoints;
+        core::DataOut<RobotJoints> & d_currentJoints;
+        core::DataOut<Rigid> & d_currentPos;
+
+        JointUpdateTask(VirtualDriver * driver)
+        : core::TaskRequirement_Connected(&driver->d_robot, &driver->d_targetJoints)
+        , core::TaskInput_OnModification(&driver->d_robot, &driver->d_targetJoints)
+        , d_robot(driver->d_robot)
+        , d_targetJoints(driver->d_targetJoints)
+        , d_currentJoints(driver->d_currentJoints)
+        , d_currentPos(driver->d_currentPos)
+        {}
+
+        // keep original methods if externally referenced (no-op / preserved)
+        void on_modification(core::TaskEvent_Modification *) override {
+            // kept for compatibility but not used by new task installation (local task used)
+            if (d_targetJoints.getValue().size() == d_robot.getValue().size()) {
+                d_currentJoints.setValue(d_targetJoints.getValue());
+                d_currentPos.setValue(d_robot.getValue().directModel(d_currentJoints.getValue()));
+            }
+        }
+
+        void on_validation(core::TaskEvent_TaskValidation *) override {
+            on_modification(NULL);
+        }
+    };
+
+
+    class PoseUpdateTask : public core::LocalTask
+                         , public core::TaskPolicy<core::TaskRequirement_Connected,core::TaskInput_OnModification,core::TaskInput_OnTaskValidation> {
+    public:
+
+        core::DataLinkIn<RobotModel> & d_robot;
+        core::DataLinkIn<Rigid> & d_targetPose;
+        core::DataOut<RobotJoints> & d_currentJoints;
+        core::DataOut<Rigid> & d_currentPos;
+
+        PoseUpdateTask(VirtualDriver * driver)
+        : core::TaskRequirement_Connected(&driver->d_robot, &driver->d_targetPose)
+        , core::TaskInput_OnModification(&driver->d_robot, &driver->d_targetPose)
+        , d_robot(driver->d_robot)
+        , d_targetPose(driver->d_targetPose)
+        , d_currentJoints(driver->d_currentJoints)
+        , d_currentPos(driver->d_currentPos)
+        {}
+
+        // keep original methods if externally referenced (no-op / preserved)
+        void on_modification(core::TaskEvent_Modification *) override {
+            // d_currentJoints.setValue(d_robot.getValue().directModel(d_currentJoints.getValue()));
+            // d_currentPos.setValue(d_robot.getValue().directModel(d_currentJoints.getValue()));
+            // d_robot.getValue().inverseModel(d_targetPose.getValue(), temp);
+            // d_robot.beginEdit().setJoints(temp);
+            // outputUpdate(ev);
+        }
+
+        void on_validation(core::TaskEvent_TaskValidation *) override {
+            on_modification(NULL);
+        }
+
+        void outputUpdate() {
+            // if(!d_robot.isConnected())
+            //     return;
+            // if(d_currentPose.isConnected())
+            //     d_currentPose.setValue(d_robot.getValue().getEEF());
+            // if(d_currentJoints.isConnected())
+            //     d_currentJoints.setValue(d_robot.getValue().getJoints());
+        }
+    };
+
     VirtualDriver()
         : d_targetJoints(_init("targetJoints", "Target joint values for the virtual driver"))
         , d_targetPose(_init("targetPose", "Target end-effector pose for the virtual driver"))
@@ -28,52 +103,11 @@ public:
         , d_currentJoints(_init("currentJoints", "Current joint values of the virtual driver"))
         , d_currentPos(_init("currentPos", "Current end-effector pose of the virtual driver"))
     {
-
-        installTask("joint_update", "Update joints from targetJoints")
-        .addRequirement<core::TaskRequirement_Connected>(&d_robot, &d_targetJoints)
-        .addInput<core::TaskInput_OnModification>(core::make_trampoline<&VirtualDriver::joint_update>(this),&d_robot, &d_targetJoints)
-        .addInput<core::TaskInput_OnTaskValidation>(core::make_trampoline<&VirtualDriver::joint_validation>(this));
-
-        installTask("pose_update", "Update joints from targetJoints")
-        .addRequirement<core::TaskRequirement_Connected>(&d_robot, &d_targetJoints)
-        .addInput<core::TaskInput_OnModification>(core::make_trampoline<&VirtualDriver::pose_update>(this),&d_targetPose)
-        .addInput<core::TaskInput_OnTaskValidation>(core::make_trampoline<&VirtualDriver::pose_validation>(this));
+        installTask<JointUpdateTask>("joint_update", "Update joints from targetJoints",this);
+        installTask<PoseUpdateTask>("pose_update", "Update joints from targetJoints",this);
     }
 
-    void joint_validation(core::TaskEvent_TaskValidation *) {
-        joint_update(NULL);
-    }
 
-    // keep original methods if externally referenced (no-op / preserved)
-    void joint_update(core::TaskEvent_Modification *) {
-        // kept for compatibility but not used by new task installation (local task used)
-        if (d_targetJoints.getValue().size() == d_robot.getValue().size()) {
-            d_currentJoints.setValue(d_targetJoints.getValue());
-            d_currentPos.setValue(d_robot.getValue().directModel(d_currentJoints.getValue()));
-        }
-    }
-
-    void pose_validation(core::TaskEvent_TaskValidation * /*ev*/) {
-        pose_update(NULL);
-    }
-
-    void pose_update(core::TaskEvent_Modification * /*ev*/) {
-        // d_currentJoints.setValue(d_robot.getValue().directModel(d_currentJoints.getValue()));
-        // d_currentPos.setValue(d_robot.getValue().directModel(d_currentJoints.getValue()));
-        // d_robot.getValue().inverseModel(d_targetPose.getValue(), temp);
-        // d_robot.beginEdit().setJoints(temp);
-        // outputUpdate(ev);
-    }
-
-    void outputUpdate() {
-        // preserved original commented logic
-        // if(!d_robot.isConnected())
-        //     return;
-        // if(d_currentPose.isConnected())
-        //     d_currentPose.setValue(d_robot.getValue().getEEF());
-        // if(d_currentJoints.isConnected())
-        //     d_currentJoints.setValue(d_robot.getValue().getJoints());
-    }
 
 };
 } // namespace assist::robot::driver
