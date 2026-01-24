@@ -12,8 +12,9 @@
 namespace assist::robot::interpolation {
 
 class TrajectoryInterpolation : public core::SimpleTaskNode
-                              , public core::TaskPolicy<core::TaskRequirement_Connected, core::TaskInput_OnAnySignal, core::TaskInput_OnTaskValidation>
-{
+                              , public core::TaskRequirement_Connected
+                              , public core::TaskInput_OnAnySignal
+                              , public core::TaskInput_OnTaskValidation {
 public:
     core::DataLinkIn<std::vector<Rigid3d>> d_trajectory;
     core::DataLinkOut<Rigid3d> d_interpolatedPose;

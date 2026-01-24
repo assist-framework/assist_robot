@@ -13,10 +13,10 @@
 
 namespace assist::robot::interpolation {
 
-class PoseInterpolation
-    : public core::SimpleTaskNode
-, public core::TaskPolicy<core::TaskRequirement_Connected, core::TaskInput_OnAnySignal, core::TaskInput_OnTaskValidation>
-{
+class PoseInterpolation : public core::SimpleTaskNode
+                        , public core::TaskRequirement_Connected
+                        , public core::TaskInput_OnAnySignal
+                        , public core::TaskInput_OnTaskValidation {
 public:
     core::DataLinkIn<Rigid3d> d_targetPose;
     core::DataLinkIn<Rigid3d> d_currPos;

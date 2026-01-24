@@ -11,10 +11,10 @@
 
 namespace assist::robot::interpolation {
 
-class JointInterpolation
-    : public core::SimpleTaskNode
-, public core::TaskPolicy<core::TaskRequirement_Connected, core::TaskInput_OnAnySignal, core::TaskInput_OnTaskValidation>
-{
+class JointInterpolation : public core::SimpleTaskNode
+                         , public core::TaskRequirement_Connected
+                         , public core::TaskInput_OnAnySignal
+                         , public core::TaskInput_OnTaskValidation {
 public:
     core::Params<double> d_radPerTicks;
     core::Params<bool> d_impactAllJoints;

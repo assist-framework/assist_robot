@@ -7,10 +7,10 @@
 
 namespace assist::robot::kinematics {
 
-class DirectModel
-    : public core::SimpleTaskNode
-, public core::TaskPolicy<core::TaskRequirement_Connected, core::TaskInput_OnModification, core::TaskInput_OnTaskValidation>
-{
+class DirectModel : public core::SimpleTaskNode
+                  , public core::TaskRequirement_Connected
+                  , public core::TaskInput_OnModification
+                  , public core::TaskInput_OnTaskValidation {
 public:
     core::DataLinkOut<Rigid> d_eefPose;
     core::DataLinkIn<RobotJoints> d_joints;

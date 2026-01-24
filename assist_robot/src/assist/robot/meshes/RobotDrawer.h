@@ -12,10 +12,12 @@
 
 namespace assist::robot::meshes {
 
-class RobotDrawer
-    : public core::SimpleTaskNode
-    , public core::TaskPolicy<core::TaskRequirement_Connected, core::TaskRequirement_DataValid, core::TaskInput_OnTaskValidation, core::TaskInput_OnTaskInvalidation, core::TaskInput_OnModification>
-{
+class RobotDrawer : public core::SimpleTaskNode
+                  , public core::TaskRequirement_Connected
+                  , public core::TaskRequirement_DataValid
+                  , public core::TaskInput_OnTaskValidation
+                  , public core::TaskInput_OnTaskInvalidation
+                  , public core::TaskInput_OnModification {
 public:
     core::DataLinkIn<RobotModel> d_model;
     core::DataLinkIn<RobotJoints> d_joints;

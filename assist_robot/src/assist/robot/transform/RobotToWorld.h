@@ -7,10 +7,10 @@
 
 namespace assist::robot::transform {
 
-class RobotToWorld
-    : public core::SimpleTaskNode
-, public core::TaskPolicy<core::TaskRequirement_Connected, core::TaskInput_OnModification, core::TaskInput_OnTaskValidation>
-{
+class RobotToWorld : public core::SimpleTaskNode
+                   , public core::TaskRequirement_Connected
+                   , public core::TaskInput_OnModification
+                   , public core::TaskInput_OnTaskValidation {
 public:
     core::DataLinkIn<Rigid> d_pos_in_robot;
     core::DataLinkIn<RobotTransform> d_transform;

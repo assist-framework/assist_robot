@@ -23,7 +23,9 @@ public:
 
 
     class JointUpdateTask : public core::LocalTask
-                          , public core::TaskPolicy<core::TaskRequirement_Connected,core::TaskInput_OnModification,core::TaskInput_OnTaskValidation> {
+                          , public core::TaskRequirement_Connected
+                          , public core::TaskInput_OnModification
+                          , public core::TaskInput_OnTaskValidation {
     public:
 
         core::DataLinkIn<RobotModel> & d_robot;
@@ -56,7 +58,9 @@ public:
 
 
     class PoseUpdateTask : public core::LocalTask
-                         , public core::TaskPolicy<core::TaskRequirement_Connected,core::TaskInput_OnModification,core::TaskInput_OnTaskValidation> {
+                         , public core::TaskRequirement_Connected
+                         , public core::TaskInput_OnModification
+                         , public core::TaskInput_OnTaskValidation {
     public:
 
         core::DataLinkIn<RobotModel> & d_robot;
