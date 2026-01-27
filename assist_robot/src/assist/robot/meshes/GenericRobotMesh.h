@@ -147,9 +147,9 @@ public:
     DataOut<ObjRobotMeshData> d_robot;
 
     ObjRobotMesh()
-    : d_id(initParams(&d_id,"jointid", "2D image output"))
-    , d_filename(initParams(&d_filename, "filename", "2D image output"))
-    , d_robot(initDataOut(&d_robot, ObjRobotMeshData(this), "robot", "2D image output"))
+    : d_id(_init("jointid", "2D image output"))
+    , d_filename(_init("filename", "2D image output"))
+    , d_robot(_init(ObjRobotMeshData(this), "robot", "2D image output"))
     {
         d_id.add_callback([this](){ idChange(); });
         d_filename.add_callback([this](){ load(); });

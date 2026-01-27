@@ -29,11 +29,11 @@ public:
 
     RobotViewer(RobotDrawer * r, BaseVisualModel * parent)
     : gl::VisualModel<RobotDrawer>(r,parent)
-    , d_ambient(initParams(&d_ambient,Vec4f(0.1f,0.1f,0.1f,1.0f), "ambient","ambiant mtl"))
-    , d_diffuse(initParams(&d_diffuse,Vec4f(0.8f,0.8f,0.8f,1.0f), "diffuse","diffuse mtl"))
-    , d_specular(initParams(&d_specular,Vec4f(0.1f,0.1f,0.1f,1.0f), "specular","specular mtl"))
-    , d_emissive(initParams(&d_emissive,Vec4f(0.1f,0.1f,0.1f,1.0f), "emissive","emissive mtl"))
-    , d_shininess(initParams(&d_shininess,45.0f, "shininess","shininess mtl")) {
+    , d_ambient(_init(Vec4f(0.1f,0.1f,0.1f,1.0f), "ambient","ambiant mtl"))
+    , d_diffuse(_init(Vec4f(0.8f,0.8f,0.8f,1.0f), "diffuse","diffuse mtl"))
+    , d_specular(_init(Vec4f(0.1f,0.1f,0.1f,1.0f), "specular","specular mtl"))
+    , d_emissive(_init(Vec4f(0.1f,0.1f,0.1f,1.0f), "emissive","emissive mtl"))
+    , d_shininess(_init(45.0f, "shininess","shininess mtl")) {
 //		computeNormals();
     }
 
