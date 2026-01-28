@@ -34,8 +34,8 @@ public:
 * \brief Scheduler constructor
 */
     UrRobotDriver()
-    : d_targetJoints(initLink(&d_targetJoints, "targetJoints", "Target Joints for the Robot"))
-    , d_targetPose(initLink(&d_targetPose, "targetPose", "Target Pos for EEF"))
+    : d_targetJoints(_init("targetJoints", "Target Joints for the Robot"))
+    , d_targetPose(_init("targetPose", "Target Pos for EEF"))
     , d_currentJoints(initData(&d_currentJoints, "currentJoints", "current Joints of the Robot"))
     , d_currentPos(initData(&d_currentPos, "currentPos", "current Pos of EEF"))
     , d_ur_type(initParams(&d_ur_type, (std::string)"ur3e" , "ur_type", "Robot type"))
