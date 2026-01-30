@@ -13,15 +13,6 @@ namespace assist::robot::driver {
 class VirtualDriver : public core::TaskNode
 {
 public:
-
-    core::DataLinkIn<RobotJoints> d_targetJoints;
-    core::DataLinkIn<Rigid> d_targetPose;
-    core::DataLinkIn<RobotModel> d_robot;
-
-    core::DataOut<RobotJoints> d_currentJoints;
-    core::DataOut<Rigid> d_currentPos;
-
-
     class JointUpdateTask : public core::LocalTask
                           , public core::TaskRequirement_Connected
                           , public core::TaskInput_OnModification
@@ -33,13 +24,14 @@ public:
         core::DataOut<RobotJoints> & d_currentJoints;
         core::DataOut<Rigid> & d_currentPos;
 
-        JointUpdateTask(VirtualDriver * driver)
-        : core::TaskRequirement_Connected(&driver->d_robot, &driver->d_targetJoints)
-        , core::TaskInput_OnModification(&driver->d_robot, &driver->d_targetJoints)
-        , d_robot(driver->d_robot)
-        , d_targetJoints(driver->d_targetJoints)
-        , d_currentJoints(driver->d_currentJoints)
-        , d_currentPos(driver->d_currentPos)
+        JointUpdateTask(core::InitTask<VirtualDriver> const& init)
+        : core::LocalTask(init)
+        , core::TaskRequirement_Connected(&init.owner->d_robot, &init.owner->d_targetJoints)
+        , core::TaskInput_OnModification(&init.owner->d_robot, &init.owner->d_targetJoints)
+        , d_robot(init.owner->d_robot)
+        , d_targetJoints(init.owner->d_targetJoints)
+        , d_currentJoints(init.owner->d_currentJoints)
+        , d_currentPos(init.owner->d_currentPos)
         {}
 
         // keep original methods if externally referenced (no-op / preserved)
@@ -68,13 +60,14 @@ public:
         core::DataOut<RobotJoints> & d_currentJoints;
         core::DataOut<Rigid> & d_currentPos;
 
-        PoseUpdateTask(VirtualDriver * driver)
-        : core::TaskRequirement_Connected(&driver->d_robot, &driver->d_targetPose)
-        , core::TaskInput_OnModification(&driver->d_robot, &driver->d_targetPose)
-        , d_robot(driver->d_robot)
-        , d_targetPose(driver->d_targetPose)
-        , d_currentJoints(driver->d_currentJoints)
-        , d_currentPos(driver->d_currentPos)
+        PoseUpdateTask(core::InitTask<VirtualDriver> const& init)
+        : core::LocalTask(init)
+        , core::TaskRequirement_Connected(&init.owner->d_robot, &init.owner->d_targetPose)
+        , core::TaskInput_OnModification(&init.owner->d_robot, &init.owner->d_targetPose)
+        , d_robot(init.owner->d_robot)
+        , d_targetPose(init.owner->d_targetPose)
+        , d_currentJoints(init.owner->d_currentJoints)
+        , d_currentPos(init.owner->d_currentPos)
         {}
 
         // keep original methods if externally referenced (no-op / preserved)
@@ -100,16 +93,25 @@ public:
         }
     };
 
+
+    core::DataLinkIn<RobotJoints> d_targetJoints;
+    core::DataLinkIn<Rigid> d_targetPose;
+    core::DataLinkIn<RobotModel> d_robot;
+
+    core::DataOut<RobotJoints> d_currentJoints;
+    core::DataOut<Rigid> d_currentPos;
+    JointUpdateTask t_joint_update;
+    PoseUpdateTask t_pose_update;
+
     VirtualDriver()
         : d_targetJoints(_init("targetJoints", "Target joint values for the virtual driver"))
         , d_targetPose(_init("targetPose", "Target end-effector pose for the virtual driver"))
         , d_robot(_init("robot", "Robot model used for kinematics"))
         , d_currentJoints(_init("currentJoints", "Current joint values of the virtual driver"))
         , d_currentPos(_init("currentPos", "Current end-effector pose of the virtual driver"))
-    {
-        installTask<JointUpdateTask>("joint_update", "Update joints from targetJoints",this);
-        installTask<PoseUpdateTask>("pose_update", "Update joints from targetJoints",this);
-    }
+        , t_joint_update(_init("joint_update", "Update joints from targetJoints"))
+        , t_pose_update(_init("pose_update", "Update joints from targetJoints"))
+    {}
 
 
 
