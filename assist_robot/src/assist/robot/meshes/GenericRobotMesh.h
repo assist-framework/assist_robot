@@ -78,7 +78,7 @@ public:
         }
 
         bool operator<<(core::DataEvent_Validity * ev) {
-            GenericRobotMesh * owner = (GenericRobotMesh*) ev->getOwner();
+            GenericRobotMesh * owner = (GenericRobotMesh*) ev->owner;
             if (!owner->d_model.isConnected()) return false;
 
             for (unsigned i=0;i<owner->d_meshes.size();i++) {
