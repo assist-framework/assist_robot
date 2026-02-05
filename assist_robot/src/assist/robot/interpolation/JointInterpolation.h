@@ -25,7 +25,7 @@ public:
     core::DataOut<RobotJoints> d_interpolatedJoints;
 
     JointInterpolation()
-        : core::TaskInput_OnAnySignal("scheduler","Signal running the task")
+        : core::TaskInput_OnAnySignal(this, "scheduler","Signal running the task")
         , d_radPerTicks(_init(0.1, "radPerTicks", "Norm of the dq made for each tick"))
         , d_impactAllJoints(_init(true, "impactAllJoints", "Impact all joints flag"))
         , d_currJoints(_init("currJoints", "Current joint positions"))
