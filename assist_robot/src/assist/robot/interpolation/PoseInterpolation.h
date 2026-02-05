@@ -25,7 +25,7 @@ public:
     core::Params<double> d_radPerSec;
 
     PoseInterpolation()
-        : core::TaskInput_OnAnySignal(this, "scheduler","Signal running the task")
+        : core::TaskInput_OnAnySignal("scheduler","Signal running the task")
         , d_targetPose(_init("targetPose", "Desired target pose"))
         , d_currPos(_init("currPos", "Current robot pose used for interpolation"))
         , d_interpolatedPose(_init("interpolatedPose", "Interpolated pose applied to the robot"))

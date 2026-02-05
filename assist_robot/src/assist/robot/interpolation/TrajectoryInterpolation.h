@@ -21,7 +21,7 @@ public:
     Params<bool> p_backAndForth;
 
     TrajectoryInterpolation()
-        : core::TaskInput_OnAnySignal(this, "scheduler","Signal running the task")
+        : core::TaskInput_OnAnySignal("scheduler","Signal running the task")
         , d_trajectory(_init("trajectory", "Target trajectory"))
         , d_interpolatedPose(_init("interpolatedPose", "Current pose interpolated along the trajectory"))
         , p_backAndForth(_init(false, "goBackAndForth", "If true, the needle will go back and forth along the trajectory"))
