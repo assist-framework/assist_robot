@@ -20,7 +20,10 @@ file(GLOB_RECURSE SOURCE_FILES
 
 find_package(assist_core REQUIRED)
 
+
 add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES})
 target_link_libraries(${PROJECT_NAME} assist_core)
+
+target_compile_options(${PROJECT_NAME} PRIVATE -Wno-maybe-uninitialized)
 
 assist_create_plugin(${PROJECT_NAME})

@@ -99,7 +99,7 @@ public:
     GenericRobotMesh()
     : d_model(_init("model", "2D image output"))
     , d_meshes(_init("meshes", "2D image output"))
-    , d_collection(initDataOut(&d_collection, RobotListMeshCollection(this), "collection", "2D image output")) {
+    , d_collection(_init(RobotListMeshCollection(this), "collection", "2D image output")) {
         // installTask("validation", std::bind(&GenericRobotMesh::validation,this,std::placeholders::_1))
         // .addRequirements(core::TaskRequirement_Connected::create({&d_model}))
         // .addInputs(core::TaskInput_OnConnection::create({&d_meshes,&d_model}))
