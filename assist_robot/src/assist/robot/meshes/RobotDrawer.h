@@ -4,7 +4,7 @@
 #include <assist/core/model/nodes/SimpleTaskNode.h>
 #include <assist/core/type/RigidTypes.h>
 #include <assist/core/model/tasks/TaskRequirements.h>
-#include <assist/core/Context.h>
+#include <assist/core/model/Context.h>
 #include <assist/robot/RobotModel.h>
 #include <assist/robot/meshes/RobotMesh.h>
 #include <vector>
