@@ -1,0 +1,66 @@
+{
+    "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot_gl/src/assist/robot/RobotViewer.cpp": {
+        "factory": {
+            "add_gl": {
+                "RobotViewer": {
+                    "docs": []
+                }
+            }
+        },
+        "file_timestamp": 1764925511,
+        "include_path": "assist/robot/RobotViewer.cpp",
+        "module": "assist_robot_gl"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot_gl/src/assist/robot/RobotViewer.h": {
+        "classes": {
+            "RobotViewer": {
+                "bases": [
+                    "gl::VisualModel<RobotDrawer>"
+                ],
+                "constructors": [
+                    {
+                        "base_calls": [],
+                        "initializers": [
+                            "gl::VisualModel<RobotDrawer>(r,parent)",
+                            "d_ambient(_init(Vec4f(0.1f,0.1f,0.1f,1.0f), \"ambient\",\"ambiant mtl\"))",
+                            "d_diffuse(_init(Vec4f(0.8f,0.8f,0.8f,1.0f), \"diffuse\",\"diffuse mtl\"))",
+                            "d_specular(_init(Vec4f(0.1f,0.1f,0.1f,1.0f), \"specular\",\"specular mtl\"))",
+                            "d_emissive(_init(Vec4f(0.1f,0.1f,0.1f,1.0f), \"emissive\",\"emissive mtl\"))",
+                            "d_shininess(_init(45.0f, \"shininess\",\"shininess mtl\"))"
+                        ]
+                    }
+                ],
+                "members": {
+                    "d_ambient": {
+                        "type": "Params<Vec4f>"
+                    },
+                    "d_diffuse": {
+                        "type": "Params<Vec4f>"
+                    },
+                    "d_emissive": {
+                        "type": "Params<Vec4f>"
+                    },
+                    "d_shininess": {
+                        "type": "Params<float>"
+                    },
+                    "d_specular": {
+                        "type": "Params<Vec4f>"
+                    },
+                    "m_normals": {
+                        "type": "std::vector<std::vector<Vec3d> >"
+                    }
+                },
+                "methods": [
+                    "RobotViewer(RobotDrawer * r, BaseVisualModel * parent)",
+                    "void computeBBox(gl::BoundingBox & res) override",
+                    "void draw(gl::VisualFlags * ) override",
+                    "void computeNormals(RobotDrawer * object)"
+                ],
+                "namespace": "assist::robot::meshes"
+            }
+        },
+        "file_timestamp": 1769520559,
+        "include_path": "assist/robot/RobotViewer.h",
+        "module": "assist_robot_gl"
+    }
+}

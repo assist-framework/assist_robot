@@ -1,18 +1,18 @@
 <p>This page is generated automatically.</p><p>Here you can find all the components listed in the factory for the plugin <strong>assist_robot</strong>.</p>
 
- + Data<\ref DataDataassistrobottransformRobotTransform>
+ + Data<\ref DataDataassistrobotmeshesMRV1ARobotMesh>
 
  + Data<\ref DataDataassistrobotRobotJoints>
 
- + Data<\ref DataDataassistrobotmeshesIIWARobotMesh>
-
- + Data<\ref DataDataassistrobotmeshesMRV1ARobotMesh>
-
  + Data<\ref DataDataassistrobotmeshesUR3ERobotMesh>
+
+ + Data<\ref DataDataassistrobotmodelsIIWARobotModel>
+
+ + Data<\ref DataDataassistrobottransformRobotTransform>
 
  + Data<\ref DataDataassistrobotmeshesUR3ERobotNeedleHolderMesh>
 
- + Data<\ref DataDataassistrobotmodelsIIWARobotModel>
+ + Data<\ref DataDataassistrobotmeshesIIWARobotMesh>
 
  + Data<\ref DataDataassistrobotmodelsMRV1ARobotModel>
 
@@ -20,25 +20,25 @@
 
  + Data<\ref DataDataassistrobotmodelsUR3E_1_RobotModel>
 
- + \ref ComponentassistrobotkinematicsDirectModel
-
- + \ref ComponentassistrobotinterpolationTrajectoryInterpolation
+ + \ref ComponentassistrobotmeshesRobotDrawer
 
  + \ref ComponentassistrobotinterpolationPoseInterpolation
 
+ + \ref ComponentassistrobotinterpolationTrajectoryInterpolation
+
  + \ref ComponentassistrobotinterpolationJointInterpolation
+
+ + \ref ComponentassistrobotkinematicsDirectModel
+
+ + \ref ComponentassistrobotkinematicsInverseDirectRobot
 
  + \ref ComponentassistrobotdriverVirtualDriver
 
- + \ref ComponentassistrobotkinematicsInverseDirectRobot
+ + \ref ComponentassistrobotmeshesObjRobotMesh
 
  + \ref ComponentassistrobotkinematicsInverseIterativeRobot
 
  + \ref ComponentassistrobotmeshesGenericRobotMesh
-
- + \ref ComponentassistrobotmeshesObjRobotMesh
-
- + \ref ComponentassistrobotmeshesRobotDrawer
 
  + \ref ComponentassistrobottransformConverter
 
@@ -77,13 +77,13 @@
 <details open>
 <summary><strong><h3>Parameters & Links</h3></strong></summary>
 <div style='margin-left: 1em'>
-<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li></ul><h3>Input Links:</h3><ul><li><strong>targetJoints</strong>: Target joint values for the virtual driver</li><li><strong>targetPose</strong>: Target end-effector pose for the virtual driver</li><li><strong>robot</strong>: Robot model used for kinematics</li></ul></div>
+<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li></ul><h3>Input Links:</h3><ul><li><strong>targetJoints</strong>: Target joint values for the virtual driver</li><li><strong>targetPose</strong>: Target end-effector pose for the virtual driver</li><li><strong>robot</strong>: Robot model used for kinematics</li></ul><h3>Output Links:</h3><ul></ul><h3>InOutput Links:</h3><ul></ul><h2>Data List Input:</h2><ul></ul></div>
 </details>
 <hr/>
 <details open>
 <summary><strong>Tasks</strong></summary>
 <div style='margin-left: 1em'>
-<ul><li> <strong>joint_update</strong>: Update joints from targetJoints<ul><li><strong>Requirements:</strong><ul><li><em>TaskRequirement_Connected</em>: {<strong>[targetJoints robot ]</strong>}</li></ul></li></ul><ul><li><strong>Input:</strong><ul><li><em>TaskInput_OnModification</em>: {<strong>[]</strong>}</li><li><em>TaskInput_OnTaskValidation</em>: {<strong>TaskInput_OnTaskValidation</strong>}</li></ul></li></ul></li><li> <strong>pose_update</strong>: Update joints from targetJoints<ul><li><strong>Requirements:</strong><ul><li><em>TaskRequirement_Connected</em>: {<strong>[targetJoints robot ]</strong>}</li></ul></li></ul><ul><li><strong>Input:</strong><ul><li><em>TaskInput_OnModification</em>: {<strong>[]</strong>}</li><li><em>TaskInput_OnTaskValidation</em>: {<strong>TaskInput_OnTaskValidation</strong>}</li></ul></li></ul></li></ul></div>
+<ul><li> <strong>joint_update</strong>: Update joints from targetJoints<ul><li><strong>Requirements:</strong><ul><li><em>TaskRequirement_Connected</em>: {<strong>[targetJoints robot ]</strong>}</li></ul></li></ul><ul><li><strong>Input:</strong><ul><li><em>TaskInput_OnModification</em>: {<strong>[]</strong>}</li><li><em>TaskInput_OnTaskValidation</em>: {<strong>TaskInput_OnTaskValidation</strong>}</li></ul></li></ul></li><li> <strong>pose_update</strong>: Update joints from targetJoints<ul><li><strong>Requirements:</strong><ul><li><em>TaskRequirement_Connected</em>: {<strong>[targetPose robot ]</strong>}</li></ul></li></ul><ul><li><strong>Input:</strong><ul><li><em>TaskInput_OnModification</em>: {<strong>[]</strong>}</li><li><em>TaskInput_OnTaskValidation</em>: {<strong>TaskInput_OnTaskValidation</strong>}</li></ul></li></ul></li></ul></div>
 </details>
 <hr/>
 <details open>
@@ -130,7 +130,7 @@
 <details open>
 <summary><strong><h3>Parameters & Links</h3></strong></summary>
 <div style='margin-left: 1em'>
-<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li><li><strong>radPerTicks</strong> (<em>double</em>): Norm of the dq made for each tick</li><li><strong>impactAllJoints</strong> (<em>bool</em>): Impact all joints flag</li></ul><h3>Input Links:</h3><ul><li><strong>currJoints</strong>: Current joint positions</li><li><strong>targetJoints</strong>: Target joint positions</li><li><strong>model</strong>: Robot model reference</li></ul></div>
+<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li><li><strong>radPerTicks</strong> (<em>double</em>): Norm of the dq made for each tick</li><li><strong>impactAllJoints</strong> (<em>bool</em>): Impact all joints flag</li></ul><h3>Input Links:</h3><ul><li><strong>currJoints</strong>: Current joint positions</li><li><strong>targetJoints</strong>: Target joint positions</li><li><strong>model</strong>: Robot model reference</li></ul><h3>Output Links:</h3><ul></ul><h3>InOutput Links:</h3><ul></ul><h2>Data List Input:</h2><ul></ul></div>
 </details>
 <hr/>
 <details open>
@@ -183,7 +183,7 @@
 <details open>
 <summary><strong><h3>Parameters & Links</h3></strong></summary>
 <div style='margin-left: 1em'>
-<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li><li><strong>mPerS</strong> (<em>double</em>): Linear interpolation speed in meters per second</li><li><strong>radPerS</strong> (<em>double</em>): Angular interpolation speed in radians per second</li></ul><h3>Input Links:</h3><ul><li><strong>targetPose</strong>: Desired target pose</li><li><strong>currPos</strong>: Current robot pose used for interpolation</li></ul><h3>Output Links:</h3><ul><li><strong>interpolatedPose</strong>: Interpolated pose applied to the robot</li></ul></div>
+<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li><li><strong>mPerS</strong> (<em>double</em>): Linear interpolation speed in meters per second</li><li><strong>radPerS</strong> (<em>double</em>): Angular interpolation speed in radians per second</li></ul><h3>Input Links:</h3><ul><li><strong>targetPose</strong>: Desired target pose</li><li><strong>currPos</strong>: Current robot pose used for interpolation</li></ul><h3>Output Links:</h3><ul><li><strong>interpolatedPose</strong>: Interpolated pose applied to the robot</li></ul><h3>InOutput Links:</h3><ul></ul><h2>Data List Input:</h2><ul></ul></div>
 </details>
 <hr/>
 <details open>
@@ -235,7 +235,7 @@
 <details open>
 <summary><strong><h3>Parameters & Links</h3></strong></summary>
 <div style='margin-left: 1em'>
-<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li><li><strong>goBackAndForth</strong> (<em>bool</em>): If true, the needle will go back and forth along the trajectory</li></ul><h3>Input Links:</h3><ul><li><strong>trajectory</strong>: Target trajectory</li></ul><h3>Output Links:</h3><ul><li><strong>interpolatedPose</strong>: Current pose interpolated along the trajectory</li></ul></div>
+<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li><li><strong>goBackAndForth</strong> (<em>bool</em>): If true, the needle will go back and forth along the trajectory</li></ul><h3>Input Links:</h3><ul><li><strong>trajectory</strong>: Target trajectory</li></ul><h3>Output Links:</h3><ul><li><strong>interpolatedPose</strong>: Current pose interpolated along the trajectory</li></ul><h3>InOutput Links:</h3><ul></ul><h2>Data List Input:</h2><ul></ul></div>
 </details>
 <hr/>
 <details open>
@@ -289,7 +289,7 @@
 <details open>
 <summary><strong><h3>Parameters & Links</h3></strong></summary>
 <div style='margin-left: 1em'>
-<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li></ul><h3>Input Links:</h3><ul><li><strong>joints</strong>: Input joint positions</li><li><strong>robot</strong>: Reference robot model</li></ul><h3>Output Links:</h3><ul><li><strong>eefPose</strong>: Output end-effector pose</li></ul></div>
+<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li></ul><h3>Input Links:</h3><ul><li><strong>joints</strong>: Input joint positions</li><li><strong>robot</strong>: Reference robot model</li></ul><h3>Output Links:</h3><ul><li><strong>eefPose</strong>: Output end-effector pose</li></ul><h3>InOutput Links:</h3><ul></ul><h2>Data List Input:</h2><ul></ul></div>
 </details>
 <hr/>
 <details open>
@@ -305,9 +305,9 @@
 <summary><strong>Python Binding</strong></summary>
 <p><strong>Attributes</strong></p>
 <ul>
+<li><b>eefPose</b> : Output end-effector pose</li>
 <li><b>joints</b> : Input joint positions</li>
 <li><b>robot</b> : Reference robot model</li>
-<li><b>eefPose</b> : Output end-effector pose</li>
 <li><b>name</b> : Name of the component</li>
 <li><b>printLog</b> : Print the log of the component on terminal</li>
 </ul>
@@ -339,7 +339,7 @@
 <details open>
 <summary><strong><h3>Parameters & Links</h3></strong></summary>
 <div style='margin-left: 1em'>
-<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li></ul><h3>Input Links:</h3><ul><li><strong>model</strong>: Robot model used for inverse kinematics</li><li><strong>targetPos</strong>: Desired end-effector target pose</li><li><strong>currentJoints</strong>: Current robot joint configuration</li></ul></div>
+<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li></ul><h3>Input Links:</h3><ul><li><strong>model</strong>: Robot model used for inverse kinematics</li><li><strong>targetPos</strong>: Desired end-effector target pose</li><li><strong>currentJoints</strong>: Current robot joint configuration</li></ul><h3>Output Links:</h3><ul></ul><h3>InOutput Links:</h3><ul></ul><h2>Data List Input:</h2><ul></ul></div>
 </details>
 <hr/>
 <details open>
@@ -391,7 +391,7 @@
 <details open>
 <summary><strong><h3>Parameters & Links</h3></strong></summary>
 <div style='margin-left: 1em'>
-<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li><li><strong>maxIteration</strong> (<em>unsigned int</em>): Maximum iteration count for inverse model</li><li><strong>translationError</strong> (<em>double</em>): Translation error threshold</li><li><strong>rotationError</strong> (<em>double</em>): Rotation error threshold</li><li><strong>dx</strong> (<em>double</em>): Step size for Jacobian computation</li><li><strong>targetDof</strong> (<em>std::vector<bool, std::allocator<bool> ></em>): Target DOFs selection</li><li><strong>jointDof</strong> (<em>std::vector<bool, std::allocator<bool> ></em>): Joint DOFs selection</li></ul><h3>Input Links:</h3><ul><li><strong>inJoint</strong>: Joint input for initialization</li><li><strong>model</strong>: Reference to robot model</li><li><strong>targetPos</strong>: Desired target end-effector pose</li></ul></div>
+<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li><li><strong>maxIteration</strong> (<em>unsigned int</em>): Maximum iteration count for inverse model</li><li><strong>translationError</strong> (<em>double</em>): Translation error threshold</li><li><strong>rotationError</strong> (<em>double</em>): Rotation error threshold</li><li><strong>dx</strong> (<em>double</em>): Step size for Jacobian computation</li><li><strong>targetDof</strong> (<em>std::vector<bool, std::allocator<bool> ></em>): Target DOFs selection</li><li><strong>jointDof</strong> (<em>std::vector<bool, std::allocator<bool> ></em>): Joint DOFs selection</li></ul><h3>Input Links:</h3><ul><li><strong>inJoint</strong>: Joint input for initialization</li><li><strong>model</strong>: Reference to robot model</li><li><strong>targetPos</strong>: Desired target end-effector pose</li></ul><h3>Output Links:</h3><ul></ul><h3>InOutput Links:</h3><ul></ul><h2>Data List Input:</h2><ul></ul></div>
 </details>
 <hr/>
 <details open>
@@ -455,7 +455,7 @@
 <details open>
 <summary><strong><h3>Parameters & Links</h3></strong></summary>
 <div style='margin-left: 1em'>
-<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li></ul><h3>Input Links:</h3><ul><li><strong>model</strong>: 2D image output</li></ul><h2>Data List Input:</h2><ul><li><strong>meshes</strong>: 2D image output</li></ul></div>
+<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li></ul><h3>Input Links:</h3><ul><li><strong>model</strong>: 2D image output</li></ul><h3>Output Links:</h3><ul></ul><h3>InOutput Links:</h3><ul></ul><h2>Data List Input:</h2><ul><li><strong>meshes</strong>: 2D image output</li></ul></div>
 </details>
 <hr/>
 <details open>
@@ -463,8 +463,8 @@
 <p><strong>Attributes</strong></p>
 <ul>
 <li><b>model</b> : 2D image output</li>
-<li><b>collection</b> : 2D image output</li>
 <li><b>meshes</b> : 2D image output</li>
+<li><b>collection</b> : 2D image output</li>
 <li><b>name</b> : Name of the component</li>
 <li><b>printLog</b> : Print the log of the component on terminal</li>
 </ul>
@@ -539,7 +539,7 @@
 <details open>
 <summary><strong><h3>Parameters & Links</h3></strong></summary>
 <div style='margin-left: 1em'>
-<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li></ul><h3>Input Links:</h3><ul><li><strong>model</strong>: Input robot model</li><li><strong>joints</strong>: Input joint angles</li><li><strong>meshes</strong>: Input robot meshes</li><li><strong>transform</strong>: Transform applied to meshes</li></ul></div>
+<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li></ul><h3>Input Links:</h3><ul><li><strong>model</strong>: Input robot model</li><li><strong>joints</strong>: Input joint angles</li><li><strong>meshes</strong>: Input robot meshes</li><li><strong>transform</strong>: Transform applied to meshes</li></ul><h3>Output Links:</h3><ul></ul><h3>InOutput Links:</h3><ul></ul><h2>Data List Input:</h2><ul></ul></div>
 </details>
 <hr/>
 <details open>
@@ -550,7 +550,7 @@
      Mesh positions and triangle data are initialized upon task validation, updated automatically
      when joint angles or transforms change, and cleared upon task invalidation.
      Input modification events on `d_joints` and `d_transform` trigger mesh updates, ensuring
-     live synchronization between robot state and visualization. *<ul><li><strong>Requirements:</strong><ul><li><em>TaskRequirement_Connected</em>: {<strong>[model joints meshes ]</strong>}</li><li><em>TaskRequirement_DataValid</em>: {<strong>[meshes ]</strong>}</li></ul></li></ul><ul><li><strong>Input:</strong><ul><li><em>TaskInput_OnTaskValidation</em>: {<strong>TaskInput_OnTaskValidation</strong>}</li><li><em>TaskInput_OnTaskInvalidation</em>: {<strong>NO IMPLEMENTED</strong>}</li><li><em>TaskInput_OnModification</em>: {<strong>[]</strong>}</li></ul></li></ul></li></ul></div>
+     live synchronization between robot state and visualization. *<ul><li><strong>Requirements:</strong><ul><li><em>TaskRequirement_Connected</em>: {<strong>[model joints meshes ]</strong>}</li></ul></li></ul><ul><li><strong>Input:</strong><ul><li><em>TaskInput_OnTaskValidation</em>: {<strong>TaskInput_OnTaskValidation</strong>}</li><li><em>TaskInput_OnTaskInvalidation</em>: {<strong>NO IMPLEMENTED</strong>}</li><li><em>TaskInput_OnModification</em>: {<strong>[]</strong>}</li></ul></li></ul></li></ul></div>
 </details>
 <hr/>
 <details open>
@@ -594,7 +594,7 @@
 <details open>
 <summary><strong><h3>Parameters & Links</h3></strong></summary>
 <div style='margin-left: 1em'>
-<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li><li><strong>convert_mm_to_m</strong> (<em>bool</em>): Convert from millimeters to meters if true</li></ul><h3>Input Links:</h3><ul><li><strong>pos_to_convert</strong>: Pose to be converted</li></ul><h3>Output Links:</h3><ul><li><strong>pos_converted</strong>: Converted pose</li></ul></div>
+<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li><li><strong>convert_mm_to_m</strong> (<em>bool</em>): Convert from millimeters to meters if true</li></ul><h3>Input Links:</h3><ul><li><strong>pos_to_convert</strong>: Pose to be converted</li></ul><h3>Output Links:</h3><ul><li><strong>pos_converted</strong>: Converted pose</li></ul><h3>InOutput Links:</h3><ul></ul><h2>Data List Input:</h2><ul></ul></div>
 </details>
 <hr/>
 <details open>
@@ -642,7 +642,7 @@
 <details open>
 <summary><strong><h3>Parameters & Links</h3></strong></summary>
 <div style='margin-left: 1em'>
-<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li></ul><h3>Input Links:</h3><ul><li><strong>pos_in_robot</strong>: Position expressed in robot frame</li><li><strong>transform</strong>: Transform from robot to world frame</li></ul></div>
+<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li></ul><h3>Input Links:</h3><ul><li><strong>pos_in_robot</strong>: Position expressed in robot frame</li><li><strong>transform</strong>: Transform from robot to world frame</li></ul><h3>Output Links:</h3><ul></ul><h3>InOutput Links:</h3><ul></ul><h2>Data List Input:</h2><ul></ul></div>
 </details>
 <hr/>
 <details open>
@@ -691,7 +691,7 @@
 <details open>
 <summary><strong><h3>Parameters & Links</h3></strong></summary>
 <div style='margin-left: 1em'>
-<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li></ul><h3>Input Links:</h3><ul><li><strong>pos_in_world</strong>: Input pose in world frame</li><li><strong>transform</strong>: Robot transformation from world to robot frame</li></ul></div>
+<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li></ul><h3>Input Links:</h3><ul><li><strong>pos_in_world</strong>: Input pose in world frame</li><li><strong>transform</strong>: Robot transformation from world to robot frame</li></ul><h3>Output Links:</h3><ul></ul><h3>InOutput Links:</h3><ul></ul><h2>Data List Input:</h2><ul></ul></div>
 </details>
 <hr/>
 <details open>
