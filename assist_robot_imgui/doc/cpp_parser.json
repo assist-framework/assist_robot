@@ -1,68 +1,68 @@
 {
-    "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot_imgui/src/assist/robot/RobotWidget.cpp": {
-        "factory": {
-            "add_widget": {
+    "dependencies": "assist_core;assist_imgui;assist_robot",
+    "module": "assist_robot_imgui",
+    "sources": {
+        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot_imgui/src/assist/robot/RobotWidget.cpp": {
+            "factory": {
+                "add_widget": {
+                    "RobotJointsWidget": {
+                        "docs": []
+                    },
+                    "RobotTransformWidget": {
+                        "docs": []
+                    }
+                }
+            },
+            "file_timestamp": 1760337685,
+            "include_path": "assist/robot/RobotWidget.cpp"
+        },
+        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot_imgui/src/assist/robot/RobotWidget.h": {
+            "classes": {
                 "RobotJointsWidget": {
-                    "docs": []
+                    "bases": [
+                        "visual::TBaseWidgetData<RobotJoints>"
+                    ],
+                    "constructors": [
+                        {
+                            "base_calls": [
+                                "TBaseWidgetData<RobotJoints>(d)"
+                            ],
+                            "initializers": []
+                        }
+                    ],
+                    "members": {
+                        "m_name": "std::vector<std::string>"
+                    },
+                    "methods": [
+                        "RobotJointsWidget(core::ConnectableData<RobotJoints> * d)",
+                        "void draw(float , float )"
+                    ],
+                    "namespace": "assist::robot"
                 },
                 "RobotTransformWidget": {
-                    "docs": []
+                    "bases": [
+                        "visual::TBaseWidgetData<RobotTransform>"
+                    ],
+                    "constructors": [
+                        {
+                            "base_calls": [
+                                "TBaseWidgetData<RobotTransform>(d)"
+                            ],
+                            "initializers": []
+                        }
+                    ],
+                    "methods": [
+                        "RobotTransformWidget(core::ConnectableData<RobotTransform> * d)",
+                        "void draw(float , float )",
+                        "void update_scale(double scale)",
+                        "void update_translation(Vec3f tr)",
+                        "void update_rotation(Vec3f euler)"
+                    ],
+                    "namespace": "assist::robot"
                 }
-            }
-        },
-        "file_timestamp": 1760337685,
-        "include_path": "assist/robot/RobotWidget.cpp",
-        "module": "assist_robot_imgui"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot_imgui/src/assist/robot/RobotWidget.h": {
-        "classes": {
-            "RobotJointsWidget": {
-                "bases": [
-                    "visual::TBaseWidgetData<RobotJoints>"
-                ],
-                "constructors": [
-                    {
-                        "base_calls": [
-                            "TBaseWidgetData<RobotJoints>(d)"
-                        ],
-                        "initializers": []
-                    }
-                ],
-                "members": {
-                    "m_name": {
-                        "type": "std::vector<std::string>"
-                    }
-                },
-                "methods": [
-                    "RobotJointsWidget(core::ConnectableData<RobotJoints> * d)",
-                    "void draw(float , float )"
-                ],
-                "namespace": "assist::robot"
             },
-            "RobotTransformWidget": {
-                "bases": [
-                    "visual::TBaseWidgetData<RobotTransform>"
-                ],
-                "constructors": [
-                    {
-                        "base_calls": [
-                            "TBaseWidgetData<RobotTransform>(d)"
-                        ],
-                        "initializers": []
-                    }
-                ],
-                "methods": [
-                    "RobotTransformWidget(core::ConnectableData<RobotTransform> * d)",
-                    "void draw(float , float )",
-                    "void update_scale(double scale)",
-                    "void update_translation(Vec3f tr)",
-                    "void update_rotation(Vec3f euler)"
-                ],
-                "namespace": "assist::robot"
-            }
-        },
-        "file_timestamp": 1764842134,
-        "include_path": "assist/robot/RobotWidget.h",
-        "module": "assist_robot_imgui"
+            "file_timestamp": 1764842134,
+            "include_path": "assist/robot/RobotWidget.h"
+        }
     }
 }

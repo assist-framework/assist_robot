@@ -1,1561 +1,1322 @@
 {
-    "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/RobotModel.cpp": {
-        "classes": {
-            "InversibleRobot": {
-                "bases": [
-                    "RobotModel"
-                ],
-                "namespace": "assist::robot"
+    "dependencies": "assist_core",
+    "module": "assist_robot",
+    "sources": {
+        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/RobotModel.cpp": {
+            "classes": {
+                "InversibleRobot": {
+                    "bases": [
+                        "RobotModel"
+                    ],
+                    "namespace": "assist::robot"
+                },
+                "RobotModel": {
+                    "methods": [
+                        "std::istream & operator >> ( std::istream& in, RobotModel & )",
+                        "std::ostream & operator << (std::ostream& out, const RobotModel & )"
+                    ],
+                    "namespace": "assist::robot"
+                },
+                "TInversibleRobot": {
+                    "bases": [
+                        "InversibleRobot"
+                    ],
+                    "methods": [
+                        "unsigned size() const override",
+                        "Rigid directModel(const RobotJoints& q) const override",
+                        "Rigid getLinkTransformation(unsigned i, double q) const override",
+                        "std::tuple<double,double> getJointLimit(int i) const override"
+                    ],
+                    "namespace": "assist::robot"
+                },
+                "TRobotModel": {
+                    "bases": [
+                        "RobotModel"
+                    ],
+                    "methods": [
+                        "unsigned size() const override",
+                        "Rigid directModel(const RobotJoints& q) const override",
+                        "Rigid getLinkTransformation(unsigned i, double q) const override",
+                        "std::tuple<double,double> getJointLimit(int i) const override"
+                    ],
+                    "namespace": "assist::robot"
+                }
             },
-            "RobotModel": {
-                "methods": [
-                    "std::istream & operator >> ( std::istream& in, RobotModel & )",
-                    "std::ostream & operator << (std::ostream& out, const RobotModel & )"
-                ],
-                "namespace": "assist::robot"
+            "factory": {
+                "add_data": {
+                    "RobotJoints": {
+                        "docs": [
+                            "(* The `RobotJoints` class is a specialized container for representing a\n     * robot's joint configuration, inheriting from `Eigen::VectorXd`. It provides\n     * convenient initialization from an Eigen vector, as well as input/output\n     * streaming operators for reading from and writing to text streams. This allows\n     * joint configurations to be easily serialized, deserialized, and used within\n     * numerical computations and robotic control algorithms."
+                        ]
+                    },
+                    "transform::RobotTransform": {
+                        "docs": [
+                            "(* The `RobotTransform` class represents a 4x4 homogeneous transformation matrix,\n     * used for encoding both rotation and translation in 3D space. It provides\n     * constructors from another matrix or a `Rigid3d` pose, and supports operations\n     * such as multiplication with `Rigid3d` objects, inverse transformations, and\n     * application of additional transformations. The class also allows setting and\n     * retrieving position, orientation, and scale components, transforming points,\n     * and streaming the matrix to and from text streams. This is essential for\n     * robotic kinematics, coordinate frame conversions, and spatial computations."
+                        ]
+                    }
+                }
             },
-            "TInversibleRobot": {
-                "bases": [
-                    "InversibleRobot"
-                ],
-                "methods": [
-                    "unsigned size() const override",
-                    "Rigid directModel(const RobotJoints& q) const override",
-                    "Rigid getLinkTransformation(unsigned i, double q) const override",
-                    "std::tuple<double,double> getJointLimit(int i) const override"
-                ],
-                "namespace": "assist::robot"
-            },
-            "TRobotModel": {
-                "bases": [
-                    "RobotModel"
-                ],
-                "methods": [
-                    "unsigned size() const override",
-                    "Rigid directModel(const RobotJoints& q) const override",
-                    "Rigid getLinkTransformation(unsigned i, double q) const override",
-                    "std::tuple<double,double> getJointLimit(int i) const override"
-                ],
-                "namespace": "assist::robot"
-            }
+            "file_timestamp": 1763367891,
+            "include_path": "assist/robot/RobotModel.cpp"
         },
-        "factory": {
-            "add_data": {
+        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/RobotModel.h": {
+            "classes": {
+                "InversibleRobot": {
+                    "bases": [
+                        "RobotModel"
+                    ],
+                    "namespace": "assist::robot"
+                },
+                "RobotModel": {
+                    "methods": [
+                        "std::istream & operator >> ( std::istream& in, RobotModel & )",
+                        "std::ostream & operator << (std::ostream& out, const RobotModel & )"
+                    ],
+                    "namespace": "assist::robot"
+                },
+                "TInversibleRobot": {
+                    "bases": [
+                        "InversibleRobot"
+                    ],
+                    "methods": [
+                        "unsigned size() const override",
+                        "Rigid directModel(const RobotJoints& q) const override",
+                        "Rigid getLinkTransformation(unsigned i, double q) const override",
+                        "std::tuple<double,double> getJointLimit(int i) const override"
+                    ],
+                    "namespace": "assist::robot"
+                },
+                "TRobotModel": {
+                    "bases": [
+                        "RobotModel"
+                    ],
+                    "methods": [
+                        "unsigned size() const override",
+                        "Rigid directModel(const RobotJoints& q) const override",
+                        "Rigid getLinkTransformation(unsigned i, double q) const override",
+                        "std::tuple<double,double> getJointLimit(int i) const override"
+                    ],
+                    "namespace": "assist::robot"
+                }
+            },
+            "file_timestamp": 1753188692,
+            "include_path": "assist/robot/RobotModel.h"
+        },
+        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/ToolBox.h": {
+            "classes": {
                 "RobotJoints": {
-                    "docs": [
-                        "(* The `RobotJoints` class is a specialized container for representing a\n     * robot's joint configuration, inheriting from `Eigen::VectorXd`. It provides\n     * convenient initialization from an Eigen vector, as well as input/output\n     * streaming operators for reading from and writing to text streams. This allows\n     * joint configurations to be easily serialized, deserialized, and used within\n     * numerical computations and robotic control algorithms."
-                    ]
+                    "bases": [
+                        "Eigen::VectorXd"
+                    ],
+                    "constructors": [
+                        {
+                            "base_calls": [
+                                "Eigen::VectorXd()"
+                            ],
+                            "initializers": []
+                        },
+                        {
+                            "base_calls": [
+                                "Eigen::VectorXd(x)"
+                            ],
+                            "initializers": []
+                        }
+                    ],
+                    "methods": [
+                        "RobotJoints()",
+                        "RobotJoints(Eigen::VectorXd x)",
+                        "void operator=(Eigen::VectorXd & x)",
+                        "std::istream & operator >> ( std::istream& in, RobotJoints & rob)",
+                        "std::ostream & operator << (std::ostream& out, const RobotJoints & rob)"
+                    ],
+                    "namespace": "assist::robot"
                 },
-                "transform::RobotTransform": {
-                    "docs": [
-                        "(* The `RobotTransform` class represents a 4x4 homogeneous transformation matrix,\n     * used for encoding both rotation and translation in 3D space. It provides\n     * constructors from another matrix or a `Rigid3d` pose, and supports operations\n     * such as multiplication with `Rigid3d` objects, inverse transformations, and\n     * application of additional transformations. The class also allows setting and\n     * retrieving position, orientation, and scale components, transforming points,\n     * and streaming the matrix to and from text streams. This is essential for\n     * robotic kinematics, coordinate frame conversions, and spatial computations."
-                    ]
+                "RobotTransform": {
+                    "bases": [
+                        "Mat4x4d"
+                    ],
+                    "methods": [
+                        "RobotTransform()",
+                        "RobotTransform(const Mat4x4d m)",
+                        "RobotTransform(const Rigid3d t)",
+                        "Rigid3d invmult(const Rigid3d & r) const",
+                        "Rigid3d mult(const Rigid3d & r) const",
+                        "void setPosition(Vec3d position)",
+                        "void setOrientation(Quat quat)",
+                        "void setScale(double scale)",
+                        "double getScale() const",
+                        "Vec3d getPosition() const",
+                        "Quat getOrientation() const",
+                        "void apply_transform(const Rigid3d & t)",
+                        "Vec3d transform_pos(const Vec3d & p) const",
+                        "std::istream & operator >> ( std::istream& in, RobotTransform & t)",
+                        "std::ostream & operator << (std::ostream& out, const RobotTransform & t)",
+                        "void operator=(const Mat4x4d& m)"
+                    ],
+                    "namespace": "assist::robot::transform"
                 }
             },
-            "before_call": "int DataRobotClass = assist::core::RegisterObject()\n"
+            "file_timestamp": 1750403879,
+            "include_path": "assist/robot/ToolBox.h"
         },
-        "file_timestamp": 1763367891,
-        "include_path": "assist/robot/RobotModel.cpp",
-        "module": "assist_robot"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/RobotModel.h": {
-        "classes": {
-            "InversibleRobot": {
-                "bases": [
-                    "RobotModel"
-                ],
-                "namespace": "assist::robot"
-            },
-            "RobotModel": {
-                "methods": [
-                    "std::istream & operator >> ( std::istream& in, RobotModel & )",
-                    "std::ostream & operator << (std::ostream& out, const RobotModel & )"
-                ],
-                "namespace": "assist::robot"
-            },
-            "TInversibleRobot": {
-                "bases": [
-                    "InversibleRobot"
-                ],
-                "methods": [
-                    "unsigned size() const override",
-                    "Rigid directModel(const RobotJoints& q) const override",
-                    "Rigid getLinkTransformation(unsigned i, double q) const override",
-                    "std::tuple<double,double> getJointLimit(int i) const override"
-                ],
-                "namespace": "assist::robot"
-            },
-            "TRobotModel": {
-                "bases": [
-                    "RobotModel"
-                ],
-                "methods": [
-                    "unsigned size() const override",
-                    "Rigid directModel(const RobotJoints& q) const override",
-                    "Rigid getLinkTransformation(unsigned i, double q) const override",
-                    "std::tuple<double,double> getJointLimit(int i) const override"
-                ],
-                "namespace": "assist::robot"
-            }
-        },
-        "file_timestamp": 1753188692,
-        "include_path": "assist/robot/RobotModel.h",
-        "module": "assist_robot"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/ToolBox.h": {
-        "classes": {
-            "RobotJoints": {
-                "bases": [
-                    "Eigen::VectorXd"
-                ],
-                "constructors": [
-                    {
-                        "base_calls": [
-                            "Eigen::VectorXd()"
-                        ],
-                        "initializers": []
-                    },
-                    {
-                        "base_calls": [
-                            "Eigen::VectorXd(x)"
-                        ],
-                        "initializers": []
+        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/drivers/VirtualDriver.cpp": {
+            "factory": {
+                "add_task": {
+                    "VirtualDriver": {
+                        "docs": [
+                            "(* The `VirtualDriver` node provides a software-only robot driver that mirrors\n     target joint or pose commands into current joint and end-effector pose outputs.\n     It contains two local tasks: `joint_update` reacts to modifications of the\n     target joint input and validates by copying targets to current joints and\n     computing the forward kinematics; `pose_update` is prepared to respond to\n     pose updates (original code preserved but commented). This virtual driver is\n     useful for simulation, testing, or feeding downstream consumers with the\n     robot state derived from commanded targets. "
+                        ]
                     }
-                ],
-                "methods": [
-                    "RobotJoints()",
-                    "RobotJoints(Eigen::VectorXd x)",
-                    "void operator=(Eigen::VectorXd & x)",
-                    "std::istream & operator >> ( std::istream& in, RobotJoints & rob)",
-                    "std::ostream & operator << (std::ostream& out, const RobotJoints & rob)"
-                ],
-                "namespace": "assist::robot"
+                }
             },
-            "RobotTransform": {
-                "bases": [
-                    "Mat4x4d"
-                ],
-                "methods": [
-                    "RobotTransform()",
-                    "RobotTransform(const Mat4x4d m)",
-                    "RobotTransform(const Rigid3d t)",
-                    "Rigid3d invmult(const Rigid3d & r) const",
-                    "Rigid3d mult(const Rigid3d & r) const",
-                    "void setPosition(Vec3d position)",
-                    "void setOrientation(Quat quat)",
-                    "void setScale(double scale)",
-                    "double getScale() const",
-                    "Vec3d getPosition() const",
-                    "Quat getOrientation() const",
-                    "void apply_transform(const Rigid3d & t)",
-                    "Vec3d transform_pos(const Vec3d & p) const",
-                    "std::istream & operator >> ( std::istream& in, RobotTransform & t)",
-                    "std::ostream & operator << (std::ostream& out, const RobotTransform & t)",
-                    "void operator=(const Mat4x4d& m)"
-                ],
-                "namespace": "assist::robot::transform"
-            }
+            "file_timestamp": 1763367891,
+            "include_path": "assist/robot/drivers/VirtualDriver.cpp"
         },
-        "file_timestamp": 1750403879,
-        "include_path": "assist/robot/ToolBox.h",
-        "module": "assist_robot"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/drivers/VirtualDriver.cpp": {
-        "factory": {
-            "add_task": {
+        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/drivers/VirtualDriver.h": {
+            "classes": {
+                "JointUpdateTask": {
+                    "bases": [
+                        "core::LocalTask",
+                        "core::TaskRequirement_Connected",
+                        "core::TaskInput_OnModification",
+                        "core::TaskInput_OnTaskValidation"
+                    ],
+                    "constructors": [
+                        {
+                            "base_calls": [],
+                            "initializers": [
+                                "core::LocalTask(init)",
+                                "core::TaskRequirement_Connected(&init.owner->d_robot, &init.owner->d_targetJoints)",
+                                "core::TaskInput_OnModification(&init.owner->d_robot, &init.owner->d_targetJoints)",
+                                "d_robot(init.owner->d_robot)",
+                                "d_targetJoints(init.owner->d_targetJoints)",
+                                "d_currentJoints(init.owner->d_currentJoints)",
+                                "d_currentPos(init.owner->d_currentPos)"
+                            ]
+                        }
+                    ],
+                    "internal-class": "VirtualDriver",
+                    "methods": [
+                        "JointUpdateTask(core::InitTask<VirtualDriver> const& init)",
+                        "void on_modification(core::TaskEvent_Modification *) override",
+                        "void on_validation(core::TaskEvent_TaskValidation *) override"
+                    ],
+                    "namespace": "assist::robot::driver"
+                },
+                "PoseUpdateTask": {
+                    "bases": [
+                        "core::LocalTask",
+                        "core::TaskRequirement_Connected",
+                        "core::TaskInput_OnModification",
+                        "core::TaskInput_OnTaskValidation"
+                    ],
+                    "constructors": [
+                        {
+                            "base_calls": [],
+                            "initializers": [
+                                "core::LocalTask(init)",
+                                "core::TaskRequirement_Connected(&init.owner->d_robot, &init.owner->d_targetPose)",
+                                "core::TaskInput_OnModification(&init.owner->d_robot, &init.owner->d_targetPose)",
+                                "d_robot(init.owner->d_robot)",
+                                "d_targetPose(init.owner->d_targetPose)",
+                                "d_currentJoints(init.owner->d_currentJoints)",
+                                "d_currentPos(init.owner->d_currentPos)"
+                            ]
+                        }
+                    ],
+                    "internal-class": "VirtualDriver",
+                    "methods": [
+                        "PoseUpdateTask(core::InitTask<VirtualDriver> const& init)",
+                        "void on_modification(core::TaskEvent_Modification *) override",
+                        "void on_validation(core::TaskEvent_TaskValidation *) override",
+                        "void outputUpdate()"
+                    ],
+                    "namespace": "assist::robot::driver"
+                },
                 "VirtualDriver": {
-                    "docs": [
-                        "(* The `VirtualDriver` node provides a software-only robot driver that mirrors\n     target joint or pose commands into current joint and end-effector pose outputs.\n     It contains two local tasks: `joint_update` reacts to modifications of the\n     target joint input and validates by copying targets to current joints and\n     computing the forward kinematics; `pose_update` is prepared to respond to\n     pose updates (original code preserved but commented). This virtual driver is\n     useful for simulation, testing, or feeding downstream consumers with the\n     robot state derived from commanded targets. "
-                    ]
+                    "bases": [
+                        "core::TaskNode",
+                        "core::LocalTask",
+                        "core::TaskRequirement_Connected",
+                        "core::TaskInput_OnModification",
+                        "core::TaskInput_OnTaskValidation"
+                    ],
+                    "constructors": [
+                        {
+                            "base_calls": [],
+                            "initializers": [
+                                "core::LocalTask(init)",
+                                "core::TaskRequirement_Connected(&init.owner->d_robot, &init.owner->d_targetJoints)",
+                                "core::TaskInput_OnModification(&init.owner->d_robot, &init.owner->d_targetJoints)",
+                                "d_robot(init.owner->d_robot)",
+                                "d_targetJoints(init.owner->d_targetJoints)",
+                                "d_currentJoints(init.owner->d_currentJoints)",
+                                "d_currentPos(init.owner->d_currentPos)"
+                            ]
+                        },
+                        {
+                            "base_calls": [],
+                            "initializers": [
+                                "core::LocalTask(init)",
+                                "core::TaskRequirement_Connected(&init.owner->d_robot, &init.owner->d_targetPose)",
+                                "core::TaskInput_OnModification(&init.owner->d_robot, &init.owner->d_targetPose)",
+                                "d_robot(init.owner->d_robot)",
+                                "d_targetPose(init.owner->d_targetPose)",
+                                "d_currentJoints(init.owner->d_currentJoints)",
+                                "d_currentPos(init.owner->d_currentPos)"
+                            ]
+                        },
+                        {
+                            "base_calls": [],
+                            "initializers": [
+                                "d_targetJoints(_init(\"targetJoints\", \"Target joint values for the virtual driver\"))",
+                                "d_targetPose(_init(\"targetPose\", \"Target end-effector pose for the virtual driver\"))",
+                                "d_robot(_init(\"robot\", \"Robot model used for kinematics\"))",
+                                "d_currentJoints(_init(\"currentJoints\", \"Current joint values of the virtual driver\"))",
+                                "d_currentPos(_init(\"currentPos\", \"Current end-effector pose of the virtual driver\"))",
+                                "t_joint_update(_init(\"joint_update\", \"Update joints from targetJoints\"))",
+                                "t_pose_update(_init(\"pose_update\", \"Update joints from targetJoints\"))"
+                            ]
+                        }
+                    ],
+                    "members": {
+                        "d_currentJoints": "core::DataOut<RobotJoints>",
+                        "d_currentPos": "core::DataOut<Rigid>",
+                        "d_robot": "core::DataLinkIn<RobotModel>",
+                        "d_targetJoints": "core::DataLinkIn<RobotJoints>",
+                        "d_targetPose": "core::DataLinkIn<Rigid>",
+                        "t_joint_update": "JointUpdateTask",
+                        "t_pose_update": "PoseUpdateTask"
+                    },
+                    "methods": [
+                        "JointUpdateTask(core::InitTask<VirtualDriver> const& init)",
+                        "void on_modification(core::TaskEvent_Modification *) override",
+                        "void on_validation(core::TaskEvent_TaskValidation *) override",
+                        "PoseUpdateTask(core::InitTask<VirtualDriver> const& init)",
+                        "void outputUpdate()",
+                        "VirtualDriver()"
+                    ],
+                    "namespace": "assist::robot::driver"
                 }
             },
-            "before_call": "int VirtualDriverClass = core::RegisterObject()\n"
+            "file_timestamp": 1770018669,
+            "include_path": "assist/robot/drivers/VirtualDriver.h"
         },
-        "file_timestamp": 1763367891,
-        "include_path": "assist/robot/drivers/VirtualDriver.cpp",
-        "module": "assist_robot"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/drivers/VirtualDriver.h": {
-        "classes": {
-            "JointUpdateTask": {
-                "bases": [
-                    "core::LocalTask",
-                    "core::TaskRequirement_Connected",
-                    "core::TaskInput_OnModification",
-                    "core::TaskInput_OnTaskValidation"
-                ],
-                "constructors": [
-                    {
-                        "base_calls": [],
-                        "initializers": [
-                            "core::LocalTask(init)",
-                            "core::TaskRequirement_Connected(&init.owner->d_robot, &init.owner->d_targetJoints)",
-                            "core::TaskInput_OnModification(&init.owner->d_robot, &init.owner->d_targetJoints)",
-                            "d_robot(init.owner->d_robot)",
-                            "d_targetJoints(init.owner->d_targetJoints)",
-                            "d_currentJoints(init.owner->d_currentJoints)",
-                            "d_currentPos(init.owner->d_currentPos)"
+        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/interpolation/JointInterpolation.cpp": {
+            "factory": {
+                "add_task": {
+                    "JointInterpolation": {
+                        "docs": [
+                            "(* The `JointInterpolation` component performs smooth interpolation between the current\n     * and target joint configurations of a robotic manipulator. It computes incremental\n     * joint displacements per scheduler tick, respecting joint limits, and optionally\n     * scales the motion across all joints. The resulting interpolated joint positions\n     * are output for downstream processing in the task graph."
                         ]
                     }
-                ],
-                "internal-class": "VirtualDriver",
-                "methods": [
-                    "JointUpdateTask(core::InitTask<VirtualDriver> const& init)",
-                    "void on_modification(core::TaskEvent_Modification *) override",
-                    "void on_validation(core::TaskEvent_TaskValidation *) override"
-                ],
-                "namespace": "assist::robot::driver"
+                }
             },
-            "PoseUpdateTask": {
-                "bases": [
-                    "core::LocalTask",
-                    "core::TaskRequirement_Connected",
-                    "core::TaskInput_OnModification",
-                    "core::TaskInput_OnTaskValidation"
-                ],
-                "constructors": [
-                    {
-                        "base_calls": [],
-                        "initializers": [
-                            "core::LocalTask(init)",
-                            "core::TaskRequirement_Connected(&init.owner->d_robot, &init.owner->d_targetPose)",
-                            "core::TaskInput_OnModification(&init.owner->d_robot, &init.owner->d_targetPose)",
-                            "d_robot(init.owner->d_robot)",
-                            "d_targetPose(init.owner->d_targetPose)",
-                            "d_currentJoints(init.owner->d_currentJoints)",
-                            "d_currentPos(init.owner->d_currentPos)"
-                        ]
-                    }
-                ],
-                "internal-class": "VirtualDriver",
-                "methods": [
-                    "PoseUpdateTask(core::InitTask<VirtualDriver> const& init)",
-                    "void on_modification(core::TaskEvent_Modification *) override",
-                    "void on_validation(core::TaskEvent_TaskValidation *) override",
-                    "void outputUpdate()"
-                ],
-                "namespace": "assist::robot::driver"
-            },
-            "VirtualDriver": {
-                "bases": [
-                    "core::TaskNode",
-                    "core::LocalTask",
-                    "core::TaskRequirement_Connected",
-                    "core::TaskInput_OnModification",
-                    "core::TaskInput_OnTaskValidation"
-                ],
-                "constructors": [
-                    {
-                        "base_calls": [],
-                        "initializers": [
-                            "core::LocalTask(init)",
-                            "core::TaskRequirement_Connected(&init.owner->d_robot, &init.owner->d_targetJoints)",
-                            "core::TaskInput_OnModification(&init.owner->d_robot, &init.owner->d_targetJoints)",
-                            "d_robot(init.owner->d_robot)",
-                            "d_targetJoints(init.owner->d_targetJoints)",
-                            "d_currentJoints(init.owner->d_currentJoints)",
-                            "d_currentPos(init.owner->d_currentPos)"
-                        ]
-                    },
-                    {
-                        "base_calls": [],
-                        "initializers": [
-                            "core::LocalTask(init)",
-                            "core::TaskRequirement_Connected(&init.owner->d_robot, &init.owner->d_targetPose)",
-                            "core::TaskInput_OnModification(&init.owner->d_robot, &init.owner->d_targetPose)",
-                            "d_robot(init.owner->d_robot)",
-                            "d_targetPose(init.owner->d_targetPose)",
-                            "d_currentJoints(init.owner->d_currentJoints)",
-                            "d_currentPos(init.owner->d_currentPos)"
-                        ]
-                    },
-                    {
-                        "base_calls": [],
-                        "initializers": [
-                            "d_targetJoints(_init(\"targetJoints\", \"Target joint values for the virtual driver\"))",
-                            "d_targetPose(_init(\"targetPose\", \"Target end-effector pose for the virtual driver\"))",
-                            "d_robot(_init(\"robot\", \"Robot model used for kinematics\"))",
-                            "d_currentJoints(_init(\"currentJoints\", \"Current joint values of the virtual driver\"))",
-                            "d_currentPos(_init(\"currentPos\", \"Current end-effector pose of the virtual driver\"))",
-                            "t_joint_update(_init(\"joint_update\", \"Update joints from targetJoints\"))",
-                            "t_pose_update(_init(\"pose_update\", \"Update joints from targetJoints\"))"
-                        ]
-                    }
-                ],
-                "members": {
-                    "d_currentJoints": {
-                        "type": "core::DataOut<RobotJoints>"
-                    },
-                    "d_currentPos": {
-                        "type": "core::DataOut<Rigid>"
-                    },
-                    "d_robot": {
-                        "type": "core::DataLinkIn<RobotModel>"
-                    },
-                    "d_targetJoints": {
-                        "type": "core::DataLinkIn<RobotJoints>"
-                    },
-                    "d_targetPose": {
-                        "type": "core::DataLinkIn<Rigid>"
-                    },
-                    "t_joint_update": {
-                        "type": "JointUpdateTask"
-                    },
-                    "t_pose_update": {
-                        "type": "PoseUpdateTask"
-                    }
-                },
-                "methods": [
-                    "JointUpdateTask(core::InitTask<VirtualDriver> const& init)",
-                    "void on_modification(core::TaskEvent_Modification *) override",
-                    "void on_validation(core::TaskEvent_TaskValidation *) override",
-                    "PoseUpdateTask(core::InitTask<VirtualDriver> const& init)",
-                    "void outputUpdate()",
-                    "VirtualDriver()"
-                ],
-                "namespace": "assist::robot::driver"
-            }
+            "file_timestamp": 1763367891,
+            "include_path": "assist/robot/interpolation/JointInterpolation.cpp"
         },
-        "file_timestamp": 1770018669,
-        "include_path": "assist/robot/drivers/VirtualDriver.h",
-        "module": "assist_robot"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/interpolation/JointInterpolation.cpp": {
-        "factory": {
-            "add_task": {
+        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/interpolation/JointInterpolation.h": {
+            "classes": {
                 "JointInterpolation": {
-                    "docs": [
-                        "(* The `JointInterpolation` component performs smooth interpolation between the current\n     * and target joint configurations of a robotic manipulator. It computes incremental\n     * joint displacements per scheduler tick, respecting joint limits, and optionally\n     * scales the motion across all joints. The resulting interpolated joint positions\n     * are output for downstream processing in the task graph."
-                    ]
+                    "bases": [
+                        "core::SimpleTaskNode",
+                        "core::TaskRequirement_Connected",
+                        "core::TaskInput_OnAnySignal",
+                        "core::TaskInput_OnTaskValidation"
+                    ],
+                    "constructors": [
+                        {
+                            "base_calls": [],
+                            "initializers": [
+                                "core::TaskInput_OnAnySignal(\"scheduler\",\"Signal running the task\")",
+                                "d_radPerTicks(_init(0.1, \"radPerTicks\", \"Norm of the dq made for each tick\"))",
+                                "d_impactAllJoints(_init(true, \"impactAllJoints\", \"Impact all joints flag\"))",
+                                "d_currJoints(_init(\"currJoints\", \"Current joint positions\"))",
+                                "d_targetJoints(_init(\"targetJoints\", \"Target joint positions\"))",
+                                "d_model(_init(\"model\", \"Robot model reference\"))",
+                                "d_interpolatedJoints(_init(\"interpolatedJoints\", \"Interpolated joint positions\"))"
+                            ]
+                        }
+                    ],
+                    "members": {
+                        "d_currJoints": "core::DataLinkIn<RobotJoints>",
+                        "d_impactAllJoints": "core::Params<bool>",
+                        "d_interpolatedJoints": "core::DataOut<RobotJoints>",
+                        "d_model": "core::DataLinkIn<RobotModel>",
+                        "d_radPerTicks": "core::Params<double>",
+                        "d_targetJoints": "core::DataLinkIn<RobotJoints>"
+                    },
+                    "methods": [
+                        "JointInterpolation()",
+                        "void on_any_signal() override",
+                        "void on_validation(core::TaskEvent_TaskValidation *) override",
+                        "void executeTask()"
+                    ],
+                    "namespace": "assist::robot::interpolation"
                 }
             },
-            "before_call": "int JointInterpolationClass = core::RegisterObject()\n"
+            "file_timestamp": 1770309305,
+            "include_path": "assist/robot/interpolation/JointInterpolation.h"
         },
-        "file_timestamp": 1763367891,
-        "include_path": "assist/robot/interpolation/JointInterpolation.cpp",
-        "module": "assist_robot"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/interpolation/JointInterpolation.h": {
-        "classes": {
-            "JointInterpolation": {
-                "bases": [
-                    "core::SimpleTaskNode",
-                    "core::TaskRequirement_Connected",
-                    "core::TaskInput_OnAnySignal",
-                    "core::TaskInput_OnTaskValidation"
-                ],
-                "constructors": [
-                    {
-                        "base_calls": [],
-                        "initializers": [
-                            "core::TaskInput_OnAnySignal(\"scheduler\",\"Signal running the task\")",
-                            "d_radPerTicks(_init(0.1, \"radPerTicks\", \"Norm of the dq made for each tick\"))",
-                            "d_impactAllJoints(_init(true, \"impactAllJoints\", \"Impact all joints flag\"))",
-                            "d_currJoints(_init(\"currJoints\", \"Current joint positions\"))",
-                            "d_targetJoints(_init(\"targetJoints\", \"Target joint positions\"))",
-                            "d_model(_init(\"model\", \"Robot model reference\"))",
-                            "d_interpolatedJoints(_init(\"interpolatedJoints\", \"Interpolated joint positions\"))"
+        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/interpolation/PoseInterpolation.cpp": {
+            "factory": {
+                "add_task": {
+                    "PoseInterpolation": {
+                        "docs": [
+                            "(* The `PoseInterpolation` node smoothly interpolates between the robot’s current pose and a target pose.\n   * It computes linear and angular velocities based on user-defined meters/second and radians/second rates,\n   * producing intermediate poses at each scheduler tick. This ensures smooth, time-based motion toward the\n   * target pose, with consistent speed control for both translation and rotation."
                         ]
                     }
-                ],
-                "members": {
-                    "d_currJoints": {
-                        "type": "core::DataLinkIn<RobotJoints>"
-                    },
-                    "d_impactAllJoints": {
-                        "type": "core::Params<bool>"
-                    },
-                    "d_interpolatedJoints": {
-                        "type": "core::DataOut<RobotJoints>"
-                    },
-                    "d_model": {
-                        "type": "core::DataLinkIn<RobotModel>"
-                    },
-                    "d_radPerTicks": {
-                        "type": "core::Params<double>"
-                    },
-                    "d_targetJoints": {
-                        "type": "core::DataLinkIn<RobotJoints>"
-                    }
-                },
-                "methods": [
-                    "JointInterpolation()",
-                    "void on_any_signal() override",
-                    "void on_validation(core::TaskEvent_TaskValidation *) override",
-                    "void executeTask()"
-                ],
-                "namespace": "assist::robot::interpolation"
-            }
+                }
+            },
+            "file_timestamp": 1763367891,
+            "include_path": "assist/robot/interpolation/PoseInterpolation.cpp"
         },
-        "file_timestamp": 1770309305,
-        "include_path": "assist/robot/interpolation/JointInterpolation.h",
-        "module": "assist_robot"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/interpolation/PoseInterpolation.cpp": {
-        "factory": {
-            "add_task": {
+        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/interpolation/PoseInterpolation.h": {
+            "classes": {
                 "PoseInterpolation": {
-                    "docs": [
-                        "(* The `PoseInterpolation` node smoothly interpolates between the robot’s current pose and a target pose.\n   * It computes linear and angular velocities based on user-defined meters/second and radians/second rates,\n   * producing intermediate poses at each scheduler tick. This ensures smooth, time-based motion toward the\n   * target pose, with consistent speed control for both translation and rotation."
-                    ]
+                    "bases": [
+                        "core::SimpleTaskNode",
+                        "core::TaskRequirement_Connected",
+                        "core::TaskInput_OnAnySignal",
+                        "core::TaskInput_OnTaskValidation"
+                    ],
+                    "constructors": [
+                        {
+                            "base_calls": [],
+                            "initializers": [
+                                "core::TaskInput_OnAnySignal(\"scheduler\",\"Signal running the task\")",
+                                "d_targetPose(_init(\"targetPose\", \"Desired target pose\"))",
+                                "d_currPos(_init(\"currPos\", \"Current robot pose used for interpolation\"))",
+                                "d_interpolatedPose(_init(\"interpolatedPose\", \"Interpolated pose applied to the robot\"))",
+                                "d_distancePerSec(_init(0.1, \"mPerS\", \"Linear interpolation speed in meters per second\"))",
+                                "d_radPerSec(_init(0.1, \"radPerS\", \"Angular interpolation speed in radians per second\"))"
+                            ]
+                        }
+                    ],
+                    "members": {
+                        "d_currPos": "core::DataLinkIn<Rigid3d>",
+                        "d_distancePerSec": "core::Params<double>",
+                        "d_interpolatedPose": "core::DataLinkOut<Rigid3d>",
+                        "d_radPerSec": "core::Params<double>",
+                        "d_targetPose": "core::DataLinkIn<Rigid3d>",
+                        "m_init": "bool",
+                        "m_lastTime": "std::chrono::high_resolution_clock::time_point"
+                    },
+                    "methods": [
+                        "PoseInterpolation()",
+                        "void on_any_signal() override",
+                        "void on_validation(core::TaskEvent_TaskValidation *) override"
+                    ],
+                    "namespace": "assist::robot::interpolation"
                 }
             },
-            "before_call": "int PoseInterpolationClass = core::RegisterObject()\n"
+            "file_timestamp": 1770309305,
+            "include_path": "assist/robot/interpolation/PoseInterpolation.h"
         },
-        "file_timestamp": 1763367891,
-        "include_path": "assist/robot/interpolation/PoseInterpolation.cpp",
-        "module": "assist_robot"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/interpolation/PoseInterpolation.h": {
-        "classes": {
-            "PoseInterpolation": {
-                "bases": [
-                    "core::SimpleTaskNode",
-                    "core::TaskRequirement_Connected",
-                    "core::TaskInput_OnAnySignal",
-                    "core::TaskInput_OnTaskValidation"
-                ],
-                "constructors": [
-                    {
-                        "base_calls": [],
-                        "initializers": [
-                            "core::TaskInput_OnAnySignal(\"scheduler\",\"Signal running the task\")",
-                            "d_targetPose(_init(\"targetPose\", \"Desired target pose\"))",
-                            "d_currPos(_init(\"currPos\", \"Current robot pose used for interpolation\"))",
-                            "d_interpolatedPose(_init(\"interpolatedPose\", \"Interpolated pose applied to the robot\"))",
-                            "d_distancePerSec(_init(0.1, \"mPerS\", \"Linear interpolation speed in meters per second\"))",
-                            "d_radPerSec(_init(0.1, \"radPerS\", \"Angular interpolation speed in radians per second\"))"
+        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/interpolation/TrajectoryInterpolation.cpp": {
+            "factory": {
+                "add_task": {
+                    "TrajectoryInterpolation": {
+                        "docs": [
+                            "(* The `TrajectoryInterpolation` task iterates through a provided trajectory (a vector of Rigid3d poses)\n     * and outputs an interpolated/current pose at each scheduler tick. It supports an optional\n     * back-and-forth mode that reverses traversal at the ends of the trajectory. The node requires\n     * the trajectory input and the interpolated pose output to be connected and reacts to scheduler\n     * signals and task validation events. "
                         ]
                     }
-                ],
-                "members": {
-                    "d_currPos": {
-                        "type": "core::DataLinkIn<Rigid3d>"
-                    },
-                    "d_distancePerSec": {
-                        "type": "core::Params<double>"
-                    },
-                    "d_interpolatedPose": {
-                        "type": "core::DataLinkOut<Rigid3d>"
-                    },
-                    "d_radPerSec": {
-                        "type": "core::Params<double>"
-                    },
-                    "d_targetPose": {
-                        "type": "core::DataLinkIn<Rigid3d>"
-                    },
-                    "m_init": {
-                        "type": "bool"
-                    },
-                    "m_lastTime": {
-                        "type": "std::chrono::high_resolution_clock::time_point"
-                    }
-                },
-                "methods": [
-                    "PoseInterpolation()",
-                    "void on_any_signal() override",
-                    "void on_validation(core::TaskEvent_TaskValidation *) override"
-                ],
-                "namespace": "assist::robot::interpolation"
-            }
+                }
+            },
+            "file_timestamp": 1763367891,
+            "include_path": "assist/robot/interpolation/TrajectoryInterpolation.cpp"
         },
-        "file_timestamp": 1770309305,
-        "include_path": "assist/robot/interpolation/PoseInterpolation.h",
-        "module": "assist_robot"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/interpolation/TrajectoryInterpolation.cpp": {
-        "factory": {
-            "add_task": {
+        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/interpolation/TrajectoryInterpolation.h": {
+            "classes": {
                 "TrajectoryInterpolation": {
-                    "docs": [
-                        "(* The `TrajectoryInterpolation` task iterates through a provided trajectory (a vector of Rigid3d poses)\n     * and outputs an interpolated/current pose at each scheduler tick. It supports an optional\n     * back-and-forth mode that reverses traversal at the ends of the trajectory. The node requires\n     * the trajectory input and the interpolated pose output to be connected and reacts to scheduler\n     * signals and task validation events. "
-                    ]
+                    "bases": [
+                        "core::SimpleTaskNode",
+                        "core::TaskRequirement_Connected",
+                        "core::TaskInput_OnAnySignal",
+                        "core::TaskInput_OnTaskValidation"
+                    ],
+                    "constructors": [
+                        {
+                            "base_calls": [],
+                            "initializers": [
+                                "core::TaskInput_OnAnySignal(\"scheduler\",\"Signal running the task\")",
+                                "d_trajectory(_init(\"trajectory\", \"Target trajectory\"))",
+                                "d_interpolatedPose(_init(\"interpolatedPose\", \"Current pose interpolated along the trajectory\"))",
+                                "p_backAndForth(_init(false, \"goBackAndForth\", \"If true, the needle will go back and forth along the trajectory\"))"
+                            ]
+                        }
+                    ],
+                    "members": {
+                        "d_interpolatedPose": "core::DataLinkOut<Rigid3d>",
+                        "d_trajectory": "core::DataLinkIn<std::vector<Rigid3d>>",
+                        "m_ended": "bool",
+                        "m_forward": "bool",
+                        "m_index": "unsigned",
+                        "m_initialised": "bool",
+                        "p_backAndForth": "Params<bool>"
+                    },
+                    "methods": [
+                        "TrajectoryInterpolation()",
+                        "void on_any_signal() override",
+                        "void on_validation(core::TaskEvent_TaskValidation *) override"
+                    ],
+                    "namespace": "assist::robot::interpolation"
                 }
             },
-            "before_call": "int TrajectoryInterpolationClass = core::RegisterObject()\n"
+            "file_timestamp": 1770309305,
+            "include_path": "assist/robot/interpolation/TrajectoryInterpolation.h"
         },
-        "file_timestamp": 1763367891,
-        "include_path": "assist/robot/interpolation/TrajectoryInterpolation.cpp",
-        "module": "assist_robot"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/interpolation/TrajectoryInterpolation.h": {
-        "classes": {
-            "TrajectoryInterpolation": {
-                "bases": [
-                    "core::SimpleTaskNode",
-                    "core::TaskRequirement_Connected",
-                    "core::TaskInput_OnAnySignal",
-                    "core::TaskInput_OnTaskValidation"
-                ],
-                "constructors": [
-                    {
-                        "base_calls": [],
-                        "initializers": [
-                            "core::TaskInput_OnAnySignal(\"scheduler\",\"Signal running the task\")",
-                            "d_trajectory(_init(\"trajectory\", \"Target trajectory\"))",
-                            "d_interpolatedPose(_init(\"interpolatedPose\", \"Current pose interpolated along the trajectory\"))",
-                            "p_backAndForth(_init(false, \"goBackAndForth\", \"If true, the needle will go back and forth along the trajectory\"))"
+        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/kinematics/DirectModel.cpp": {
+            "factory": {
+                "add_task": {
+                    "DirectModel": {
+                        "docs": [
+                            "(* The `DirectModel` component computes the forward kinematics of a robotic manipulator.\n     * It takes the current joint positions and the robot model as inputs, calculates the\n     * resulting end-effector pose, normalizes the orientation, and outputs the pose for\n     * downstream processing within the task graph."
                         ]
                     }
-                ],
-                "members": {
-                    "d_interpolatedPose": {
-                        "type": "core::DataLinkOut<Rigid3d>"
-                    },
-                    "d_trajectory": {
-                        "type": "core::DataLinkIn<std::vector<Rigid3d>>"
-                    },
-                    "m_ended": {
-                        "type": "bool"
-                    },
-                    "m_forward": {
-                        "type": "bool"
-                    },
-                    "m_index": {
-                        "type": "unsigned"
-                    },
-                    "m_initialised": {
-                        "type": "bool"
-                    },
-                    "p_backAndForth": {
-                        "type": "Params<bool>"
-                    }
-                },
-                "methods": [
-                    "TrajectoryInterpolation()",
-                    "void on_any_signal() override",
-                    "void on_validation(core::TaskEvent_TaskValidation *) override"
-                ],
-                "namespace": "assist::robot::interpolation"
-            }
+                }
+            },
+            "file_timestamp": 1763367891,
+            "include_path": "assist/robot/kinematics/DirectModel.cpp"
         },
-        "file_timestamp": 1770309305,
-        "include_path": "assist/robot/interpolation/TrajectoryInterpolation.h",
-        "module": "assist_robot"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/kinematics/DirectModel.cpp": {
-        "factory": {
-            "add_task": {
+        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/kinematics/DirectModel.h": {
+            "classes": {
                 "DirectModel": {
-                    "docs": [
-                        "(* The `DirectModel` component computes the forward kinematics of a robotic manipulator.\n     * It takes the current joint positions and the robot model as inputs, calculates the\n     * resulting end-effector pose, normalizes the orientation, and outputs the pose for\n     * downstream processing within the task graph."
-                    ]
+                    "bases": [
+                        "core::SimpleTaskNode",
+                        "core::TaskRequirement_Connected",
+                        "core::TaskInput_OnModification",
+                        "core::TaskInput_OnTaskValidation"
+                    ],
+                    "constructors": [
+                        {
+                            "base_calls": [],
+                            "initializers": [
+                                "d_eefPose(_init(\"eefPose\", \"Output end-effector pose\"))",
+                                "d_joints(_init(\"joints\", \"Input joint positions\"))",
+                                "d_robot(_init(\"robot\", \"Reference robot model\"))"
+                            ]
+                        }
+                    ],
+                    "members": {
+                        "d_eefPose": "core::DataLinkOut<Rigid>",
+                        "d_joints": "core::DataLinkIn<RobotJoints>",
+                        "d_robot": "core::DataLinkIn<RobotModel>"
+                    },
+                    "methods": [
+                        "DirectModel()",
+                        "void on_modification(core::TaskEvent_Modification *) override",
+                        "void on_validation(core::TaskEvent_TaskValidation *) override",
+                        "void executeTask()"
+                    ],
+                    "namespace": "assist::robot::kinematics"
                 }
             },
-            "before_call": "int DirectModelClass = core::RegisterObject()\n"
+            "file_timestamp": 1769415238,
+            "include_path": "assist/robot/kinematics/DirectModel.h"
         },
-        "file_timestamp": 1763367891,
-        "include_path": "assist/robot/kinematics/DirectModel.cpp",
-        "module": "assist_robot"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/kinematics/DirectModel.h": {
-        "classes": {
-            "DirectModel": {
-                "bases": [
-                    "core::SimpleTaskNode",
-                    "core::TaskRequirement_Connected",
-                    "core::TaskInput_OnModification",
-                    "core::TaskInput_OnTaskValidation"
-                ],
-                "constructors": [
-                    {
-                        "base_calls": [],
-                        "initializers": [
-                            "d_eefPose(_init(\"eefPose\", \"Output end-effector pose\"))",
-                            "d_joints(_init(\"joints\", \"Input joint positions\"))",
-                            "d_robot(_init(\"robot\", \"Reference robot model\"))"
+        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/kinematics/InverseDirectRobot.cpp": {
+            "factory": {
+                "add_task": {
+                    "InverseDirectRobot": {
+                        "docs": [
+                            "(* The `InverseDirectRobot` component performs inverse kinematics on a robot model.\n   * Whenever the target pose is modified or the task validates, it computes a joint\n   * configuration that matches the desired end-effector pose. If current joints are\n   * available, they are used as an initial guess; otherwise the solver starts from\n   * zero. The resulting joint configuration is output for downstream processing."
                         ]
                     }
-                ],
-                "members": {
-                    "d_eefPose": {
-                        "type": "core::DataLinkOut<Rigid>"
-                    },
-                    "d_joints": {
-                        "type": "core::DataLinkIn<RobotJoints>"
-                    },
-                    "d_robot": {
-                        "type": "core::DataLinkIn<RobotModel>"
-                    }
-                },
-                "methods": [
-                    "DirectModel()",
-                    "void on_modification(core::TaskEvent_Modification *) override",
-                    "void on_validation(core::TaskEvent_TaskValidation *) override",
-                    "void executeTask()"
-                ],
-                "namespace": "assist::robot::kinematics"
-            }
+                }
+            },
+            "file_timestamp": 1763367891,
+            "include_path": "assist/robot/kinematics/InverseDirectRobot.cpp"
         },
-        "file_timestamp": 1769415238,
-        "include_path": "assist/robot/kinematics/DirectModel.h",
-        "module": "assist_robot"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/kinematics/InverseDirectRobot.cpp": {
-        "factory": {
-            "add_task": {
+        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/kinematics/InverseDirectRobot.h": {
+            "classes": {
                 "InverseDirectRobot": {
-                    "docs": [
-                        "(* The `InverseDirectRobot` component performs inverse kinematics on a robot model.\n   * Whenever the target pose is modified or the task validates, it computes a joint\n   * configuration that matches the desired end-effector pose. If current joints are\n   * available, they are used as an initial guess; otherwise the solver starts from\n   * zero. The resulting joint configuration is output for downstream processing."
-                    ]
+                    "bases": [
+                        "core::SimpleTaskNode",
+                        "core::TaskRequirement_Connected",
+                        "core::TaskInput_OnModification",
+                        "core::TaskInput_OnTaskValidation"
+                    ],
+                    "constructors": [
+                        {
+                            "base_calls": [],
+                            "initializers": [
+                                "d_inModel(_init(\"model\", \"Robot model used for inverse kinematics\"))",
+                                "d_inPos(_init(\"targetPos\", \"Desired end-effector target pose\"))",
+                                "d_currentJoints(_init(\"currentJoints\", \"Current robot joint configuration\"))",
+                                "d_outJoint(_init(\"outJoint\", \"Computed joint configuration solving IK\"))"
+                            ]
+                        }
+                    ],
+                    "members": {
+                        "d_currentJoints": "DataLinkIn<RobotJoints>",
+                        "d_inModel": "DataLinkIn<InversibleRobot>",
+                        "d_inPos": "DataLinkIn<Rigid>",
+                        "d_outJoint": "DataOut<RobotJoints>"
+                    },
+                    "methods": [
+                        "InverseDirectRobot()",
+                        "void solve()",
+                        "void on_modification(core::TaskEvent_Modification *) override",
+                        "void on_validation(core::TaskEvent_TaskValidation *) override"
+                    ],
+                    "namespace": "assist::robot::kinematics"
                 }
             },
-            "before_call": "int InverseDirectRobotClass = core::RegisterObject()\n"
+            "file_timestamp": 1769415238,
+            "include_path": "assist/robot/kinematics/InverseDirectRobot.h"
         },
-        "file_timestamp": 1763367891,
-        "include_path": "assist/robot/kinematics/InverseDirectRobot.cpp",
-        "module": "assist_robot"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/kinematics/InverseDirectRobot.h": {
-        "classes": {
-            "InverseDirectRobot": {
-                "bases": [
-                    "core::SimpleTaskNode",
-                    "core::TaskRequirement_Connected",
-                    "core::TaskInput_OnModification",
-                    "core::TaskInput_OnTaskValidation"
-                ],
-                "constructors": [
-                    {
-                        "base_calls": [],
-                        "initializers": [
-                            "d_inModel(_init(\"model\", \"Robot model used for inverse kinematics\"))",
-                            "d_inPos(_init(\"targetPos\", \"Desired end-effector target pose\"))",
-                            "d_currentJoints(_init(\"currentJoints\", \"Current robot joint configuration\"))",
-                            "d_outJoint(_init(\"outJoint\", \"Computed joint configuration solving IK\"))"
+        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/kinematics/InverseIterativeRobot.cpp": {
+            "factory": {
+                "add_task": {
+                    "InverseIterativeRobot": {
+                        "docs": [
+                            "(* The `InverseIterativeRobot` component computes the inverse kinematics for a robotic manipulator\n     * using an iterative method. It takes the desired end-effector pose and optional initial joint positions,\n     * iteratively refines joint angles to reach the target pose within specified translation and rotation tolerances,\n     * and outputs the resulting joint configuration. This node allows integration of inverse kinematics\n     * calculations within the task graph for real-time control or planning."
                         ]
                     }
-                ],
-                "members": {
-                    "d_currentJoints": {
-                        "type": "DataLinkIn<RobotJoints>"
-                    },
-                    "d_inModel": {
-                        "type": "DataLinkIn<InversibleRobot>"
-                    },
-                    "d_inPos": {
-                        "type": "DataLinkIn<Rigid>"
-                    },
-                    "d_outJoint": {
-                        "type": "DataOut<RobotJoints>"
-                    }
-                },
-                "methods": [
-                    "InverseDirectRobot()",
-                    "void solve()",
-                    "void on_modification(core::TaskEvent_Modification *) override",
-                    "void on_validation(core::TaskEvent_TaskValidation *) override"
-                ],
-                "namespace": "assist::robot::kinematics"
-            }
+                }
+            },
+            "file_timestamp": 1763367891,
+            "include_path": "assist/robot/kinematics/InverseIterativeRobot.cpp"
         },
-        "file_timestamp": 1769415238,
-        "include_path": "assist/robot/kinematics/InverseDirectRobot.h",
-        "module": "assist_robot"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/kinematics/InverseIterativeRobot.cpp": {
-        "factory": {
-            "add_task": {
+        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/kinematics/InverseIterativeRobot.h": {
+            "classes": {
                 "InverseIterativeRobot": {
-                    "docs": [
-                        "(* The `InverseIterativeRobot` component computes the inverse kinematics for a robotic manipulator\n     * using an iterative method. It takes the desired end-effector pose and optional initial joint positions,\n     * iteratively refines joint angles to reach the target pose within specified translation and rotation tolerances,\n     * and outputs the resulting joint configuration. This node allows integration of inverse kinematics\n     * calculations within the task graph for real-time control or planning."
-                    ]
+                    "bases": [
+                        "core::SimpleTaskNode",
+                        "core::TaskRequirement_Connected",
+                        "core::TaskInput_OnTaskValidation",
+                        "core::TaskInput_OnModification"
+                    ],
+                    "constructors": [
+                        {
+                            "base_calls": [],
+                            "initializers": [
+                                "d_maxIt(_init(100u, \"maxIteration\", \"Maximum iteration count for inverse model\"))",
+                                "d_translationError(_init(0.001, \"translationError\", \"Translation error threshold\"))",
+                                "d_rotationError(_init(0.0001, \"rotationError\", \"Rotation error threshold\"))",
+                                "d_dx(_init(0.001, \"dx\", \"Step size for Jacobian computation\"))",
+                                "d_targetDof(_init(\"targetDof\", \"Target DOFs selection\"))",
+                                "d_jointDof(_init(\"jointDof\", \"Joint DOFs selection\"))",
+                                "d_inJoints(_init(\"inJoint\", \"Joint input for initialization\"))",
+                                "d_model(_init(\"model\", \"Reference to robot model\"))",
+                                "d_targetPos(_init(\"targetPos\", \"Desired target end-effector pose\"))",
+                                "d_outJoint(_init(\"outJoint\", \"Computed joint values for inverse kinematics\"))"
+                            ]
+                        }
+                    ],
+                    "members": {
+                        "d_dx": "Params<double>",
+                        "d_inJoints": "DataLinkIn<RobotJoints>",
+                        "d_jointDof": "Params<std::vector<bool>>",
+                        "d_maxIt": "Params<unsigned>",
+                        "d_model": "DataLinkIn<RobotModel>",
+                        "d_outJoint": "DataOut<RobotJoints>",
+                        "d_rotationError": "Params<double>",
+                        "d_targetDof": "Params<std::vector<bool>>",
+                        "d_targetPos": "DataLinkIn<Rigid>",
+                        "d_translationError": "Params<double>"
+                    },
+                    "methods": [
+                        "InverseIterativeRobot()",
+                        "void init() override",
+                        "void on_modification(core::TaskEvent_Modification* ) override",
+                        "void on_validation(core::TaskEvent_TaskValidation* ) override",
+                        "void inverseKinematics()",
+                        "Eigen::MatrixXd jacobian(const RobotJoints & q, const Vector3 & eePosition, const Quat & eeOrientation,\n                             const std::vector<bool> &jointDof, const std::vector<bool> &targetDof, double d_x)",
+                        "bool iterativeInverseModel(const Vector3 & targetPosition, const Quat & targetOrientation, RobotJoints &q,\n                               const std::vector<bool> &jointDof, const std::vector<bool> &targetDof,\n                               double d_x, unsigned maxIt = 100, double translationError = 0.001, double rotationError = 0.0001)",
+                        "double computeRotationError(const Quat & R, const std::vector<bool> & targetDof)",
+                        "Eigen::VectorXd eigenVector(unsigned nbDofs, const Vector3 & T, const Quat & R, const std::vector<bool> & targetDof)",
+                        "Eigen::MatrixXd pinv(const Eigen::MatrixXd & J)"
+                    ],
+                    "namespace": "assist::robot::kinematics"
                 }
             },
-            "before_call": "int InverseIterativeRobotClass = core::RegisterObject()\n"
+            "file_timestamp": 1770911456,
+            "include_path": "assist/robot/kinematics/InverseIterativeRobot.h"
         },
-        "file_timestamp": 1763367891,
-        "include_path": "assist/robot/kinematics/InverseIterativeRobot.cpp",
-        "module": "assist_robot"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/kinematics/InverseIterativeRobot.h": {
-        "classes": {
-            "InverseIterativeRobot": {
-                "bases": [
-                    "core::SimpleTaskNode",
-                    "core::TaskRequirement_Connected",
-                    "core::TaskInput_OnTaskValidation",
-                    "core::TaskInput_OnModification"
-                ],
-                "constructors": [
-                    {
-                        "base_calls": [],
-                        "initializers": [
-                            "d_maxIt(_init(100u, \"maxIteration\", \"Maximum iteration count for inverse model\"))",
-                            "d_translationError(_init(0.001, \"translationError\", \"Translation error threshold\"))",
-                            "d_rotationError(_init(0.0001, \"rotationError\", \"Rotation error threshold\"))",
-                            "d_dx(_init(0.001, \"dx\", \"Step size for Jacobian computation\"))",
-                            "d_targetDof(_init(\"targetDof\", \"Target DOFs selection\"))",
-                            "d_jointDof(_init(\"jointDof\", \"Joint DOFs selection\"))",
-                            "d_inJoints(_init(\"inJoint\", \"Joint input for initialization\"))",
-                            "d_model(_init(\"model\", \"Reference to robot model\"))",
-                            "d_targetPos(_init(\"targetPos\", \"Desired target end-effector pose\"))",
-                            "d_outJoint(_init(\"outJoint\", \"Computed joint values for inverse kinematics\"))"
+        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/GenericRobotMesh.cpp": {
+            "factory": {
+                "add_task": {
+                    "GenericRobotMesh": {
+                        "docs": [
+                            "(* The `GenericRobotMesh` component manages a collection of robot meshes associated\n     * with a robot model. It exposes the meshes through the `RobotListMeshCollection`\n     * interface, allowing downstream components to query mesh geometry, including\n     * vertex positions and triangle indices. This enables tasks such as visualization,\n     * collision detection, or other geometric computations based on the robot's mesh\n     * data. The component ensures that all meshes are valid and associated with the\n     * connected robot model before exposing them."
+                        ]
+                    },
+                    "ObjRobotMesh": {
+                        "docs": [
+                            "(* The `ObjRobotMesh` component represents a single robot mesh loaded from an external\n     * file. It provides access to the mesh through the `ObjRobotMeshData` interface,\n     * allowing queries for mesh index, vertex positions, and triangle indices (though\n     * currently placeholders return empty data). The component exposes parameters for\n     * the mesh ID and filename, and automatically triggers reload or update events\n     * when these parameters change, enabling dynamic integration into the task graph."
                         ]
                     }
-                ],
-                "members": {
-                    "d_dx": {
-                        "type": "Params<double>"
-                    },
-                    "d_inJoints": {
-                        "type": "DataLinkIn<RobotJoints>"
-                    },
-                    "d_jointDof": {
-                        "type": "Params<std::vector<bool>>"
-                    },
-                    "d_maxIt": {
-                        "type": "Params<unsigned>"
-                    },
-                    "d_model": {
-                        "type": "DataLinkIn<RobotModel>"
-                    },
-                    "d_outJoint": {
-                        "type": "DataOut<RobotJoints>"
-                    },
-                    "d_rotationError": {
-                        "type": "Params<double>"
-                    },
-                    "d_targetDof": {
-                        "type": "Params<std::vector<bool>>"
-                    },
-                    "d_targetPos": {
-                        "type": "DataLinkIn<Rigid>"
-                    },
-                    "d_translationError": {
-                        "type": "Params<double>"
-                    }
-                },
-                "methods": [
-                    "InverseIterativeRobot()",
-                    "void init() override",
-                    "void on_modification(core::TaskEvent_Modification* ) override",
-                    "void on_validation(core::TaskEvent_TaskValidation* ) override",
-                    "void inverseKinematics()",
-                    "Eigen::MatrixXd jacobian(const RobotJoints & q, const Vector3 & eePosition, const Quat & eeOrientation,\n                             const std::vector<bool> &jointDof, const std::vector<bool> &targetDof, double d_x)",
-                    "bool iterativeInverseModel(const Vector3 & targetPosition, const Quat & targetOrientation, RobotJoints &q,\n                               const std::vector<bool> &jointDof, const std::vector<bool> &targetDof,\n                               double d_x, unsigned maxIt = 100, double translationError = 0.001, double rotationError = 0.0001)",
-                    "double computeRotationError(const Quat & R, const std::vector<bool> & targetDof)",
-                    "Eigen::VectorXd eigenVector(unsigned nbDofs, const Vector3 & T, const Quat & R, const std::vector<bool> & targetDof)",
-                    "Eigen::MatrixXd pinv(const Eigen::MatrixXd & J)"
-                ],
-                "namespace": "assist::robot::kinematics"
-            }
+                }
+            },
+            "file_timestamp": 1763367891,
+            "include_path": "assist/robot/meshes/GenericRobotMesh.cpp"
         },
-        "file_timestamp": 1770911456,
-        "include_path": "assist/robot/kinematics/InverseIterativeRobot.h",
-        "module": "assist_robot"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/GenericRobotMesh.cpp": {
-        "factory": {
-            "add_task": {
+        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/GenericRobotMesh.h": {
+            "classes": {
                 "GenericRobotMesh": {
-                    "docs": [
-                        "(* The `GenericRobotMesh` component manages a collection of robot meshes associated\n     * with a robot model. It exposes the meshes through the `RobotListMeshCollection`\n     * interface, allowing downstream components to query mesh geometry, including\n     * vertex positions and triangle indices. This enables tasks such as visualization,\n     * collision detection, or other geometric computations based on the robot's mesh\n     * data. The component ensures that all meshes are valid and associated with the\n     * connected robot model before exposing them."
-                    ]
+                    "bases": [
+                        "core::AssistNode",
+                        "RobotMeshCollection"
+                    ],
+                    "constructors": [
+                        {
+                            "base_calls": [],
+                            "initializers": [
+                                "m_container(l)"
+                            ]
+                        },
+                        {
+                            "base_calls": [],
+                            "initializers": [
+                                "d_model(_init(\"model\", \"2D image output\"))",
+                                "d_meshes(_init(\"meshes\", \"2D image output\"))",
+                                "d_collection(_init(RobotListMeshCollection(this), \"collection\", \"2D image output\"))"
+                            ]
+                        }
+                    ],
+                    "members": {
+                        "d_collection": "core::DataOut<RobotListMeshCollection>",
+                        "d_meshes": "core::DataListInput<RobotMesh>",
+                        "d_model": "core::DataLinkIn<RobotModel>"
+                    },
+                    "methods": [
+                        "RobotListMeshCollection(GenericRobotMesh* l)",
+                        "unsigned size() const  override",
+                        "unsigned getNbPositions(unsigned id) const  override",
+                        "double * getPositions(unsigned id) const  override",
+                        "unsigned getNbTriangles(unsigned id) const  override",
+                        "unsigned * getTriangles(unsigned id) const override",
+                        "bool operator<<(const core::DataEvent_Validity & ev, const GenericRobotMesh &)",
+                        "GenericRobotMesh()"
+                    ],
+                    "namespace": "assist::robot::meshes"
                 },
                 "ObjRobotMesh": {
-                    "docs": [
-                        "(* The `ObjRobotMesh` component represents a single robot mesh loaded from an external\n     * file. It provides access to the mesh through the `ObjRobotMeshData` interface,\n     * allowing queries for mesh index, vertex positions, and triangle indices (though\n     * currently placeholders return empty data). The component exposes parameters for\n     * the mesh ID and filename, and automatically triggers reload or update events\n     * when these parameters change, enabling dynamic integration into the task graph."
-                    ]
+                    "bases": [
+                        "core::AssistNode",
+                        "RobotMesh"
+                    ],
+                    "constructors": [
+                        {
+                            "base_calls": [],
+                            "initializers": [
+                                "m_robot(r)"
+                            ]
+                        },
+                        {
+                            "base_calls": [],
+                            "initializers": [
+                                "d_id(_init(\"jointid\", \"2D image output\"))",
+                                "d_filename(_init(\"filename\", \"2D image output\"))",
+                                "d_robot(_init(ObjRobotMeshData(this), \"robot\", \"2D image output\"))"
+                            ]
+                        }
+                    ],
+                    "members": {
+                        "d_filename": "Params<assist::core::Filename>",
+                        "d_id": "Params<unsigned>",
+                        "d_robot": "DataOut<ObjRobotMeshData>"
+                    },
+                    "methods": [
+                        "ObjRobotMeshData(ObjRobotMesh * r)",
+                        "unsigned index() const override",
+                        "unsigned getNbPositions() const override",
+                        "double * getPositions() const override",
+                        "unsigned getNbTriangles() const override",
+                        "unsigned * getTriangles() const override",
+                        "ObjRobotMesh()",
+                        "void load()",
+                        "void idChange()"
+                    ],
+                    "namespace": "assist::robot::meshes"
+                },
+                "ObjRobotMeshData": {
+                    "bases": [
+                        "RobotMesh"
+                    ],
+                    "constructors": [
+                        {
+                            "base_calls": [],
+                            "initializers": [
+                                "m_robot(r)"
+                            ]
+                        }
+                    ],
+                    "internal-class": "ObjRobotMesh",
+                    "methods": [
+                        "ObjRobotMeshData(ObjRobotMesh * r)",
+                        "unsigned index() const override",
+                        "unsigned getNbPositions() const override",
+                        "double * getPositions() const override",
+                        "unsigned getNbTriangles() const override",
+                        "unsigned * getTriangles() const override"
+                    ],
+                    "namespace": "assist::robot::meshes"
+                },
+                "RobotListMeshCollection": {
+                    "bases": [
+                        "RobotMeshCollection"
+                    ],
+                    "constructors": [
+                        {
+                            "base_calls": [],
+                            "initializers": [
+                                "m_container(l)"
+                            ]
+                        }
+                    ],
+                    "internal-class": "GenericRobotMesh",
+                    "methods": [
+                        "RobotListMeshCollection(GenericRobotMesh* l)",
+                        "unsigned size() const  override",
+                        "unsigned getNbPositions(unsigned id) const  override",
+                        "double * getPositions(unsigned id) const  override",
+                        "unsigned getNbTriangles(unsigned id) const  override",
+                        "unsigned * getTriangles(unsigned id) const override",
+                        "bool operator<<(const core::DataEvent_Validity & ev, const GenericRobotMesh &)"
+                    ],
+                    "namespace": "assist::robot::meshes"
+                },
+                "RobotMesh": {
+                    "methods": [
+                        "std::istream & operator >> ( std::istream& in, RobotMesh & )",
+                        "std::ostream & operator << (std::ostream& out, const RobotMesh & )"
+                    ],
+                    "namespace": "assist::robot::meshes"
                 }
             },
-            "before_call": "int GenericMeshCollectionClass = core::RegisterObject()\n"
+            "file_timestamp": 1770910818,
+            "include_path": "assist/robot/meshes/GenericRobotMesh.h"
         },
-        "file_timestamp": 1763367891,
-        "include_path": "assist/robot/meshes/GenericRobotMesh.cpp",
-        "module": "assist_robot"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/GenericRobotMesh.h": {
-        "classes": {
-            "GenericRobotMesh": {
-                "bases": [
-                    "core::AssistNode",
-                    "RobotMeshCollection"
-                ],
-                "constructors": [
-                    {
-                        "base_calls": [],
-                        "initializers": [
-                            "m_container(l)"
-                        ]
-                    },
-                    {
-                        "base_calls": [],
-                        "initializers": [
-                            "d_model(_init(\"model\", \"2D image output\"))",
-                            "d_meshes(_init(\"meshes\", \"2D image output\"))",
-                            "d_collection(_init(RobotListMeshCollection(this), \"collection\", \"2D image output\"))"
-                        ]
-                    }
-                ],
-                "members": {
-                    "d_collection": {
-                        "type": "core::DataOut<RobotListMeshCollection>"
-                    },
-                    "d_meshes": {
-                        "type": "core::DataListInput<RobotMesh>"
-                    },
-                    "d_model": {
-                        "type": "core::DataLinkIn<RobotModel>"
-                    }
-                },
-                "methods": [
-                    "RobotListMeshCollection(GenericRobotMesh* l)",
-                    "unsigned size() const  override",
-                    "unsigned getNbPositions(unsigned id) const  override",
-                    "double * getPositions(unsigned id) const  override",
-                    "unsigned getNbTriangles(unsigned id) const  override",
-                    "unsigned * getTriangles(unsigned id) const override",
-                    "bool operator<<(const core::DataEvent_Validity & ev, const GenericRobotMesh &)",
-                    "GenericRobotMesh()"
-                ],
-                "namespace": "assist::robot::meshes"
-            },
-            "ObjRobotMesh": {
-                "bases": [
-                    "core::AssistNode",
-                    "RobotMesh"
-                ],
-                "constructors": [
-                    {
-                        "base_calls": [],
-                        "initializers": [
-                            "m_robot(r)"
-                        ]
-                    },
-                    {
-                        "base_calls": [],
-                        "initializers": [
-                            "d_id(_init(\"jointid\", \"2D image output\"))",
-                            "d_filename(_init(\"filename\", \"2D image output\"))",
-                            "d_robot(_init(ObjRobotMeshData(this), \"robot\", \"2D image output\"))"
-                        ]
-                    }
-                ],
-                "members": {
-                    "d_filename": {
-                        "type": "Params<assist::core::Filename>"
-                    },
-                    "d_id": {
-                        "type": "Params<unsigned>"
-                    },
-                    "d_robot": {
-                        "type": "DataOut<ObjRobotMeshData>"
-                    }
-                },
-                "methods": [
-                    "ObjRobotMeshData(ObjRobotMesh * r)",
-                    "unsigned index() const override",
-                    "unsigned getNbPositions() const override",
-                    "double * getPositions() const override",
-                    "unsigned getNbTriangles() const override",
-                    "unsigned * getTriangles() const override",
-                    "ObjRobotMesh()",
-                    "void load()",
-                    "void idChange()"
-                ],
-                "namespace": "assist::robot::meshes"
-            },
-            "ObjRobotMeshData": {
-                "bases": [
-                    "RobotMesh"
-                ],
-                "constructors": [
-                    {
-                        "base_calls": [],
-                        "initializers": [
-                            "m_robot(r)"
-                        ]
-                    }
-                ],
-                "internal-class": "ObjRobotMesh",
-                "methods": [
-                    "ObjRobotMeshData(ObjRobotMesh * r)",
-                    "unsigned index() const override",
-                    "unsigned getNbPositions() const override",
-                    "double * getPositions() const override",
-                    "unsigned getNbTriangles() const override",
-                    "unsigned * getTriangles() const override"
-                ],
-                "namespace": "assist::robot::meshes"
-            },
-            "RobotListMeshCollection": {
-                "bases": [
-                    "RobotMeshCollection"
-                ],
-                "constructors": [
-                    {
-                        "base_calls": [],
-                        "initializers": [
-                            "m_container(l)"
-                        ]
-                    }
-                ],
-                "internal-class": "GenericRobotMesh",
-                "methods": [
-                    "RobotListMeshCollection(GenericRobotMesh* l)",
-                    "unsigned size() const  override",
-                    "unsigned getNbPositions(unsigned id) const  override",
-                    "double * getPositions(unsigned id) const  override",
-                    "unsigned getNbTriangles(unsigned id) const  override",
-                    "unsigned * getTriangles(unsigned id) const override",
-                    "bool operator<<(const core::DataEvent_Validity & ev, const GenericRobotMesh &)"
-                ],
-                "namespace": "assist::robot::meshes"
-            },
-            "RobotMesh": {
-                "methods": [
-                    "std::istream & operator >> ( std::istream& in, RobotMesh & )",
-                    "std::ostream & operator << (std::ostream& out, const RobotMesh & )"
-                ],
-                "namespace": "assist::robot::meshes"
-            }
+        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/IIWA/mesh0.h": {
+            "file_timestamp": 1750403879,
+            "include_path": "assist/robot/meshes/IIWA/mesh0.h"
         },
-        "factory": null,
-        "file_timestamp": 1770910818,
-        "include_path": "assist/robot/meshes/GenericRobotMesh.h",
-        "module": "assist_robot"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/IIWA/mesh0.h": {
-        "file_timestamp": 1750403879,
-        "include_path": "assist/robot/meshes/IIWA/mesh0.h",
-        "module": "assist_robot"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/IIWA/mesh1.h": {
-        "file_timestamp": 1750403879,
-        "include_path": "assist/robot/meshes/IIWA/mesh1.h",
-        "module": "assist_robot"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/IIWA/mesh2.h": {
-        "file_timestamp": 1750403879,
-        "include_path": "assist/robot/meshes/IIWA/mesh2.h",
-        "module": "assist_robot"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/IIWA/mesh3.h": {
-        "file_timestamp": 1750403879,
-        "include_path": "assist/robot/meshes/IIWA/mesh3.h",
-        "module": "assist_robot"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/IIWA/mesh4.h": {
-        "file_timestamp": 1750403879,
-        "include_path": "assist/robot/meshes/IIWA/mesh4.h",
-        "module": "assist_robot"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/IIWA/mesh5.h": {
-        "file_timestamp": 1750403879,
-        "include_path": "assist/robot/meshes/IIWA/mesh5.h",
-        "module": "assist_robot"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/IIWA/mesh6.h": {
-        "file_timestamp": 1750403879,
-        "include_path": "assist/robot/meshes/IIWA/mesh6.h",
-        "module": "assist_robot"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/IIWA/mesh7.h": {
-        "file_timestamp": 1750403879,
-        "include_path": "assist/robot/meshes/IIWA/mesh7.h",
-        "module": "assist_robot"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/IIWARobotMesh.cpp": {
-        "factory": {
-            "add_data": {
+        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/IIWA/mesh1.h": {
+            "file_timestamp": 1750403879,
+            "include_path": "assist/robot/meshes/IIWA/mesh1.h"
+        },
+        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/IIWA/mesh2.h": {
+            "file_timestamp": 1750403879,
+            "include_path": "assist/robot/meshes/IIWA/mesh2.h"
+        },
+        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/IIWA/mesh3.h": {
+            "file_timestamp": 1750403879,
+            "include_path": "assist/robot/meshes/IIWA/mesh3.h"
+        },
+        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/IIWA/mesh4.h": {
+            "file_timestamp": 1750403879,
+            "include_path": "assist/robot/meshes/IIWA/mesh4.h"
+        },
+        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/IIWA/mesh5.h": {
+            "file_timestamp": 1750403879,
+            "include_path": "assist/robot/meshes/IIWA/mesh5.h"
+        },
+        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/IIWA/mesh6.h": {
+            "file_timestamp": 1750403879,
+            "include_path": "assist/robot/meshes/IIWA/mesh6.h"
+        },
+        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/IIWA/mesh7.h": {
+            "file_timestamp": 1750403879,
+            "include_path": "assist/robot/meshes/IIWA/mesh7.h"
+        },
+        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/IIWARobotMesh.cpp": {
+            "factory": {
+                "add_data": {
+                    "IIWARobotMesh": {
+                        "docs": [
+                            "(* `IIWARobotMesh` provides access to the geometric mesh of the IIWA robot.\n     * It exposes the number of meshes, vertex positions, and triangle indices\n     * for each mesh, allowing for visualization, collision checking, and\n     * simulation purposes."
+                        ]
+                    }
+                }
+            },
+            "file_timestamp": 1763367891,
+            "include_path": "assist/robot/meshes/IIWARobotMesh.cpp"
+        },
+        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/IIWARobotMesh.h": {
+            "classes": {
                 "IIWARobotMesh": {
-                    "docs": [
-                        "(* `IIWARobotMesh` provides access to the geometric mesh of the IIWA robot.\n     * It exposes the number of meshes, vertex positions, and triangle indices\n     * for each mesh, allowing for visualization, collision checking, and\n     * simulation purposes."
-                    ]
+                    "bases": [
+                        "RobotMeshCollection"
+                    ],
+                    "namespace": "assist::robot::meshes"
                 }
             },
-            "before_call": "int IIWARobotMeshClass = core::RegisterObject()\n"
+            "file_timestamp": 1763367891,
+            "include_path": "assist/robot/meshes/IIWARobotMesh.h"
         },
-        "file_timestamp": 1763367891,
-        "include_path": "assist/robot/meshes/IIWARobotMesh.cpp",
-        "module": "assist_robot"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/IIWARobotMesh.h": {
-        "classes": {
-            "IIWARobotMesh": {
-                "bases": [
-                    "RobotMeshCollection"
-                ],
-                "namespace": "assist::robot::meshes"
-            }
+        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/MRV1A/mesh0.h": {
+            "file_timestamp": 1750403879,
+            "include_path": "assist/robot/meshes/MRV1A/mesh0.h"
         },
-        "file_timestamp": 1763367891,
-        "include_path": "assist/robot/meshes/IIWARobotMesh.h",
-        "module": "assist_robot"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/MRV1A/mesh0.h": {
-        "file_timestamp": 1750403879,
-        "include_path": "assist/robot/meshes/MRV1A/mesh0.h",
-        "module": "assist_robot"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/MRV1A/mesh1.h": {
-        "file_timestamp": 1750403879,
-        "include_path": "assist/robot/meshes/MRV1A/mesh1.h",
-        "module": "assist_robot"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/MRV1A/mesh2.h": {
-        "file_timestamp": 1750403879,
-        "include_path": "assist/robot/meshes/MRV1A/mesh2.h",
-        "module": "assist_robot"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/MRV1A/mesh3.h": {
-        "file_timestamp": 1750403879,
-        "include_path": "assist/robot/meshes/MRV1A/mesh3.h",
-        "module": "assist_robot"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/MRV1A/mesh4.h": {
-        "file_timestamp": 1750403879,
-        "include_path": "assist/robot/meshes/MRV1A/mesh4.h",
-        "module": "assist_robot"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/MRV1A/mesh5.h": {
-        "file_timestamp": 1750403879,
-        "include_path": "assist/robot/meshes/MRV1A/mesh5.h",
-        "module": "assist_robot"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/MRV1A/mesh6.h": {
-        "file_timestamp": 1750403879,
-        "include_path": "assist/robot/meshes/MRV1A/mesh6.h",
-        "module": "assist_robot"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/MRV1ARobotMesh.cpp": {
-        "factory": {
-            "add_data": {
+        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/MRV1A/mesh1.h": {
+            "file_timestamp": 1750403879,
+            "include_path": "assist/robot/meshes/MRV1A/mesh1.h"
+        },
+        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/MRV1A/mesh2.h": {
+            "file_timestamp": 1750403879,
+            "include_path": "assist/robot/meshes/MRV1A/mesh2.h"
+        },
+        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/MRV1A/mesh3.h": {
+            "file_timestamp": 1750403879,
+            "include_path": "assist/robot/meshes/MRV1A/mesh3.h"
+        },
+        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/MRV1A/mesh4.h": {
+            "file_timestamp": 1750403879,
+            "include_path": "assist/robot/meshes/MRV1A/mesh4.h"
+        },
+        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/MRV1A/mesh5.h": {
+            "file_timestamp": 1750403879,
+            "include_path": "assist/robot/meshes/MRV1A/mesh5.h"
+        },
+        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/MRV1A/mesh6.h": {
+            "file_timestamp": 1750403879,
+            "include_path": "assist/robot/meshes/MRV1A/mesh6.h"
+        },
+        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/MRV1ARobotMesh.cpp": {
+            "factory": {
+                "add_data": {
+                    "MRV1ARobotMesh": {
+                        "docs": [
+                            "(* `MRV1ARobotMesh` provides the 3D mesh data of the MRV1A robot,\n     * implementing `RobotMeshCollection` to access vertex positions,\n     * triangle indices, and the number of meshes for visualization\n     * or simulation purposes."
+                        ]
+                    }
+                }
+            },
+            "file_timestamp": 1763367891,
+            "include_path": "assist/robot/meshes/MRV1ARobotMesh.cpp"
+        },
+        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/MRV1ARobotMesh.h": {
+            "classes": {
                 "MRV1ARobotMesh": {
-                    "docs": [
-                        "(* `MRV1ARobotMesh` provides the 3D mesh data of the MRV1A robot,\n     * implementing `RobotMeshCollection` to access vertex positions,\n     * triangle indices, and the number of meshes for visualization\n     * or simulation purposes."
-                    ]
+                    "bases": [
+                        "RobotMeshCollection"
+                    ],
+                    "namespace": "assist::robot::meshes"
                 }
             },
-            "before_call": "int MRV1ARobotMeshClass = core::RegisterObject()\n"
+            "file_timestamp": 1763367891,
+            "include_path": "assist/robot/meshes/MRV1ARobotMesh.h"
         },
-        "file_timestamp": 1763367891,
-        "include_path": "assist/robot/meshes/MRV1ARobotMesh.cpp",
-        "module": "assist_robot"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/MRV1ARobotMesh.h": {
-        "classes": {
-            "MRV1ARobotMesh": {
-                "bases": [
-                    "RobotMeshCollection"
-                ],
-                "namespace": "assist::robot::meshes"
-            }
+        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/RobotDrawer.cpp": {
+            "factory": {
+                "add_task": {
+                    "RobotDrawer": {
+                        "docs": [
+                            "(* The `RobotDrawer` component manages a robot's mesh visualization.\n     It maintains input links for the robot model, joint angles, meshes, and transformations.\n     Mesh positions and triangle data are initialized upon task validation, updated automatically\n     when joint angles or transforms change, and cleared upon task invalidation.\n     Input modification events on `d_joints` and `d_transform` trigger mesh updates, ensuring\n     live synchronization between robot state and visualization. *"
+                        ]
+                    }
+                }
+            },
+            "file_timestamp": 1763367891,
+            "include_path": "assist/robot/meshes/RobotDrawer.cpp"
         },
-        "file_timestamp": 1763367891,
-        "include_path": "assist/robot/meshes/MRV1ARobotMesh.h",
-        "module": "assist_robot"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/RobotDrawer.cpp": {
-        "factory": {
-            "add_task": {
+        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/RobotDrawer.h": {
+            "classes": {
                 "RobotDrawer": {
-                    "docs": [
-                        "(* The `RobotDrawer` component manages a robot's mesh visualization.\n     It maintains input links for the robot model, joint angles, meshes, and transformations.\n     Mesh positions and triangle data are initialized upon task validation, updated automatically\n     when joint angles or transforms change, and cleared upon task invalidation.\n     Input modification events on `d_joints` and `d_transform` trigger mesh updates, ensuring\n     live synchronization between robot state and visualization. *"
-                    ]
+                    "bases": [
+                        "core::SimpleTaskNode",
+                        "core::TaskRequirement_Connected",
+                        "core::TaskRequirement_DataValid",
+                        "core::TaskInput_OnTaskValidation",
+                        "core::TaskInput_OnTaskInvalidation",
+                        "core::TaskInput_OnModification"
+                    ],
+                    "constructors": [
+                        {
+                            "base_calls": [],
+                            "initializers": [
+                                "d_model(_init(\"model\", \"Input robot model\"))",
+                                "d_joints(_init(\"joints\", \"Input joint angles\"))",
+                                "d_meshes(_init(\"meshes\", \"Input robot meshes\"))",
+                                "d_transform(_init(\"transform\", \"Transform applied to meshes\"))"
+                            ]
+                        }
+                    ],
+                    "members": {
+                        "d_joints": "core::DataLinkIn<RobotJoints>",
+                        "d_meshes": "core::DataLinkIn<RobotMeshCollection>",
+                        "d_model": "core::DataLinkIn<RobotModel>",
+                        "d_transform": "core::DataLinkIn<RobotTransform>",
+                        "m_initPositions": "std::vector<std::vector<Vec3d>>",
+                        "m_out_position": "std::vector<core::DataOut<std::vector<Vec3d>>*>",
+                        "m_out_triangles": "std::vector<core::DataOut<std::vector<Vec3u>>*>"
+                    },
+                    "methods": [
+                        "RobotDrawer()",
+                        "void on_validation(core::TaskEvent_TaskValidation *) override",
+                        "void on_invalidation(core::TaskEvent_TaskInvalidation *) override",
+                        "void on_modification(core::TaskEvent_Modification *) override",
+                        "unsigned mesh_size() const",
+                        "void register_data()",
+                        "void install()",
+                        "void uninstall()",
+                        "void update_positions()",
+                        "std::vector<Vec3d> & getPosition(unsigned i) const",
+                        "std::vector<Vec3u> & getTriangles(unsigned i) const"
+                    ],
+                    "namespace": "assist::robot::meshes"
                 }
             },
-            "before_call": "int RobotDrawerCLASS = core::RegisterObject()\n"
+            "file_timestamp": 1772437436,
+            "include_path": "assist/robot/meshes/RobotDrawer.h"
         },
-        "file_timestamp": 1763367891,
-        "include_path": "assist/robot/meshes/RobotDrawer.cpp",
-        "module": "assist_robot"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/RobotDrawer.h": {
-        "classes": {
-            "RobotDrawer": {
-                "bases": [
-                    "core::SimpleTaskNode",
-                    "core::TaskRequirement_Connected",
-                    "core::TaskRequirement_DataValid",
-                    "core::TaskInput_OnTaskValidation",
-                    "core::TaskInput_OnTaskInvalidation",
-                    "core::TaskInput_OnModification"
-                ],
-                "constructors": [
-                    {
-                        "base_calls": [],
-                        "initializers": [
-                            "d_model(_init(\"model\", \"Input robot model\"))",
-                            "d_joints(_init(\"joints\", \"Input joint angles\"))",
-                            "d_meshes(_init(\"meshes\", \"Input robot meshes\"))",
-                            "d_transform(_init(\"transform\", \"Transform applied to meshes\"))"
+        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/RobotMesh.h": {
+            "classes": {
+                "RobotMeshCollection": {
+                    "methods": [
+                        "std::istream & operator >> ( std::istream& in, RobotMeshCollection & )",
+                        "std::ostream & operator << (std::ostream& out, const RobotMeshCollection & )"
+                    ],
+                    "namespace": "assist::robot::meshes"
+                }
+            },
+            "file_timestamp": 1763367891,
+            "include_path": "assist/robot/meshes/RobotMesh.h"
+        },
+        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/UR3E/mesh0.h": {
+            "file_timestamp": 1750403879,
+            "include_path": "assist/robot/meshes/UR3E/mesh0.h"
+        },
+        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/UR3E/mesh1.h": {
+            "file_timestamp": 1750403879,
+            "include_path": "assist/robot/meshes/UR3E/mesh1.h"
+        },
+        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/UR3E/mesh2.h": {
+            "file_timestamp": 1750403879,
+            "include_path": "assist/robot/meshes/UR3E/mesh2.h"
+        },
+        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/UR3E/mesh3.h": {
+            "file_timestamp": 1750403879,
+            "include_path": "assist/robot/meshes/UR3E/mesh3.h"
+        },
+        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/UR3E/mesh4.h": {
+            "file_timestamp": 1750403879,
+            "include_path": "assist/robot/meshes/UR3E/mesh4.h"
+        },
+        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/UR3E/mesh5.h": {
+            "file_timestamp": 1750403879,
+            "include_path": "assist/robot/meshes/UR3E/mesh5.h"
+        },
+        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/UR3E/mesh6.h": {
+            "file_timestamp": 1750403879,
+            "include_path": "assist/robot/meshes/UR3E/mesh6.h"
+        },
+        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/UR3E/mesh6_NeedleHolder.h": {
+            "file_timestamp": 1750403879,
+            "include_path": "assist/robot/meshes/UR3E/mesh6_NeedleHolder.h"
+        },
+        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/UR3ERobotMesh.cpp": {
+            "factory": {
+                "add_data": {
+                    "UR3ERobotMesh": {
+                        "docs": [
+                            "(* `UR3ERobotMesh` provides access to the geometric mesh of the UR3E robot.\n     * It exposes the number of meshes, vertex positions, and triangle indices\n     * for each mesh, enabling visualization, collision checking, or simulation\n     * tasks."
                         ]
                     }
-                ],
-                "members": {
-                    "d_joints": {
-                        "type": "core::DataLinkIn<RobotJoints>"
-                    },
-                    "d_meshes": {
-                        "type": "core::DataLinkIn<RobotMeshCollection>"
-                    },
-                    "d_model": {
-                        "type": "core::DataLinkIn<RobotModel>"
-                    },
-                    "d_transform": {
-                        "type": "core::DataLinkIn<RobotTransform>"
-                    },
-                    "m_initPositions": {
-                        "type": "std::vector<std::vector<Vec3d>>"
-                    },
-                    "m_out_position": {
-                        "type": "std::vector<core::DataOut<std::vector<Vec3d>>*>"
-                    },
-                    "m_out_triangles": {
-                        "type": "std::vector<core::DataOut<std::vector<Vec3u>>*>"
-                    }
-                },
-                "methods": [
-                    "RobotDrawer()",
-                    "void on_validation(core::TaskEvent_TaskValidation *) override",
-                    "void on_invalidation(core::TaskEvent_TaskInvalidation *) override",
-                    "void on_modification(core::TaskEvent_Modification *) override",
-                    "unsigned mesh_size() const",
-                    "void register_data()",
-                    "void install()",
-                    "void uninstall()",
-                    "void update_positions()",
-                    "std::vector<Vec3d> & getPosition(unsigned i) const",
-                    "std::vector<Vec3u> & getTriangles(unsigned i) const"
-                ],
-                "namespace": "assist::robot::meshes"
-            }
+                }
+            },
+            "file_timestamp": 1763367891,
+            "include_path": "assist/robot/meshes/UR3ERobotMesh.cpp"
         },
-        "file_timestamp": 1772437436,
-        "include_path": "assist/robot/meshes/RobotDrawer.h",
-        "module": "assist_robot"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/RobotMesh.h": {
-        "classes": {
-            "RobotMeshCollection": {
-                "methods": [
-                    "std::istream & operator >> ( std::istream& in, RobotMeshCollection & )",
-                    "std::ostream & operator << (std::ostream& out, const RobotMeshCollection & )"
-                ],
-                "namespace": "assist::robot::meshes"
-            }
-        },
-        "file_timestamp": 1763367891,
-        "include_path": "assist/robot/meshes/RobotMesh.h",
-        "module": "assist_robot"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/UR3E/mesh0.h": {
-        "file_timestamp": 1750403879,
-        "include_path": "assist/robot/meshes/UR3E/mesh0.h",
-        "module": "assist_robot"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/UR3E/mesh1.h": {
-        "file_timestamp": 1750403879,
-        "include_path": "assist/robot/meshes/UR3E/mesh1.h",
-        "module": "assist_robot"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/UR3E/mesh2.h": {
-        "file_timestamp": 1750403879,
-        "include_path": "assist/robot/meshes/UR3E/mesh2.h",
-        "module": "assist_robot"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/UR3E/mesh3.h": {
-        "file_timestamp": 1750403879,
-        "include_path": "assist/robot/meshes/UR3E/mesh3.h",
-        "module": "assist_robot"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/UR3E/mesh4.h": {
-        "file_timestamp": 1750403879,
-        "include_path": "assist/robot/meshes/UR3E/mesh4.h",
-        "module": "assist_robot"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/UR3E/mesh5.h": {
-        "file_timestamp": 1750403879,
-        "include_path": "assist/robot/meshes/UR3E/mesh5.h",
-        "module": "assist_robot"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/UR3E/mesh6.h": {
-        "file_timestamp": 1750403879,
-        "include_path": "assist/robot/meshes/UR3E/mesh6.h",
-        "module": "assist_robot"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/UR3E/mesh6_NeedleHolder.h": {
-        "file_timestamp": 1750403879,
-        "include_path": "assist/robot/meshes/UR3E/mesh6_NeedleHolder.h",
-        "module": "assist_robot"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/UR3ERobotMesh.cpp": {
-        "factory": {
-            "add_data": {
+        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/UR3ERobotMesh.h": {
+            "classes": {
                 "UR3ERobotMesh": {
-                    "docs": [
-                        "(* `UR3ERobotMesh` provides access to the geometric mesh of the UR3E robot.\n     * It exposes the number of meshes, vertex positions, and triangle indices\n     * for each mesh, enabling visualization, collision checking, or simulation\n     * tasks."
-                    ]
+                    "bases": [
+                        "RobotMeshCollection"
+                    ],
+                    "namespace": "assist::robot::meshes"
                 }
             },
-            "before_call": "int UR3ERobotMeshClass = core::RegisterObject()\n"
+            "file_timestamp": 1763367891,
+            "include_path": "assist/robot/meshes/UR3ERobotMesh.h"
         },
-        "file_timestamp": 1763367891,
-        "include_path": "assist/robot/meshes/UR3ERobotMesh.cpp",
-        "module": "assist_robot"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/UR3ERobotMesh.h": {
-        "classes": {
-            "UR3ERobotMesh": {
-                "bases": [
-                    "RobotMeshCollection"
-                ],
-                "namespace": "assist::robot::meshes"
-            }
+        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/UR3ERobotNeedleHolderMesh.cpp": {
+            "factory": {
+                "add_data": {
+                    "UR3ERobotNeedleHolderMesh": {
+                        "docs": [
+                            "(* `UR3ERobotNeedleHolderMesh` provides the 3D mesh of the UR3E's\n     * needle holder. Implements `RobotMeshCollection` to access\n     * vertex positions, triangle indices, and mesh count for\n     * visualization and simulation."
+                        ]
+                    }
+                }
+            },
+            "file_timestamp": 1763367891,
+            "include_path": "assist/robot/meshes/UR3ERobotNeedleHolderMesh.cpp"
         },
-        "file_timestamp": 1763367891,
-        "include_path": "assist/robot/meshes/UR3ERobotMesh.h",
-        "module": "assist_robot"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/UR3ERobotNeedleHolderMesh.cpp": {
-        "factory": {
-            "add_data": {
+        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/UR3ERobotNeedleHolderMesh.h": {
+            "classes": {
                 "UR3ERobotNeedleHolderMesh": {
-                    "docs": [
-                        "(* `UR3ERobotNeedleHolderMesh` provides the 3D mesh of the UR3E's\n     * needle holder. Implements `RobotMeshCollection` to access\n     * vertex positions, triangle indices, and mesh count for\n     * visualization and simulation."
-                    ]
+                    "bases": [
+                        "RobotMeshCollection"
+                    ],
+                    "namespace": "assist::robot::meshes"
                 }
             },
-            "before_call": "int UR3ERobotNeedleHolderMeshClass = core::RegisterObject()\n"
+            "file_timestamp": 1763367891,
+            "include_path": "assist/robot/meshes/UR3ERobotNeedleHolderMesh.h"
         },
-        "file_timestamp": 1763367891,
-        "include_path": "assist/robot/meshes/UR3ERobotNeedleHolderMesh.cpp",
-        "module": "assist_robot"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/UR3ERobotNeedleHolderMesh.h": {
-        "classes": {
-            "UR3ERobotNeedleHolderMesh": {
-                "bases": [
-                    "RobotMeshCollection"
-                ],
-                "namespace": "assist::robot::meshes"
-            }
+        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/models/IIWARobot.cpp": {
+            "file_timestamp": 1763367891,
+            "include_path": "assist/robot/models/IIWARobot.cpp"
         },
-        "file_timestamp": 1763367891,
-        "include_path": "assist/robot/meshes/UR3ERobotNeedleHolderMesh.h",
-        "module": "assist_robot"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/models/IIWARobot.cpp": {
-        "factory": {
-            "before_call": "int IIWAModelClass = assist::core::RegisterObject()\n"
-        },
-        "file_timestamp": 1763367891,
-        "include_path": "assist/robot/models/IIWARobot.cpp",
-        "module": "assist_robot"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/models/IIWARobot.h": {
-        "classes": {
-            "IIWAModel": {
-                "methods": [
-                    "unsigned size()",
-                    "bool isModified()",
-                    "double getTheta(int i)",
-                    "double getAlpha(int i)",
-                    "double getOffset(int i)",
-                    "double getLength(int i)",
-                    "double getMinValues(int i)",
-                    "double getMaxValues(int i)"
-                ],
-                "namespace": "assist::robot::models"
+        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/models/IIWARobot.h": {
+            "classes": {
+                "IIWAModel": {
+                    "methods": [
+                        "unsigned size()",
+                        "bool isModified()",
+                        "double getTheta(int i)",
+                        "double getAlpha(int i)",
+                        "double getOffset(int i)",
+                        "double getLength(int i)",
+                        "double getMinValues(int i)",
+                        "double getMaxValues(int i)"
+                    ],
+                    "namespace": "assist::robot::models"
+                },
+                "IIWARobotModel": {
+                    "bases": [
+                        "TRobotModel<IIWAModel>"
+                    ],
+                    "namespace": "assist::robot::models"
+                }
             },
-            "IIWARobotModel": {
-                "bases": [
-                    "TRobotModel<IIWAModel>"
-                ],
-                "namespace": "assist::robot::models"
-            }
+            "file_timestamp": 1750403879,
+            "include_path": "assist/robot/models/IIWARobot.h"
         },
-        "file_timestamp": 1750403879,
-        "include_path": "assist/robot/models/IIWARobot.h",
-        "module": "assist_robot"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/models/MRV1ARobot.cpp": {
-        "factory": {
-            "before_call": "int MRV1ARobotModelClass = assist::core::RegisterObject()\n"
+        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/models/MRV1ARobot.cpp": {
+            "file_timestamp": 1763367891,
+            "include_path": "assist/robot/models/MRV1ARobot.cpp"
         },
-        "file_timestamp": 1763367891,
-        "include_path": "assist/robot/models/MRV1ARobot.cpp",
-        "module": "assist_robot"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/models/MRV1ARobot.h": {
-        "classes": {
-            "MRV1AModel": {
-                "methods": [
-                    "unsigned size()",
-                    "bool isModified()",
-                    "double getTheta(int i)",
-                    "double getAlpha(int i)",
-                    "double getOffset(int i)",
-                    "double getLength(int i)",
-                    "double getMinValues(int i)",
-                    "double getMaxValues(int i)"
-                ],
-                "namespace": "assist::robot::models"
+        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/models/MRV1ARobot.h": {
+            "classes": {
+                "MRV1AModel": {
+                    "methods": [
+                        "unsigned size()",
+                        "bool isModified()",
+                        "double getTheta(int i)",
+                        "double getAlpha(int i)",
+                        "double getOffset(int i)",
+                        "double getLength(int i)",
+                        "double getMinValues(int i)",
+                        "double getMaxValues(int i)"
+                    ],
+                    "namespace": "assist::robot::models"
+                },
+                "MRV1ARobotModel": {
+                    "bases": [
+                        "TInversibleRobot<MRV1AModel>"
+                    ],
+                    "methods": [
+                        "MRV1ARobotModel()",
+                        "bool inverseModel(const Rigid & q, RobotJoints& joints) const override"
+                    ],
+                    "namespace": "assist::robot::models"
+                }
             },
-            "MRV1ARobotModel": {
-                "bases": [
-                    "TInversibleRobot<MRV1AModel>"
-                ],
-                "methods": [
-                    "MRV1ARobotModel()",
-                    "bool inverseModel(const Rigid & q, RobotJoints& joints) const override"
-                ],
-                "namespace": "assist::robot::models"
-            }
+            "file_timestamp": 1750403879,
+            "include_path": "assist/robot/models/MRV1ARobot.h"
         },
-        "file_timestamp": 1750403879,
-        "include_path": "assist/robot/models/MRV1ARobot.h",
-        "module": "assist_robot"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/models/UR3ERobot.cpp": {
-        "factory": {
-            "before_call": "int UR3EModelClass = assist::core::RegisterObject()\n"
+        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/models/UR3ERobot.cpp": {
+            "file_timestamp": 1763367891,
+            "include_path": "assist/robot/models/UR3ERobot.cpp"
         },
-        "file_timestamp": 1763367891,
-        "include_path": "assist/robot/models/UR3ERobot.cpp",
-        "module": "assist_robot"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/models/UR3ERobot.h": {
-        "classes": {
-            "UR3EModel": {
-                "methods": [
-                    "unsigned size()",
-                    "bool isModified()",
-                    "double getTheta(int i)",
-                    "double getAlpha(int i)",
-                    "double getOffset(int i)",
-                    "double getLength(int i)",
-                    "double getMinValues(int i)",
-                    "double getMaxValues(int i)"
-                ],
-                "namespace": "assist::robot::models"
+        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/models/UR3ERobot.h": {
+            "classes": {
+                "UR3EModel": {
+                    "methods": [
+                        "unsigned size()",
+                        "bool isModified()",
+                        "double getTheta(int i)",
+                        "double getAlpha(int i)",
+                        "double getOffset(int i)",
+                        "double getLength(int i)",
+                        "double getMinValues(int i)",
+                        "double getMaxValues(int i)"
+                    ],
+                    "namespace": "assist::robot::models"
+                },
+                "UR3ERobotModel": {
+                    "bases": [
+                        "TInversibleRobot<UR3EModel>"
+                    ],
+                    "members": {
+                        "m_numDoF": "unsigned int",
+                        "m_numIkSol": "unsigned int"
+                    },
+                    "methods": [
+                        "UR3ERobotModel()",
+                        "bool inverseModel(const Rigid & q, RobotJoints& joints) const override",
+                        "int ChooseSolMinChange(const float outIkSols[m_numIkSol][m_numDoF], const bool valid_sol[m_numIkSol], const RobotJoints PreviousJoints) const",
+                        "void LimitPlane(const float outIkSols[m_numIkSol][m_numDoF], Rigid3d Plane, bool* valid_sol) const"
+                    ],
+                    "namespace": "assist::robot::models"
+                }
             },
-            "UR3ERobotModel": {
-                "bases": [
-                    "TInversibleRobot<UR3EModel>"
-                ],
-                "members": {
-                    "m_numDoF": {
-                        "type": "unsigned int"
-                    },
-                    "m_numIkSol": {
-                        "type": "unsigned int"
-                    }
+            "file_timestamp": 1750403879,
+            "include_path": "assist/robot/models/UR3ERobot.h"
+        },
+        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/models/UR3E_1_Robot.cpp": {
+            "file_timestamp": 1763367891,
+            "include_path": "assist/robot/models/UR3E_1_Robot.cpp"
+        },
+        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/models/UR3E_1_Robot.h": {
+            "classes": {
+                "UR3E_1_Model": {
+                    "methods": [
+                        "unsigned size()",
+                        "bool isModified()",
+                        "double getTheta(int i)",
+                        "double getAlpha(int i)",
+                        "double getOffset(int i)",
+                        "double getLength(int i)",
+                        "double getMinValues(int i)",
+                        "double getMaxValues(int i)"
+                    ],
+                    "namespace": "assist::robot::models"
                 },
-                "methods": [
-                    "UR3ERobotModel()",
-                    "bool inverseModel(const Rigid & q, RobotJoints& joints) const override",
-                    "int ChooseSolMinChange(const float outIkSols[m_numIkSol][m_numDoF], const bool valid_sol[m_numIkSol], const RobotJoints PreviousJoints) const",
-                    "void LimitPlane(const float outIkSols[m_numIkSol][m_numDoF], Rigid3d Plane, bool* valid_sol) const"
-                ],
-                "namespace": "assist::robot::models"
-            }
-        },
-        "file_timestamp": 1750403879,
-        "include_path": "assist/robot/models/UR3ERobot.h",
-        "module": "assist_robot"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/models/UR3E_1_Robot.cpp": {
-        "factory": {
-            "before_call": "int UR3E_1_ModelClass = assist::core::RegisterObject()\n"
-        },
-        "file_timestamp": 1763367891,
-        "include_path": "assist/robot/models/UR3E_1_Robot.cpp",
-        "module": "assist_robot"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/models/UR3E_1_Robot.h": {
-        "classes": {
-            "UR3E_1_Model": {
-                "methods": [
-                    "unsigned size()",
-                    "bool isModified()",
-                    "double getTheta(int i)",
-                    "double getAlpha(int i)",
-                    "double getOffset(int i)",
-                    "double getLength(int i)",
-                    "double getMinValues(int i)",
-                    "double getMaxValues(int i)"
-                ],
-                "namespace": "assist::robot::models"
+                "UR3E_1_RobotModel": {
+                    "bases": [
+                        "TInversibleRobot<UR3E_1_Model>"
+                    ],
+                    "members": {
+                        "m_numDoF": "unsigned int",
+                        "m_numIkSol": "unsigned int"
+                    },
+                    "methods": [
+                        "UR3E_1_RobotModel()",
+                        "bool inverseModel(const Rigid & q, RobotJoints& joints) const override",
+                        "int ChooseSolMinChange(const float outIkSols[m_numIkSol][m_numDoF], const bool valid_sol[m_numIkSol], const RobotJoints PreviousJoints) const",
+                        "void LimitPlane(const float outIkSols[m_numIkSol][m_numDoF], Rigid3d Plane, bool* valid_sol) const"
+                    ],
+                    "namespace": "assist::robot::models"
+                }
             },
-            "UR3E_1_RobotModel": {
-                "bases": [
-                    "TInversibleRobot<UR3E_1_Model>"
-                ],
-                "members": {
-                    "m_numDoF": {
-                        "type": "unsigned int"
-                    },
-                    "m_numIkSol": {
-                        "type": "unsigned int"
-                    }
-                },
-                "methods": [
-                    "UR3E_1_RobotModel()",
-                    "bool inverseModel(const Rigid & q, RobotJoints& joints) const override",
-                    "int ChooseSolMinChange(const float outIkSols[m_numIkSol][m_numDoF], const bool valid_sol[m_numIkSol], const RobotJoints PreviousJoints) const",
-                    "void LimitPlane(const float outIkSols[m_numIkSol][m_numDoF], Rigid3d Plane, bool* valid_sol) const"
-                ],
-                "namespace": "assist::robot::models"
-            }
+            "file_timestamp": 1750403879,
+            "include_path": "assist/robot/models/UR3E_1_Robot.h"
         },
-        "file_timestamp": 1750403879,
-        "include_path": "assist/robot/models/UR3E_1_Robot.h",
-        "module": "assist_robot"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/transform/Converter.cpp": {
-        "factory": {
-            "before_call": "int ConverterClass = assist::core::RegisterObject()\n"
+        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/transform/Converter.cpp": {
+            "file_timestamp": 1763367891,
+            "include_path": "assist/robot/transform/Converter.cpp"
         },
-        "file_timestamp": 1763367891,
-        "include_path": "assist/robot/transform/Converter.cpp",
-        "module": "assist_robot"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/transform/Converter.h": {
-        "classes": {
-            "Converter": {
-                "bases": [
-                    "core::SimpleTaskNode",
-                    "core::TaskRequirement_Connected",
-                    "core::TaskInput_OnModification",
-                    "core::TaskInput_OnTaskValidation"
-                ],
-                "constructors": [
-                    {
-                        "base_calls": [],
-                        "initializers": [
-                            "d_pos_to_convert(_init(\"pos_to_convert\", \"Pose to be converted\"))",
-                            "d_pos_converted(_init(\"pos_converted\", \"Converted pose\"))",
-                            "d_convertMilimeterToMeter(_init(\"convert_mm_to_m\", \"Convert from millimeters to meters if true\"))"
-                        ]
-                    }
-                ],
-                "members": {
-                    "d_convertMilimeterToMeter": {
-                        "type": "core::Params<bool>"
+        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/transform/Converter.h": {
+            "classes": {
+                "Converter": {
+                    "bases": [
+                        "core::SimpleTaskNode",
+                        "core::TaskRequirement_Connected",
+                        "core::TaskInput_OnModification",
+                        "core::TaskInput_OnTaskValidation"
+                    ],
+                    "constructors": [
+                        {
+                            "base_calls": [],
+                            "initializers": [
+                                "d_pos_to_convert(_init(\"pos_to_convert\", \"Pose to be converted\"))",
+                                "d_pos_converted(_init(\"pos_converted\", \"Converted pose\"))",
+                                "d_convertMilimeterToMeter(_init(\"convert_mm_to_m\", \"Convert from millimeters to meters if true\"))"
+                            ]
+                        }
+                    ],
+                    "members": {
+                        "d_convertMilimeterToMeter": "core::Params<bool>",
+                        "d_pos_converted": "core::DataLinkOut<Rigid>",
+                        "d_pos_to_convert": "core::DataLinkIn<Rigid>"
                     },
-                    "d_pos_converted": {
-                        "type": "core::DataLinkOut<Rigid>"
-                    },
-                    "d_pos_to_convert": {
-                        "type": "core::DataLinkIn<Rigid>"
-                    }
-                },
-                "methods": [
-                    "Converter()",
-                    "void on_modification(core::TaskEvent_Modification *) override",
-                    "void on_validation(core::TaskEvent_TaskValidation *) override",
-                    "void convert()"
-                ],
-                "namespace": "assist::robot::transform"
-            }
+                    "methods": [
+                        "Converter()",
+                        "void on_modification(core::TaskEvent_Modification *) override",
+                        "void on_validation(core::TaskEvent_TaskValidation *) override",
+                        "void convert()"
+                    ],
+                    "namespace": "assist::robot::transform"
+                }
+            },
+            "file_timestamp": 1769415238,
+            "include_path": "assist/robot/transform/Converter.h"
         },
-        "file_timestamp": 1769415238,
-        "include_path": "assist/robot/transform/Converter.h",
-        "module": "assist_robot"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/transform/RobotToWorld.cpp": {
-        "factory": {
-            "before_call": "int RobotToWorldClass = assist::core::RegisterObject()\n"
+        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/transform/RobotToWorld.cpp": {
+            "file_timestamp": 1763367891,
+            "include_path": "assist/robot/transform/RobotToWorld.cpp"
         },
-        "file_timestamp": 1763367891,
-        "include_path": "assist/robot/transform/RobotToWorld.cpp",
-        "module": "assist_robot"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/transform/RobotToWorld.h": {
-        "classes": {
-            "RobotToWorld": {
-                "bases": [
-                    "core::SimpleTaskNode",
-                    "core::TaskRequirement_Connected",
-                    "core::TaskInput_OnModification",
-                    "core::TaskInput_OnTaskValidation"
-                ],
-                "constructors": [
-                    {
-                        "base_calls": [],
-                        "initializers": [
-                            "d_pos_in_robot(_init(\"pos_in_robot\", \"Position expressed in robot frame\"))",
-                            "d_transform(_init(\"transform\", \"Transform from robot to world frame\"))",
-                            "d_pos_in_world(_init(\"pos_in_world\", \"Position expressed in world frame\"))"
-                        ]
-                    }
-                ],
-                "members": {
-                    "d_pos_in_robot": {
-                        "type": "core::DataLinkIn<Rigid>"
+        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/transform/RobotToWorld.h": {
+            "classes": {
+                "RobotToWorld": {
+                    "bases": [
+                        "core::SimpleTaskNode",
+                        "core::TaskRequirement_Connected",
+                        "core::TaskInput_OnModification",
+                        "core::TaskInput_OnTaskValidation"
+                    ],
+                    "constructors": [
+                        {
+                            "base_calls": [],
+                            "initializers": [
+                                "d_pos_in_robot(_init(\"pos_in_robot\", \"Position expressed in robot frame\"))",
+                                "d_transform(_init(\"transform\", \"Transform from robot to world frame\"))",
+                                "d_pos_in_world(_init(\"pos_in_world\", \"Position expressed in world frame\"))"
+                            ]
+                        }
+                    ],
+                    "members": {
+                        "d_pos_in_robot": "core::DataLinkIn<Rigid>",
+                        "d_pos_in_world": "core::DataOut<Rigid>",
+                        "d_transform": "core::DataLinkIn<RobotTransform>"
                     },
-                    "d_pos_in_world": {
-                        "type": "core::DataOut<Rigid>"
-                    },
-                    "d_transform": {
-                        "type": "core::DataLinkIn<RobotTransform>"
-                    }
-                },
-                "methods": [
-                    "RobotToWorld()",
-                    "void on_modification(core::TaskEvent_Modification *) override",
-                    "void on_validation(core::TaskEvent_TaskValidation *) override",
-                    "void computeTransform()"
-                ],
-                "namespace": "assist::robot::transform"
-            }
+                    "methods": [
+                        "RobotToWorld()",
+                        "void on_modification(core::TaskEvent_Modification *) override",
+                        "void on_validation(core::TaskEvent_TaskValidation *) override",
+                        "void computeTransform()"
+                    ],
+                    "namespace": "assist::robot::transform"
+                }
+            },
+            "file_timestamp": 1769415238,
+            "include_path": "assist/robot/transform/RobotToWorld.h"
         },
-        "file_timestamp": 1769415238,
-        "include_path": "assist/robot/transform/RobotToWorld.h",
-        "module": "assist_robot"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/transform/WorldToRobot.cpp": {
-        "factory": {
-            "before_call": "int WorldToRobotClass = assist::core::RegisterObject()\n"
+        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/transform/WorldToRobot.cpp": {
+            "file_timestamp": 1763367891,
+            "include_path": "assist/robot/transform/WorldToRobot.cpp"
         },
-        "file_timestamp": 1763367891,
-        "include_path": "assist/robot/transform/WorldToRobot.cpp",
-        "module": "assist_robot"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/transform/WorldToRobot.h": {
-        "classes": {
-            "WorldToRobot": {
-                "bases": [
-                    "core::SimpleTaskNode",
-                    "core::TaskRequirement_Connected",
-                    "core::TaskInput_OnModification",
-                    "core::TaskInput_OnTaskValidation"
-                ],
-                "constructors": [
-                    {
-                        "base_calls": [],
-                        "initializers": [
-                            "d_pos_in_world(_init(\"pos_in_world\", \"Input pose in world frame\"))",
-                            "d_transform(_init(\"transform\", \"Robot transformation from world to robot frame\"))",
-                            "d_pos_in_robot(_init(\"pos_in_robot\", \"Output pose in robot frame\"))"
-                        ]
-                    }
-                ],
-                "members": {
-                    "d_pos_in_robot": {
-                        "type": "core::DataOut<Rigid>"
+        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/transform/WorldToRobot.h": {
+            "classes": {
+                "WorldToRobot": {
+                    "bases": [
+                        "core::SimpleTaskNode",
+                        "core::TaskRequirement_Connected",
+                        "core::TaskInput_OnModification",
+                        "core::TaskInput_OnTaskValidation"
+                    ],
+                    "constructors": [
+                        {
+                            "base_calls": [],
+                            "initializers": [
+                                "d_pos_in_world(_init(\"pos_in_world\", \"Input pose in world frame\"))",
+                                "d_transform(_init(\"transform\", \"Robot transformation from world to robot frame\"))",
+                                "d_pos_in_robot(_init(\"pos_in_robot\", \"Output pose in robot frame\"))"
+                            ]
+                        }
+                    ],
+                    "members": {
+                        "d_pos_in_robot": "core::DataOut<Rigid>",
+                        "d_pos_in_world": "core::DataLinkIn<Rigid>",
+                        "d_transform": "core::DataLinkIn<RobotTransform>"
                     },
-                    "d_pos_in_world": {
-                        "type": "core::DataLinkIn<Rigid>"
-                    },
-                    "d_transform": {
-                        "type": "core::DataLinkIn<RobotTransform>"
-                    }
-                },
-                "methods": [
-                    "WorldToRobot()",
-                    "void on_modification(core::TaskEvent_Modification *) override",
-                    "void on_validation(core::TaskEvent_TaskValidation *) override",
-                    "void computeTransform()"
-                ],
-                "namespace": "assist::robot::transform"
-            }
-        },
-        "file_timestamp": 1769415238,
-        "include_path": "assist/robot/transform/WorldToRobot.h",
-        "module": "assist_robot"
+                    "methods": [
+                        "WorldToRobot()",
+                        "void on_modification(core::TaskEvent_Modification *) override",
+                        "void on_validation(core::TaskEvent_TaskValidation *) override",
+                        "void computeTransform()"
+                    ],
+                    "namespace": "assist::robot::transform"
+                }
+            },
+            "file_timestamp": 1769415238,
+            "include_path": "assist/robot/transform/WorldToRobot.h"
+        }
     }
 }
