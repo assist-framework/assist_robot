@@ -2,7 +2,7 @@
     "dependencies": "assist_core;assist_imgui;assist_robot",
     "module": "assist_robot_imgui",
     "sources": {
-        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot_imgui/src/assist/robot/RobotWidget.cpp": {
+        "src/assist/robot/RobotWidget.cpp": {
             "factory": {
                 "add_widget": {
                     "RobotJointsWidget": {
@@ -16,7 +16,7 @@
             "file_timestamp": 1760337685,
             "include_path": "assist/robot/RobotWidget.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot_imgui/src/assist/robot/RobotWidget.h": {
+        "src/assist/robot/RobotWidget.h": {
             "classes": {
                 "RobotJointsWidget": {
                     "bases": [

@@ -2,7 +2,7 @@
     "dependencies": "assist_core",
     "module": "assist_robot",
     "sources": {
-        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/RobotModel.cpp": {
+        "src/assist/robot/RobotModel.cpp": {
             "classes": {
                 "InversibleRobot": {
                     "bases": [
@@ -59,7 +59,7 @@
             "file_timestamp": 1763367891,
             "include_path": "assist/robot/RobotModel.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/RobotModel.h": {
+        "src/assist/robot/RobotModel.h": {
             "classes": {
                 "InversibleRobot": {
                     "bases": [
@@ -102,7 +102,7 @@
             "file_timestamp": 1753188692,
             "include_path": "assist/robot/RobotModel.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/ToolBox.h": {
+        "src/assist/robot/ToolBox.h": {
             "classes": {
                 "RobotJoints": {
                     "bases": [
@@ -159,7 +159,7 @@
             "file_timestamp": 1750403879,
             "include_path": "assist/robot/ToolBox.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/drivers/VirtualDriver.cpp": {
+        "src/assist/robot/drivers/VirtualDriver.cpp": {
             "factory": {
                 "add_task": {
                     "VirtualDriver": {
@@ -172,7 +172,7 @@
             "file_timestamp": 1763367891,
             "include_path": "assist/robot/drivers/VirtualDriver.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/drivers/VirtualDriver.h": {
+        "src/assist/robot/drivers/VirtualDriver.h": {
             "classes": {
                 "JointUpdateTask": {
                     "bases": [
@@ -302,7 +302,7 @@
             "file_timestamp": 1770018669,
             "include_path": "assist/robot/drivers/VirtualDriver.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/interpolation/JointInterpolation.cpp": {
+        "src/assist/robot/interpolation/JointInterpolation.cpp": {
             "factory": {
                 "add_task": {
                     "JointInterpolation": {
@@ -315,7 +315,7 @@
             "file_timestamp": 1763367891,
             "include_path": "assist/robot/interpolation/JointInterpolation.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/interpolation/JointInterpolation.h": {
+        "src/assist/robot/interpolation/JointInterpolation.h": {
             "classes": {
                 "JointInterpolation": {
                     "bases": [
@@ -358,7 +358,7 @@
             "file_timestamp": 1770309305,
             "include_path": "assist/robot/interpolation/JointInterpolation.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/interpolation/PoseInterpolation.cpp": {
+        "src/assist/robot/interpolation/PoseInterpolation.cpp": {
             "factory": {
                 "add_task": {
                     "PoseInterpolation": {
@@ -371,7 +371,7 @@
             "file_timestamp": 1763367891,
             "include_path": "assist/robot/interpolation/PoseInterpolation.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/interpolation/PoseInterpolation.h": {
+        "src/assist/robot/interpolation/PoseInterpolation.h": {
             "classes": {
                 "PoseInterpolation": {
                     "bases": [
@@ -413,7 +413,7 @@
             "file_timestamp": 1770309305,
             "include_path": "assist/robot/interpolation/PoseInterpolation.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/interpolation/TrajectoryInterpolation.cpp": {
+        "src/assist/robot/interpolation/TrajectoryInterpolation.cpp": {
             "factory": {
                 "add_task": {
                     "TrajectoryInterpolation": {
@@ -426,7 +426,7 @@
             "file_timestamp": 1763367891,
             "include_path": "assist/robot/interpolation/TrajectoryInterpolation.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/interpolation/TrajectoryInterpolation.h": {
+        "src/assist/robot/interpolation/TrajectoryInterpolation.h": {
             "classes": {
                 "TrajectoryInterpolation": {
                     "bases": [
@@ -466,7 +466,7 @@
             "file_timestamp": 1770309305,
             "include_path": "assist/robot/interpolation/TrajectoryInterpolation.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/kinematics/DirectModel.cpp": {
+        "src/assist/robot/kinematics/DirectModel.cpp": {
             "factory": {
                 "add_task": {
                     "DirectModel": {
@@ -479,7 +479,7 @@
             "file_timestamp": 1763367891,
             "include_path": "assist/robot/kinematics/DirectModel.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/kinematics/DirectModel.h": {
+        "src/assist/robot/kinematics/DirectModel.h": {
             "classes": {
                 "DirectModel": {
                     "bases": [
@@ -515,7 +515,7 @@
             "file_timestamp": 1769415238,
             "include_path": "assist/robot/kinematics/DirectModel.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/kinematics/InverseDirectRobot.cpp": {
+        "src/assist/robot/kinematics/InverseDirectRobot.cpp": {
             "factory": {
                 "add_task": {
                     "InverseDirectRobot": {
@@ -528,7 +528,7 @@
             "file_timestamp": 1763367891,
             "include_path": "assist/robot/kinematics/InverseDirectRobot.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/kinematics/InverseDirectRobot.h": {
+        "src/assist/robot/kinematics/InverseDirectRobot.h": {
             "classes": {
                 "InverseDirectRobot": {
                     "bases": [
@@ -566,7 +566,7 @@
             "file_timestamp": 1769415238,
             "include_path": "assist/robot/kinematics/InverseDirectRobot.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/kinematics/InverseIterativeRobot.cpp": {
+        "src/assist/robot/kinematics/InverseIterativeRobot.cpp": {
             "factory": {
                 "add_task": {
                     "InverseIterativeRobot": {
@@ -579,7 +579,7 @@
             "file_timestamp": 1763367891,
             "include_path": "assist/robot/kinematics/InverseIterativeRobot.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/kinematics/InverseIterativeRobot.h": {
+        "src/assist/robot/kinematics/InverseIterativeRobot.h": {
             "classes": {
                 "InverseIterativeRobot": {
                     "bases": [
@@ -635,7 +635,7 @@
             "file_timestamp": 1770911456,
             "include_path": "assist/robot/kinematics/InverseIterativeRobot.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/GenericRobotMesh.cpp": {
+        "src/assist/robot/meshes/GenericRobotMesh.cpp": {
             "factory": {
                 "add_task": {
                     "GenericRobotMesh": {
@@ -653,7 +653,7 @@
             "file_timestamp": 1763367891,
             "include_path": "assist/robot/meshes/GenericRobotMesh.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/GenericRobotMesh.h": {
+        "src/assist/robot/meshes/GenericRobotMesh.h": {
             "classes": {
                 "GenericRobotMesh": {
                     "bases": [
@@ -790,39 +790,39 @@
             "file_timestamp": 1770910818,
             "include_path": "assist/robot/meshes/GenericRobotMesh.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/IIWA/mesh0.h": {
+        "src/assist/robot/meshes/IIWA/mesh0.h": {
             "file_timestamp": 1750403879,
             "include_path": "assist/robot/meshes/IIWA/mesh0.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/IIWA/mesh1.h": {
+        "src/assist/robot/meshes/IIWA/mesh1.h": {
             "file_timestamp": 1750403879,
             "include_path": "assist/robot/meshes/IIWA/mesh1.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/IIWA/mesh2.h": {
+        "src/assist/robot/meshes/IIWA/mesh2.h": {
             "file_timestamp": 1750403879,
             "include_path": "assist/robot/meshes/IIWA/mesh2.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/IIWA/mesh3.h": {
+        "src/assist/robot/meshes/IIWA/mesh3.h": {
             "file_timestamp": 1750403879,
             "include_path": "assist/robot/meshes/IIWA/mesh3.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/IIWA/mesh4.h": {
+        "src/assist/robot/meshes/IIWA/mesh4.h": {
             "file_timestamp": 1750403879,
             "include_path": "assist/robot/meshes/IIWA/mesh4.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/IIWA/mesh5.h": {
+        "src/assist/robot/meshes/IIWA/mesh5.h": {
             "file_timestamp": 1750403879,
             "include_path": "assist/robot/meshes/IIWA/mesh5.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/IIWA/mesh6.h": {
+        "src/assist/robot/meshes/IIWA/mesh6.h": {
             "file_timestamp": 1750403879,
             "include_path": "assist/robot/meshes/IIWA/mesh6.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/IIWA/mesh7.h": {
+        "src/assist/robot/meshes/IIWA/mesh7.h": {
             "file_timestamp": 1750403879,
             "include_path": "assist/robot/meshes/IIWA/mesh7.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/IIWARobotMesh.cpp": {
+        "src/assist/robot/meshes/IIWARobotMesh.cpp": {
             "factory": {
                 "add_data": {
                     "IIWARobotMesh": {
@@ -835,7 +835,7 @@
             "file_timestamp": 1763367891,
             "include_path": "assist/robot/meshes/IIWARobotMesh.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/IIWARobotMesh.h": {
+        "src/assist/robot/meshes/IIWARobotMesh.h": {
             "classes": {
                 "IIWARobotMesh": {
                     "bases": [
@@ -847,35 +847,35 @@
             "file_timestamp": 1763367891,
             "include_path": "assist/robot/meshes/IIWARobotMesh.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/MRV1A/mesh0.h": {
+        "src/assist/robot/meshes/MRV1A/mesh0.h": {
             "file_timestamp": 1750403879,
             "include_path": "assist/robot/meshes/MRV1A/mesh0.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/MRV1A/mesh1.h": {
+        "src/assist/robot/meshes/MRV1A/mesh1.h": {
             "file_timestamp": 1750403879,
             "include_path": "assist/robot/meshes/MRV1A/mesh1.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/MRV1A/mesh2.h": {
+        "src/assist/robot/meshes/MRV1A/mesh2.h": {
             "file_timestamp": 1750403879,
             "include_path": "assist/robot/meshes/MRV1A/mesh2.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/MRV1A/mesh3.h": {
+        "src/assist/robot/meshes/MRV1A/mesh3.h": {
             "file_timestamp": 1750403879,
             "include_path": "assist/robot/meshes/MRV1A/mesh3.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/MRV1A/mesh4.h": {
+        "src/assist/robot/meshes/MRV1A/mesh4.h": {
             "file_timestamp": 1750403879,
             "include_path": "assist/robot/meshes/MRV1A/mesh4.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/MRV1A/mesh5.h": {
+        "src/assist/robot/meshes/MRV1A/mesh5.h": {
             "file_timestamp": 1750403879,
             "include_path": "assist/robot/meshes/MRV1A/mesh5.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/MRV1A/mesh6.h": {
+        "src/assist/robot/meshes/MRV1A/mesh6.h": {
             "file_timestamp": 1750403879,
             "include_path": "assist/robot/meshes/MRV1A/mesh6.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/MRV1ARobotMesh.cpp": {
+        "src/assist/robot/meshes/MRV1ARobotMesh.cpp": {
             "factory": {
                 "add_data": {
                     "MRV1ARobotMesh": {
@@ -888,7 +888,7 @@
             "file_timestamp": 1763367891,
             "include_path": "assist/robot/meshes/MRV1ARobotMesh.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/MRV1ARobotMesh.h": {
+        "src/assist/robot/meshes/MRV1ARobotMesh.h": {
             "classes": {
                 "MRV1ARobotMesh": {
                     "bases": [
@@ -900,7 +900,7 @@
             "file_timestamp": 1763367891,
             "include_path": "assist/robot/meshes/MRV1ARobotMesh.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/RobotDrawer.cpp": {
+        "src/assist/robot/meshes/RobotDrawer.cpp": {
             "factory": {
                 "add_task": {
                     "RobotDrawer": {
@@ -913,7 +913,7 @@
             "file_timestamp": 1763367891,
             "include_path": "assist/robot/meshes/RobotDrawer.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/RobotDrawer.h": {
+        "src/assist/robot/meshes/RobotDrawer.h": {
             "classes": {
                 "RobotDrawer": {
                     "bases": [
@@ -963,7 +963,7 @@
             "file_timestamp": 1772437436,
             "include_path": "assist/robot/meshes/RobotDrawer.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/RobotMesh.h": {
+        "src/assist/robot/meshes/RobotMesh.h": {
             "classes": {
                 "RobotMeshCollection": {
                     "methods": [
@@ -976,39 +976,39 @@
             "file_timestamp": 1763367891,
             "include_path": "assist/robot/meshes/RobotMesh.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/UR3E/mesh0.h": {
+        "src/assist/robot/meshes/UR3E/mesh0.h": {
             "file_timestamp": 1750403879,
             "include_path": "assist/robot/meshes/UR3E/mesh0.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/UR3E/mesh1.h": {
+        "src/assist/robot/meshes/UR3E/mesh1.h": {
             "file_timestamp": 1750403879,
             "include_path": "assist/robot/meshes/UR3E/mesh1.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/UR3E/mesh2.h": {
+        "src/assist/robot/meshes/UR3E/mesh2.h": {
             "file_timestamp": 1750403879,
             "include_path": "assist/robot/meshes/UR3E/mesh2.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/UR3E/mesh3.h": {
+        "src/assist/robot/meshes/UR3E/mesh3.h": {
             "file_timestamp": 1750403879,
             "include_path": "assist/robot/meshes/UR3E/mesh3.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/UR3E/mesh4.h": {
+        "src/assist/robot/meshes/UR3E/mesh4.h": {
             "file_timestamp": 1750403879,
             "include_path": "assist/robot/meshes/UR3E/mesh4.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/UR3E/mesh5.h": {
+        "src/assist/robot/meshes/UR3E/mesh5.h": {
             "file_timestamp": 1750403879,
             "include_path": "assist/robot/meshes/UR3E/mesh5.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/UR3E/mesh6.h": {
+        "src/assist/robot/meshes/UR3E/mesh6.h": {
             "file_timestamp": 1750403879,
             "include_path": "assist/robot/meshes/UR3E/mesh6.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/UR3E/mesh6_NeedleHolder.h": {
+        "src/assist/robot/meshes/UR3E/mesh6_NeedleHolder.h": {
             "file_timestamp": 1750403879,
             "include_path": "assist/robot/meshes/UR3E/mesh6_NeedleHolder.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/UR3ERobotMesh.cpp": {
+        "src/assist/robot/meshes/UR3ERobotMesh.cpp": {
             "factory": {
                 "add_data": {
                     "UR3ERobotMesh": {
@@ -1021,7 +1021,7 @@
             "file_timestamp": 1763367891,
             "include_path": "assist/robot/meshes/UR3ERobotMesh.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/UR3ERobotMesh.h": {
+        "src/assist/robot/meshes/UR3ERobotMesh.h": {
             "classes": {
                 "UR3ERobotMesh": {
                     "bases": [
@@ -1033,7 +1033,7 @@
             "file_timestamp": 1763367891,
             "include_path": "assist/robot/meshes/UR3ERobotMesh.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/UR3ERobotNeedleHolderMesh.cpp": {
+        "src/assist/robot/meshes/UR3ERobotNeedleHolderMesh.cpp": {
             "factory": {
                 "add_data": {
                     "UR3ERobotNeedleHolderMesh": {
@@ -1046,7 +1046,7 @@
             "file_timestamp": 1763367891,
             "include_path": "assist/robot/meshes/UR3ERobotNeedleHolderMesh.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/meshes/UR3ERobotNeedleHolderMesh.h": {
+        "src/assist/robot/meshes/UR3ERobotNeedleHolderMesh.h": {
             "classes": {
                 "UR3ERobotNeedleHolderMesh": {
                     "bases": [
@@ -1058,11 +1058,11 @@
             "file_timestamp": 1763367891,
             "include_path": "assist/robot/meshes/UR3ERobotNeedleHolderMesh.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/models/IIWARobot.cpp": {
+        "src/assist/robot/models/IIWARobot.cpp": {
             "file_timestamp": 1763367891,
             "include_path": "assist/robot/models/IIWARobot.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/models/IIWARobot.h": {
+        "src/assist/robot/models/IIWARobot.h": {
             "classes": {
                 "IIWAModel": {
                     "methods": [
@@ -1087,11 +1087,11 @@
             "file_timestamp": 1750403879,
             "include_path": "assist/robot/models/IIWARobot.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/models/MRV1ARobot.cpp": {
+        "src/assist/robot/models/MRV1ARobot.cpp": {
             "file_timestamp": 1763367891,
             "include_path": "assist/robot/models/MRV1ARobot.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/models/MRV1ARobot.h": {
+        "src/assist/robot/models/MRV1ARobot.h": {
             "classes": {
                 "MRV1AModel": {
                     "methods": [
@@ -1120,11 +1120,11 @@
             "file_timestamp": 1750403879,
             "include_path": "assist/robot/models/MRV1ARobot.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/models/UR3ERobot.cpp": {
+        "src/assist/robot/models/UR3ERobot.cpp": {
             "file_timestamp": 1763367891,
             "include_path": "assist/robot/models/UR3ERobot.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/models/UR3ERobot.h": {
+        "src/assist/robot/models/UR3ERobot.h": {
             "classes": {
                 "UR3EModel": {
                     "methods": [
@@ -1159,11 +1159,11 @@
             "file_timestamp": 1750403879,
             "include_path": "assist/robot/models/UR3ERobot.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/models/UR3E_1_Robot.cpp": {
+        "src/assist/robot/models/UR3E_1_Robot.cpp": {
             "file_timestamp": 1763367891,
             "include_path": "assist/robot/models/UR3E_1_Robot.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/models/UR3E_1_Robot.h": {
+        "src/assist/robot/models/UR3E_1_Robot.h": {
             "classes": {
                 "UR3E_1_Model": {
                     "methods": [
@@ -1198,11 +1198,11 @@
             "file_timestamp": 1750403879,
             "include_path": "assist/robot/models/UR3E_1_Robot.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/transform/Converter.cpp": {
+        "src/assist/robot/transform/Converter.cpp": {
             "file_timestamp": 1763367891,
             "include_path": "assist/robot/transform/Converter.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/transform/Converter.h": {
+        "src/assist/robot/transform/Converter.h": {
             "classes": {
                 "Converter": {
                     "bases": [
@@ -1238,11 +1238,11 @@
             "file_timestamp": 1769415238,
             "include_path": "assist/robot/transform/Converter.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/transform/RobotToWorld.cpp": {
+        "src/assist/robot/transform/RobotToWorld.cpp": {
             "file_timestamp": 1763367891,
             "include_path": "assist/robot/transform/RobotToWorld.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/transform/RobotToWorld.h": {
+        "src/assist/robot/transform/RobotToWorld.h": {
             "classes": {
                 "RobotToWorld": {
                     "bases": [
@@ -1278,11 +1278,11 @@
             "file_timestamp": 1769415238,
             "include_path": "assist/robot/transform/RobotToWorld.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/transform/WorldToRobot.cpp": {
+        "src/assist/robot/transform/WorldToRobot.cpp": {
             "file_timestamp": 1763367891,
             "include_path": "assist/robot/transform/WorldToRobot.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot/src/assist/robot/transform/WorldToRobot.h": {
+        "src/assist/robot/transform/WorldToRobot.h": {
             "classes": {
                 "WorldToRobot": {
                     "bases": [

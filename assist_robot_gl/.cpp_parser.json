@@ -2,7 +2,7 @@
     "dependencies": "assist_core;assist_gl;assist_robot",
     "module": "assist_robot_gl",
     "sources": {
-        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot_gl/src/assist/robot/RobotViewer.cpp": {
+        "src/assist/robot/RobotViewer.cpp": {
             "factory": {
                 "add_gl": {
                     "RobotViewer": {
@@ -13,7 +13,7 @@
             "file_timestamp": 1764925511,
             "include_path": "assist/robot/RobotViewer.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/robot/assist_robot/assist_robot_gl/src/assist/robot/RobotViewer.h": {
+        "src/assist/robot/RobotViewer.h": {
             "classes": {
                 "RobotViewer": {
                     "bases": [
