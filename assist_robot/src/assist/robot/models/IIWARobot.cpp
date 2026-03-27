@@ -6,8 +6,8 @@
 
 namespace assist::robot::models {
 
-int IIWAModelClass = assist::core::RegisterObject()
-.add_data<IIWARobotModel >  (R"(* The `IIWARobotModel` class represents the KUKA IIWA robotic manipulator
+int IIWAModelClass = assist::core::ObjectFactory::RegisterData()
+.add<IIWARobotModel >  (R"(* The `IIWARobotModel` class represents the KUKA IIWA robotic manipulator
      * within the framework. It is based on the `IIWAModel` struct, which defines
      * the kinematic parameters of the robot including the number of joints (7),
      * Denavit-Hartenberg parameters (`theta`, `alpha`, `offset`, `length`), and

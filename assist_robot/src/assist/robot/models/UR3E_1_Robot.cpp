@@ -6,8 +6,8 @@
 
 namespace assist::robot::models {
 
-int UR3E_1_ModelClass = assist::core::RegisterObject()
-.add_data<UR3E_1_RobotModel >  (R"(* The `UR3E_1_RobotModel` class represents the UR3E robotic manipulator
+int UR3E_1_ModelClass = assist::core::ObjectFactory::RegisterData()
+.add<UR3E_1_RobotModel >  (R"(* The `UR3E_1_RobotModel` class represents the UR3E robotic manipulator
      * and provides an implementation of the inverse kinematics model for the robot.
      * Given a desired end-effector pose (`Rigid`), the `inverseModel` method computes
      * feasible joint configurations (`RobotJoints`) that achieve the target pose,

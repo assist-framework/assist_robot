@@ -65,8 +65,8 @@ unsigned IIWARobotMesh::getNbTriangles(unsigned i) const { return ntri[i]; }
 
 const unsigned * IIWARobotMesh::getTriangles(unsigned i) const { return tri[i]; }
 
-int IIWARobotMeshClass = core::RegisterObject()
-.add_data<IIWARobotMesh>(R"(* `IIWARobotMesh` provides access to the geometric mesh of the IIWA robot.
+int IIWARobotMeshClass = core::ObjectFactory::RegisterData()
+.add<IIWARobotMesh>(R"(* `IIWARobotMesh` provides access to the geometric mesh of the IIWA robot.
      * It exposes the number of meshes, vertex positions, and triangle indices
      * for each mesh, allowing for visualization, collision checking, and
      * simulation purposes.)");

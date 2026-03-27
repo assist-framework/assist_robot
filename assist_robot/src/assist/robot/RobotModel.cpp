@@ -69,14 +69,14 @@ public:
     }
 };
 
-int DataRobotClass = assist::core::RegisterObject()
-.add_data<RobotJoints>(R"(* The `RobotJoints` class is a specialized container for representing a
+int DataRobotClass = assist::core::ObjectFactory::RegisterData()
+.add<RobotJoints>(R"(* The `RobotJoints` class is a specialized container for representing a
      * robot's joint configuration, inheriting from `Eigen::VectorXd`. It provides
      * convenient initialization from an Eigen vector, as well as input/output
      * streaming operators for reading from and writing to text streams. This allows
      * joint configurations to be easily serialized, deserialized, and used within
      * numerical computations and robotic control algorithms.)")
-.add_data<transform::RobotTransform>(R"(* The `RobotTransform` class represents a 4x4 homogeneous transformation matrix,
+.add<transform::RobotTransform>(R"(* The `RobotTransform` class represents a 4x4 homogeneous transformation matrix,
      * used for encoding both rotation and translation in 3D space. It provides
      * constructors from another matrix or a `Rigid3d` pose, and supports operations
      * such as multiplication with `Rigid3d` objects, inverse transformations, and

@@ -5,7 +5,7 @@
 namespace assist::robot::meshes {
 
 int robotViewerCLASS = assist::gl::VisualFactory::RegisterClass()
-.add_gl<RobotViewer>();
+.add<RobotViewer>();
 
 }
 

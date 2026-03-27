@@ -60,8 +60,8 @@ unsigned MRV1ARobotMesh::getNbTriangles(unsigned i) const { return ntri[i]; }
 
 const unsigned * MRV1ARobotMesh::getTriangles(unsigned i) const { return tri[i]; }
 
-int MRV1ARobotMeshClass = core::RegisterObject()
-.add_data<MRV1ARobotMesh>(R"(* `MRV1ARobotMesh` provides the 3D mesh data of the MRV1A robot,
+int MRV1ARobotMeshClass = core::ObjectFactory::RegisterData()
+.add<MRV1ARobotMesh>(R"(* `MRV1ARobotMesh` provides the 3D mesh data of the MRV1A robot,
      * implementing `RobotMeshCollection` to access vertex positions,
      * triangle indices, and the number of meshes for visualization
      * or simulation purposes.)");

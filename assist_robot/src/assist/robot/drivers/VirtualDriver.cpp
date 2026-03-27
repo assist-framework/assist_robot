@@ -3,8 +3,8 @@
 
 namespace assist::robot::driver {
 
-int VirtualDriverClass = core::RegisterObject()
-.add_task<VirtualDriver>(R"(* The `VirtualDriver` node provides a software-only robot driver that mirrors
+int VirtualDriverClass = core::ObjectFactory::RegisterObject()
+.add<VirtualDriver>(R"(* The `VirtualDriver` node provides a software-only robot driver that mirrors
      target joint or pose commands into current joint and end-effector pose outputs.
      It contains two local tasks: `joint_update` reacts to modifications of the
      target joint input and validates by copying targets to current joints and
