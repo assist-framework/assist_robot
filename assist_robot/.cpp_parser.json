@@ -42,21 +42,46 @@
                     "namespace": "assist::robot"
                 }
             },
-            "factory": {
-                "add_data": {
-                    "RobotJoints": {
-                        "docs": [
-                            "(* The `RobotJoints` class is a specialized container for representing a\n     * robot's joint configuration, inheriting from `Eigen::VectorXd`. It provides\n     * convenient initialization from an Eigen vector, as well as input/output\n     * streaming operators for reading from and writing to text streams. This allows\n     * joint configurations to be easily serialized, deserialized, and used within\n     * numerical computations and robotic control algorithms."
-                        ]
-                    },
-                    "transform::RobotTransform": {
-                        "docs": [
-                            "(* The `RobotTransform` class represents a 4x4 homogeneous transformation matrix,\n     * used for encoding both rotation and translation in 3D space. It provides\n     * constructors from another matrix or a `Rigid3d` pose, and supports operations\n     * such as multiplication with `Rigid3d` objects, inverse transformations, and\n     * application of additional transformations. The class also allows setting and\n     * retrieving position, orientation, and scale components, transforming points,\n     * and streaming the matrix to and from text streams. This is essential for\n     * robotic kinematics, coordinate frame conversions, and spatial computations."
-                        ]
-                    }
+            "factories": {
+                "assist::core::ObjectFactory": {
+                    "RegisterData": [
+                        {
+                            "class": "RobotJoints",
+                            "params": [
+                                "R\"(* The `RobotJoints` class is a specialized container for representing a     * robot's joint configuration, inheriting from `Eigen::VectorXd`. It provides     * convenient initialization from an Eigen vector, as well as input/output     * streaming operators for reading from and writing to text streams. This allows     * joint configurations to be easily serialized, deserialized, and used within     * numerical computations and robotic control algorithms.)\""
+                            ]
+                        },
+                        {
+                            "class": "RobotTransform",
+                            "namespace": "transform",
+                            "params": [
+                                "R\"(* The `RobotTransform` class represents a 4x4 homogeneous transformation matrix,     * used for encoding both rotation and translation in 3D space. It provides     * constructors from another matrix or a `Rigid3d` pose, and supports operations     * such as multiplication with `Rigid3d` objects, inverse transformations, and     * application of additional transformations. The class also allows setting and     * retrieving position, orientation, and scale components, transforming points,     * and streaming the matrix to and from text streams. This is essential for     * robotic kinematics, coordinate frame conversions, and spatial computations.)\""
+                            ]
+                        }
+                    ]
+                },
+                "assist::core::TypeConvFactory": {
+                    "RegisterConversion": [
+                        {
+                            "class": "vector",
+                            "namespace": "std",
+                            "params": [
+                                "[](const std::vector<double> *res,RobotJoints *data){        data->resize(res->size());    if(res->size()>1)    {        (*data)[0] = (*res)[res->size()-1];        for (unsigned i=1; i< res->size(); i++){            (*data)[i] = (*res)[i-1];        }    }}"
+                            ],
+                            "template": "double"
+                        },
+                        {
+                            "class": "vector",
+                            "namespace": "RobotJoints,std",
+                            "params": [
+                                "[](const RobotJoints *res, std::vector<double> *data){    data->resize(res->size());    for (unsigned i=0; i< res->size(); i++)    {        (*data)[i] = (*res)[i];    }}"
+                            ],
+                            "template": "double"
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1763367891,
+            "file_timestamp": 1774639731,
             "include_path": "assist/robot/RobotModel.cpp"
         },
         "src/assist/robot/RobotModel.h": {
@@ -99,7 +124,7 @@
                     "namespace": "assist::robot"
                 }
             },
-            "file_timestamp": 1753188692,
+            "file_timestamp": 1763160217,
             "include_path": "assist/robot/RobotModel.h"
         },
         "src/assist/robot/ToolBox.h": {
@@ -156,20 +181,23 @@
                     "namespace": "assist::robot::transform"
                 }
             },
-            "file_timestamp": 1750403879,
+            "file_timestamp": 1774364887,
             "include_path": "assist/robot/ToolBox.h"
         },
         "src/assist/robot/drivers/VirtualDriver.cpp": {
-            "factory": {
-                "add_task": {
-                    "VirtualDriver": {
-                        "docs": [
-                            "(* The `VirtualDriver` node provides a software-only robot driver that mirrors\n     target joint or pose commands into current joint and end-effector pose outputs.\n     It contains two local tasks: `joint_update` reacts to modifications of the\n     target joint input and validates by copying targets to current joints and\n     computing the forward kinematics; `pose_update` is prepared to respond to\n     pose updates (original code preserved but commented). This virtual driver is\n     useful for simulation, testing, or feeding downstream consumers with the\n     robot state derived from commanded targets. "
-                        ]
-                    }
+            "factories": {
+                "core::ObjectFactory": {
+                    "RegisterObject": [
+                        {
+                            "class": "VirtualDriver",
+                            "params": [
+                                "R\"(* The `VirtualDriver` node provides a software-only robot driver that mirrors     target joint or pose commands into current joint and end-effector pose outputs.     It contains two local tasks: `joint_update` reacts to modifications of the     target joint input and validates by copying targets to current joints and     computing the forward kinematics; `pose_update` is prepared to respond to     pose updates (original code preserved but commented). This virtual driver is     useful for simulation, testing, or feeding downstream consumers with the     robot state derived from commanded targets. )\""
+                            ]
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1763367891,
+            "file_timestamp": 1774639679,
             "include_path": "assist/robot/drivers/VirtualDriver.cpp"
         },
         "src/assist/robot/drivers/VirtualDriver.h": {
@@ -299,20 +327,23 @@
                     "namespace": "assist::robot::driver"
                 }
             },
-            "file_timestamp": 1770018669,
+            "file_timestamp": 1774364887,
             "include_path": "assist/robot/drivers/VirtualDriver.h"
         },
         "src/assist/robot/interpolation/JointInterpolation.cpp": {
-            "factory": {
-                "add_task": {
-                    "JointInterpolation": {
-                        "docs": [
-                            "(* The `JointInterpolation` component performs smooth interpolation between the current\n     * and target joint configurations of a robotic manipulator. It computes incremental\n     * joint displacements per scheduler tick, respecting joint limits, and optionally\n     * scales the motion across all joints. The resulting interpolated joint positions\n     * are output for downstream processing in the task graph."
-                        ]
-                    }
+            "factories": {
+                "core::ObjectFactory": {
+                    "RegisterObject": [
+                        {
+                            "class": "JointInterpolation",
+                            "params": [
+                                "R\"(* The `JointInterpolation` component performs smooth interpolation between the current     * and target joint configurations of a robotic manipulator. It computes incremental     * joint displacements per scheduler tick, respecting joint limits, and optionally     * scales the motion across all joints. The resulting interpolated joint positions     * are output for downstream processing in the task graph.)\""
+                            ]
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1763367891,
+            "file_timestamp": 1774639999,
             "include_path": "assist/robot/interpolation/JointInterpolation.cpp"
         },
         "src/assist/robot/interpolation/JointInterpolation.h": {
@@ -355,20 +386,23 @@
                     "namespace": "assist::robot::interpolation"
                 }
             },
-            "file_timestamp": 1770309305,
+            "file_timestamp": 1774364887,
             "include_path": "assist/robot/interpolation/JointInterpolation.h"
         },
         "src/assist/robot/interpolation/PoseInterpolation.cpp": {
-            "factory": {
-                "add_task": {
-                    "PoseInterpolation": {
-                        "docs": [
-                            "(* The `PoseInterpolation` node smoothly interpolates between the robot’s current pose and a target pose.\n   * It computes linear and angular velocities based on user-defined meters/second and radians/second rates,\n   * producing intermediate poses at each scheduler tick. This ensures smooth, time-based motion toward the\n   * target pose, with consistent speed control for both translation and rotation."
-                        ]
-                    }
+            "factories": {
+                "core::ObjectFactory": {
+                    "RegisterObject": [
+                        {
+                            "class": "PoseInterpolation",
+                            "params": [
+                                "R\"(* The `PoseInterpolation` node smoothly interpolates between the robot’s current pose and a target pose.   * It computes linear and angular velocities based on user-defined meters/second and radians/second rates,   * producing intermediate poses at each scheduler tick. This ensures smooth, time-based motion toward the   * target pose, with consistent speed control for both translation and rotation.)\""
+                            ]
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1763367891,
+            "file_timestamp": 1774639996,
             "include_path": "assist/robot/interpolation/PoseInterpolation.cpp"
         },
         "src/assist/robot/interpolation/PoseInterpolation.h": {
@@ -410,20 +444,23 @@
                     "namespace": "assist::robot::interpolation"
                 }
             },
-            "file_timestamp": 1770309305,
+            "file_timestamp": 1774364887,
             "include_path": "assist/robot/interpolation/PoseInterpolation.h"
         },
         "src/assist/robot/interpolation/TrajectoryInterpolation.cpp": {
-            "factory": {
-                "add_task": {
-                    "TrajectoryInterpolation": {
-                        "docs": [
-                            "(* The `TrajectoryInterpolation` task iterates through a provided trajectory (a vector of Rigid3d poses)\n     * and outputs an interpolated/current pose at each scheduler tick. It supports an optional\n     * back-and-forth mode that reverses traversal at the ends of the trajectory. The node requires\n     * the trajectory input and the interpolated pose output to be connected and reacts to scheduler\n     * signals and task validation events. "
-                        ]
-                    }
+            "factories": {
+                "core::ObjectFactory": {
+                    "RegisterObject": [
+                        {
+                            "class": "TrajectoryInterpolation",
+                            "params": [
+                                "R\"(* The `TrajectoryInterpolation` task iterates through a provided trajectory (a vector of Rigid3d poses)     * and outputs an interpolated/current pose at each scheduler tick. It supports an optional     * back-and-forth mode that reverses traversal at the ends of the trajectory. The node requires     * the trajectory input and the interpolated pose output to be connected and reacts to scheduler     * signals and task validation events. )\""
+                            ]
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1763367891,
+            "file_timestamp": 1774640050,
             "include_path": "assist/robot/interpolation/TrajectoryInterpolation.cpp"
         },
         "src/assist/robot/interpolation/TrajectoryInterpolation.h": {
@@ -463,20 +500,23 @@
                     "namespace": "assist::robot::interpolation"
                 }
             },
-            "file_timestamp": 1770309305,
+            "file_timestamp": 1774364887,
             "include_path": "assist/robot/interpolation/TrajectoryInterpolation.h"
         },
         "src/assist/robot/kinematics/DirectModel.cpp": {
-            "factory": {
-                "add_task": {
-                    "DirectModel": {
-                        "docs": [
-                            "(* The `DirectModel` component computes the forward kinematics of a robotic manipulator.\n     * It takes the current joint positions and the robot model as inputs, calculates the\n     * resulting end-effector pose, normalizes the orientation, and outputs the pose for\n     * downstream processing within the task graph."
-                        ]
-                    }
+            "factories": {
+                "core::ObjectFactory": {
+                    "RegisterObject": [
+                        {
+                            "class": "DirectModel",
+                            "params": [
+                                "R\"(* The `DirectModel` component computes the forward kinematics of a robotic manipulator.     * It takes the current joint positions and the robot model as inputs, calculates the     * resulting end-effector pose, normalizes the orientation, and outputs the pose for     * downstream processing within the task graph.)\""
+                            ]
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1763367891,
+            "file_timestamp": 1774639980,
             "include_path": "assist/robot/kinematics/DirectModel.cpp"
         },
         "src/assist/robot/kinematics/DirectModel.h": {
@@ -512,20 +552,23 @@
                     "namespace": "assist::robot::kinematics"
                 }
             },
-            "file_timestamp": 1769415238,
+            "file_timestamp": 1774364887,
             "include_path": "assist/robot/kinematics/DirectModel.h"
         },
         "src/assist/robot/kinematics/InverseDirectRobot.cpp": {
-            "factory": {
-                "add_task": {
-                    "InverseDirectRobot": {
-                        "docs": [
-                            "(* The `InverseDirectRobot` component performs inverse kinematics on a robot model.\n   * Whenever the target pose is modified or the task validates, it computes a joint\n   * configuration that matches the desired end-effector pose. If current joints are\n   * available, they are used as an initial guess; otherwise the solver starts from\n   * zero. The resulting joint configuration is output for downstream processing."
-                        ]
-                    }
+            "factories": {
+                "core::ObjectFactory": {
+                    "RegisterObject": [
+                        {
+                            "class": "InverseDirectRobot",
+                            "params": [
+                                "R\"(* The `InverseDirectRobot` component performs inverse kinematics on a robot model.   * Whenever the target pose is modified or the task validates, it computes a joint   * configuration that matches the desired end-effector pose. If current joints are   * available, they are used as an initial guess; otherwise the solver starts from   * zero. The resulting joint configuration is output for downstream processing.)\""
+                            ]
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1763367891,
+            "file_timestamp": 1774639991,
             "include_path": "assist/robot/kinematics/InverseDirectRobot.cpp"
         },
         "src/assist/robot/kinematics/InverseDirectRobot.h": {
@@ -563,20 +606,23 @@
                     "namespace": "assist::robot::kinematics"
                 }
             },
-            "file_timestamp": 1769415238,
+            "file_timestamp": 1774364887,
             "include_path": "assist/robot/kinematics/InverseDirectRobot.h"
         },
         "src/assist/robot/kinematics/InverseIterativeRobot.cpp": {
-            "factory": {
-                "add_task": {
-                    "InverseIterativeRobot": {
-                        "docs": [
-                            "(* The `InverseIterativeRobot` component computes the inverse kinematics for a robotic manipulator\n     * using an iterative method. It takes the desired end-effector pose and optional initial joint positions,\n     * iteratively refines joint angles to reach the target pose within specified translation and rotation tolerances,\n     * and outputs the resulting joint configuration. This node allows integration of inverse kinematics\n     * calculations within the task graph for real-time control or planning."
-                        ]
-                    }
+            "factories": {
+                "core::ObjectFactory": {
+                    "RegisterObject": [
+                        {
+                            "class": "InverseIterativeRobot",
+                            "params": [
+                                "R\"(* The `InverseIterativeRobot` component computes the inverse kinematics for a robotic manipulator     * using an iterative method. It takes the desired end-effector pose and optional initial joint positions,     * iteratively refines joint angles to reach the target pose within specified translation and rotation tolerances,     * and outputs the resulting joint configuration. This node allows integration of inverse kinematics     * calculations within the task graph for real-time control or planning.)\""
+                            ]
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1763367891,
+            "file_timestamp": 1774640167,
             "include_path": "assist/robot/kinematics/InverseIterativeRobot.cpp"
         },
         "src/assist/robot/kinematics/InverseIterativeRobot.h": {
@@ -632,25 +678,29 @@
                     "namespace": "assist::robot::kinematics"
                 }
             },
-            "file_timestamp": 1770911456,
+            "file_timestamp": 1774364887,
             "include_path": "assist/robot/kinematics/InverseIterativeRobot.h"
         },
         "src/assist/robot/meshes/GenericRobotMesh.cpp": {
-            "factory": {
-                "add_task": {
-                    "GenericRobotMesh": {
-                        "docs": [
-                            "(* The `GenericRobotMesh` component manages a collection of robot meshes associated\n     * with a robot model. It exposes the meshes through the `RobotListMeshCollection`\n     * interface, allowing downstream components to query mesh geometry, including\n     * vertex positions and triangle indices. This enables tasks such as visualization,\n     * collision detection, or other geometric computations based on the robot's mesh\n     * data. The component ensures that all meshes are valid and associated with the\n     * connected robot model before exposing them."
-                        ]
-                    },
-                    "ObjRobotMesh": {
-                        "docs": [
-                            "(* The `ObjRobotMesh` component represents a single robot mesh loaded from an external\n     * file. It provides access to the mesh through the `ObjRobotMeshData` interface,\n     * allowing queries for mesh index, vertex positions, and triangle indices (though\n     * currently placeholders return empty data). The component exposes parameters for\n     * the mesh ID and filename, and automatically triggers reload or update events\n     * when these parameters change, enabling dynamic integration into the task graph."
-                        ]
-                    }
+            "factories": {
+                "core::ObjectFactory": {
+                    "RegisterObject": [
+                        {
+                            "class": "GenericRobotMesh",
+                            "params": [
+                                "R\"(* The `GenericRobotMesh` component manages a collection of robot meshes associated     * with a robot model. It exposes the meshes through the `RobotListMeshCollection`     * interface, allowing downstream components to query mesh geometry, including     * vertex positions and triangle indices. This enables tasks such as visualization,     * collision detection, or other geometric computations based on the robot's mesh     * data. The component ensures that all meshes are valid and associated with the     * connected robot model before exposing them.)\""
+                            ]
+                        },
+                        {
+                            "class": "ObjRobotMesh",
+                            "params": [
+                                "R\"(* The `ObjRobotMesh` component represents a single robot mesh loaded from an external     * file. It provides access to the mesh through the `ObjRobotMeshData` interface,     * allowing queries for mesh index, vertex positions, and triangle indices (though     * currently placeholders return empty data). The component exposes parameters for     * the mesh ID and filename, and automatically triggers reload or update events     * when these parameters change, enabling dynamic integration into the task graph.)\""
+                            ]
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1763367891,
+            "file_timestamp": 1774640041,
             "include_path": "assist/robot/meshes/GenericRobotMesh.cpp"
         },
         "src/assist/robot/meshes/GenericRobotMesh.h": {
@@ -787,52 +837,55 @@
                     "namespace": "assist::robot::meshes"
                 }
             },
-            "file_timestamp": 1770910818,
+            "file_timestamp": 1774364887,
             "include_path": "assist/robot/meshes/GenericRobotMesh.h"
         },
         "src/assist/robot/meshes/IIWA/mesh0.h": {
-            "file_timestamp": 1750403879,
+            "file_timestamp": 1763160217,
             "include_path": "assist/robot/meshes/IIWA/mesh0.h"
         },
         "src/assist/robot/meshes/IIWA/mesh1.h": {
-            "file_timestamp": 1750403879,
+            "file_timestamp": 1763160217,
             "include_path": "assist/robot/meshes/IIWA/mesh1.h"
         },
         "src/assist/robot/meshes/IIWA/mesh2.h": {
-            "file_timestamp": 1750403879,
+            "file_timestamp": 1763160217,
             "include_path": "assist/robot/meshes/IIWA/mesh2.h"
         },
         "src/assist/robot/meshes/IIWA/mesh3.h": {
-            "file_timestamp": 1750403879,
+            "file_timestamp": 1763160217,
             "include_path": "assist/robot/meshes/IIWA/mesh3.h"
         },
         "src/assist/robot/meshes/IIWA/mesh4.h": {
-            "file_timestamp": 1750403879,
+            "file_timestamp": 1763160217,
             "include_path": "assist/robot/meshes/IIWA/mesh4.h"
         },
         "src/assist/robot/meshes/IIWA/mesh5.h": {
-            "file_timestamp": 1750403879,
+            "file_timestamp": 1763160217,
             "include_path": "assist/robot/meshes/IIWA/mesh5.h"
         },
         "src/assist/robot/meshes/IIWA/mesh6.h": {
-            "file_timestamp": 1750403879,
+            "file_timestamp": 1763160217,
             "include_path": "assist/robot/meshes/IIWA/mesh6.h"
         },
         "src/assist/robot/meshes/IIWA/mesh7.h": {
-            "file_timestamp": 1750403879,
+            "file_timestamp": 1763160217,
             "include_path": "assist/robot/meshes/IIWA/mesh7.h"
         },
         "src/assist/robot/meshes/IIWARobotMesh.cpp": {
-            "factory": {
-                "add_data": {
-                    "IIWARobotMesh": {
-                        "docs": [
-                            "(* `IIWARobotMesh` provides access to the geometric mesh of the IIWA robot.\n     * It exposes the number of meshes, vertex positions, and triangle indices\n     * for each mesh, allowing for visualization, collision checking, and\n     * simulation purposes."
-                        ]
-                    }
+            "factories": {
+                "core::ObjectFactory": {
+                    "RegisterData": [
+                        {
+                            "class": "IIWARobotMesh",
+                            "params": [
+                                "R\"(* `IIWARobotMesh` provides access to the geometric mesh of the IIWA robot.     * It exposes the number of meshes, vertex positions, and triangle indices     * for each mesh, allowing for visualization, collision checking, and     * simulation purposes.)\""
+                            ]
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1763367891,
+            "file_timestamp": 1774640209,
             "include_path": "assist/robot/meshes/IIWARobotMesh.cpp"
         },
         "src/assist/robot/meshes/IIWARobotMesh.h": {
@@ -844,48 +897,51 @@
                     "namespace": "assist::robot::meshes"
                 }
             },
-            "file_timestamp": 1763367891,
+            "file_timestamp": 1774364887,
             "include_path": "assist/robot/meshes/IIWARobotMesh.h"
         },
         "src/assist/robot/meshes/MRV1A/mesh0.h": {
-            "file_timestamp": 1750403879,
+            "file_timestamp": 1763160217,
             "include_path": "assist/robot/meshes/MRV1A/mesh0.h"
         },
         "src/assist/robot/meshes/MRV1A/mesh1.h": {
-            "file_timestamp": 1750403879,
+            "file_timestamp": 1763160217,
             "include_path": "assist/robot/meshes/MRV1A/mesh1.h"
         },
         "src/assist/robot/meshes/MRV1A/mesh2.h": {
-            "file_timestamp": 1750403879,
+            "file_timestamp": 1763160217,
             "include_path": "assist/robot/meshes/MRV1A/mesh2.h"
         },
         "src/assist/robot/meshes/MRV1A/mesh3.h": {
-            "file_timestamp": 1750403879,
+            "file_timestamp": 1763160217,
             "include_path": "assist/robot/meshes/MRV1A/mesh3.h"
         },
         "src/assist/robot/meshes/MRV1A/mesh4.h": {
-            "file_timestamp": 1750403879,
+            "file_timestamp": 1763160217,
             "include_path": "assist/robot/meshes/MRV1A/mesh4.h"
         },
         "src/assist/robot/meshes/MRV1A/mesh5.h": {
-            "file_timestamp": 1750403879,
+            "file_timestamp": 1763160217,
             "include_path": "assist/robot/meshes/MRV1A/mesh5.h"
         },
         "src/assist/robot/meshes/MRV1A/mesh6.h": {
-            "file_timestamp": 1750403879,
+            "file_timestamp": 1763160217,
             "include_path": "assist/robot/meshes/MRV1A/mesh6.h"
         },
         "src/assist/robot/meshes/MRV1ARobotMesh.cpp": {
-            "factory": {
-                "add_data": {
-                    "MRV1ARobotMesh": {
-                        "docs": [
-                            "(* `MRV1ARobotMesh` provides the 3D mesh data of the MRV1A robot,\n     * implementing `RobotMeshCollection` to access vertex positions,\n     * triangle indices, and the number of meshes for visualization\n     * or simulation purposes."
-                        ]
-                    }
+            "factories": {
+                "core::ObjectFactory": {
+                    "RegisterData": [
+                        {
+                            "class": "MRV1ARobotMesh",
+                            "params": [
+                                "R\"(* `MRV1ARobotMesh` provides the 3D mesh data of the MRV1A robot,     * implementing `RobotMeshCollection` to access vertex positions,     * triangle indices, and the number of meshes for visualization     * or simulation purposes.)\""
+                            ]
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1763367891,
+            "file_timestamp": 1774640035,
             "include_path": "assist/robot/meshes/MRV1ARobotMesh.cpp"
         },
         "src/assist/robot/meshes/MRV1ARobotMesh.h": {
@@ -897,20 +953,23 @@
                     "namespace": "assist::robot::meshes"
                 }
             },
-            "file_timestamp": 1763367891,
+            "file_timestamp": 1774364887,
             "include_path": "assist/robot/meshes/MRV1ARobotMesh.h"
         },
         "src/assist/robot/meshes/RobotDrawer.cpp": {
-            "factory": {
-                "add_task": {
-                    "RobotDrawer": {
-                        "docs": [
-                            "(* The `RobotDrawer` component manages a robot's mesh visualization.\n     It maintains input links for the robot model, joint angles, meshes, and transformations.\n     Mesh positions and triangle data are initialized upon task validation, updated automatically\n     when joint angles or transforms change, and cleared upon task invalidation.\n     Input modification events on `d_joints` and `d_transform` trigger mesh updates, ensuring\n     live synchronization between robot state and visualization. *"
-                        ]
-                    }
+            "factories": {
+                "core::ObjectFactory": {
+                    "RegisterObject": [
+                        {
+                            "class": "RobotDrawer",
+                            "params": [
+                                "R\"(* The `RobotDrawer` component manages a robot's mesh visualization.     It maintains input links for the robot model, joint angles, meshes, and transformations.     Mesh positions and triangle data are initialized upon task validation, updated automatically     when joint angles or transforms change, and cleared upon task invalidation.     Input modification events on `d_joints` and `d_transform` trigger mesh updates, ensuring     live synchronization between robot state and visualization. *)\""
+                            ]
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1763367891,
+            "file_timestamp": 1774640021,
             "include_path": "assist/robot/meshes/RobotDrawer.cpp"
         },
         "src/assist/robot/meshes/RobotDrawer.h": {
@@ -960,7 +1019,7 @@
                     "namespace": "assist::robot::meshes"
                 }
             },
-            "file_timestamp": 1772437436,
+            "file_timestamp": 1774364887,
             "include_path": "assist/robot/meshes/RobotDrawer.h"
         },
         "src/assist/robot/meshes/RobotMesh.h": {
@@ -973,52 +1032,55 @@
                     "namespace": "assist::robot::meshes"
                 }
             },
-            "file_timestamp": 1763367891,
+            "file_timestamp": 1763236964,
             "include_path": "assist/robot/meshes/RobotMesh.h"
         },
         "src/assist/robot/meshes/UR3E/mesh0.h": {
-            "file_timestamp": 1750403879,
+            "file_timestamp": 1763160217,
             "include_path": "assist/robot/meshes/UR3E/mesh0.h"
         },
         "src/assist/robot/meshes/UR3E/mesh1.h": {
-            "file_timestamp": 1750403879,
+            "file_timestamp": 1763160217,
             "include_path": "assist/robot/meshes/UR3E/mesh1.h"
         },
         "src/assist/robot/meshes/UR3E/mesh2.h": {
-            "file_timestamp": 1750403879,
+            "file_timestamp": 1763160217,
             "include_path": "assist/robot/meshes/UR3E/mesh2.h"
         },
         "src/assist/robot/meshes/UR3E/mesh3.h": {
-            "file_timestamp": 1750403879,
+            "file_timestamp": 1763160217,
             "include_path": "assist/robot/meshes/UR3E/mesh3.h"
         },
         "src/assist/robot/meshes/UR3E/mesh4.h": {
-            "file_timestamp": 1750403879,
+            "file_timestamp": 1763160217,
             "include_path": "assist/robot/meshes/UR3E/mesh4.h"
         },
         "src/assist/robot/meshes/UR3E/mesh5.h": {
-            "file_timestamp": 1750403879,
+            "file_timestamp": 1763160217,
             "include_path": "assist/robot/meshes/UR3E/mesh5.h"
         },
         "src/assist/robot/meshes/UR3E/mesh6.h": {
-            "file_timestamp": 1750403879,
+            "file_timestamp": 1763160217,
             "include_path": "assist/robot/meshes/UR3E/mesh6.h"
         },
         "src/assist/robot/meshes/UR3E/mesh6_NeedleHolder.h": {
-            "file_timestamp": 1750403879,
+            "file_timestamp": 1763160217,
             "include_path": "assist/robot/meshes/UR3E/mesh6_NeedleHolder.h"
         },
         "src/assist/robot/meshes/UR3ERobotMesh.cpp": {
-            "factory": {
-                "add_data": {
-                    "UR3ERobotMesh": {
-                        "docs": [
-                            "(* `UR3ERobotMesh` provides access to the geometric mesh of the UR3E robot.\n     * It exposes the number of meshes, vertex positions, and triangle indices\n     * for each mesh, enabling visualization, collision checking, or simulation\n     * tasks."
-                        ]
-                    }
+            "factories": {
+                "core::ObjectFactory": {
+                    "RegisterData": [
+                        {
+                            "class": "UR3ERobotMesh",
+                            "params": [
+                                "R\"(* `UR3ERobotMesh` provides access to the geometric mesh of the UR3E robot.     * It exposes the number of meshes, vertex positions, and triangle indices     * for each mesh, enabling visualization, collision checking, or simulation     * tasks.)\""
+                            ]
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1763367891,
+            "file_timestamp": 1774640177,
             "include_path": "assist/robot/meshes/UR3ERobotMesh.cpp"
         },
         "src/assist/robot/meshes/UR3ERobotMesh.h": {
@@ -1030,20 +1092,23 @@
                     "namespace": "assist::robot::meshes"
                 }
             },
-            "file_timestamp": 1763367891,
+            "file_timestamp": 1774364887,
             "include_path": "assist/robot/meshes/UR3ERobotMesh.h"
         },
         "src/assist/robot/meshes/UR3ERobotNeedleHolderMesh.cpp": {
-            "factory": {
-                "add_data": {
-                    "UR3ERobotNeedleHolderMesh": {
-                        "docs": [
-                            "(* `UR3ERobotNeedleHolderMesh` provides the 3D mesh of the UR3E's\n     * needle holder. Implements `RobotMeshCollection` to access\n     * vertex positions, triangle indices, and mesh count for\n     * visualization and simulation."
-                        ]
-                    }
+            "factories": {
+                "core::ObjectFactory": {
+                    "RegisterData": [
+                        {
+                            "class": "UR3ERobotNeedleHolderMesh",
+                            "params": [
+                                "R\"(* `UR3ERobotNeedleHolderMesh` provides the 3D mesh of the UR3E's     * needle holder. Implements `RobotMeshCollection` to access     * vertex positions, triangle indices, and mesh count for     * visualization and simulation.)\""
+                            ]
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1763367891,
+            "file_timestamp": 1774640200,
             "include_path": "assist/robot/meshes/UR3ERobotNeedleHolderMesh.cpp"
         },
         "src/assist/robot/meshes/UR3ERobotNeedleHolderMesh.h": {
@@ -1055,11 +1120,23 @@
                     "namespace": "assist::robot::meshes"
                 }
             },
-            "file_timestamp": 1763367891,
+            "file_timestamp": 1774364887,
             "include_path": "assist/robot/meshes/UR3ERobotNeedleHolderMesh.h"
         },
         "src/assist/robot/models/IIWARobot.cpp": {
-            "file_timestamp": 1763367891,
+            "factories": {
+                "assist::core::ObjectFactory": {
+                    "RegisterData": [
+                        {
+                            "class": "IIWARobotModel ",
+                            "params": [
+                                "R\"(* The `IIWARobotModel` class represents the KUKA IIWA robotic manipulator     * within the framework. It is based on the `IIWAModel` struct, which defines     * the kinematic parameters of the robot including the number of joints (7),     * Denavit-Hartenberg parameters (`theta`, `alpha`, `offset`, `length`), and     * joint limits (`minValues` and `maxValues`). This model provides a compile-time     * representation of the robot's geometry and joint constraints, and is used for     * forward and inverse kinematics computations, motion planning, and validation     * of joint configurations in robotic applications.)\""
+                            ]
+                        }
+                    ]
+                }
+            },
+            "file_timestamp": 1774640315,
             "include_path": "assist/robot/models/IIWARobot.cpp"
         },
         "src/assist/robot/models/IIWARobot.h": {
@@ -1084,11 +1161,23 @@
                     "namespace": "assist::robot::models"
                 }
             },
-            "file_timestamp": 1750403879,
+            "file_timestamp": 1774364887,
             "include_path": "assist/robot/models/IIWARobot.h"
         },
         "src/assist/robot/models/MRV1ARobot.cpp": {
-            "file_timestamp": 1763367891,
+            "factories": {
+                "assist::core::ObjectFactory": {
+                    "RegisterData": [
+                        {
+                            "class": "MRV1ARobotModel ",
+                            "params": [
+                                "R\"(* `MRV1ARobotModel` implements the inverse kinematics of the MRV1A robot.     * Given a target end-effector pose (`Rigid`), it computes the corresponding     * joint angles while handling geometric constraints and avoiding invalid     * configurations. The resulting joint positions are output for motion     * planning or control.)\""
+                            ]
+                        }
+                    ]
+                }
+            },
+            "file_timestamp": 1774640321,
             "include_path": "assist/robot/models/MRV1ARobot.cpp"
         },
         "src/assist/robot/models/MRV1ARobot.h": {
@@ -1117,11 +1206,23 @@
                     "namespace": "assist::robot::models"
                 }
             },
-            "file_timestamp": 1750403879,
+            "file_timestamp": 1774364887,
             "include_path": "assist/robot/models/MRV1ARobot.h"
         },
         "src/assist/robot/models/UR3ERobot.cpp": {
-            "file_timestamp": 1763367891,
+            "factories": {
+                "assist::core::ObjectFactory": {
+                    "RegisterData": [
+                        {
+                            "class": "UR3ERobotModel ",
+                            "params": [
+                                "R\"(* The `UR3ERobotModel` component implements the inverse kinematics for a UR3E     * robotic manipulator. Given a desired end-effector pose (`Rigid`), it computes     * the corresponding joint angles (`RobotJoints`) by evaluating multiple IK     * solutions. The algorithm considers different configurations of the arm (elbow     * up/down, wrist orientation) and applies joint limits as well as a floor plane     * constraint. Among all valid solutions, the one minimizing deviation from a     * previous joint configuration is selected. This allows for smooth and feasible     * motion planning in real-time control tasks.)\""
+                            ]
+                        }
+                    ]
+                }
+            },
+            "file_timestamp": 1774640386,
             "include_path": "assist/robot/models/UR3ERobot.cpp"
         },
         "src/assist/robot/models/UR3ERobot.h": {
@@ -1156,11 +1257,23 @@
                     "namespace": "assist::robot::models"
                 }
             },
-            "file_timestamp": 1750403879,
+            "file_timestamp": 1774364887,
             "include_path": "assist/robot/models/UR3ERobot.h"
         },
         "src/assist/robot/models/UR3E_1_Robot.cpp": {
-            "file_timestamp": 1763367891,
+            "factories": {
+                "assist::core::ObjectFactory": {
+                    "RegisterData": [
+                        {
+                            "class": "UR3E_1_RobotModel ",
+                            "params": [
+                                "R\"(* The `UR3E_1_RobotModel` class represents the UR3E robotic manipulator     * and provides an implementation of the inverse kinematics model for the robot.     * Given a desired end-effector pose (`Rigid`), the `inverseModel` method computes     * feasible joint configurations (`RobotJoints`) that achieve the target pose,     * respecting kinematic constraints and joint limits.     *     * Multiple inverse kinematics solutions are computed for different arm configurations     * (elbow up/down, wrist orientations), and the solution closest to the previous     * joint configuration is selected. Additionally, solutions that violate a defined     * workspace plane are filtered out to prevent collisions or invalid poses.     *     * This model is designed for real-time control, motion planning, and simulation     * of the UR3E robot in various robotics frameworks.)\""
+                            ]
+                        }
+                    ]
+                }
+            },
+            "file_timestamp": 1774640420,
             "include_path": "assist/robot/models/UR3E_1_Robot.cpp"
         },
         "src/assist/robot/models/UR3E_1_Robot.h": {
@@ -1195,11 +1308,23 @@
                     "namespace": "assist::robot::models"
                 }
             },
-            "file_timestamp": 1750403879,
+            "file_timestamp": 1774364887,
             "include_path": "assist/robot/models/UR3E_1_Robot.h"
         },
         "src/assist/robot/transform/Converter.cpp": {
-            "file_timestamp": 1763367891,
+            "factories": {
+                "assist::core::ObjectFactory": {
+                    "RegisterObject": [
+                        {
+                            "class": "Converter ",
+                            "params": [
+                                "R\"(* The `Converter` component converts a position between millimeters and meters.     * It accepts a pose in the input frame and a boolean parameter to select conversion.     * Based on this flag, it outputs the scaled pose for downstream processing in the task graph.)\""
+                            ]
+                        }
+                    ]
+                }
+            },
+            "file_timestamp": 1774640469,
             "include_path": "assist/robot/transform/Converter.cpp"
         },
         "src/assist/robot/transform/Converter.h": {
@@ -1235,11 +1360,23 @@
                     "namespace": "assist::robot::transform"
                 }
             },
-            "file_timestamp": 1769415238,
+            "file_timestamp": 1774364887,
             "include_path": "assist/robot/transform/Converter.h"
         },
         "src/assist/robot/transform/RobotToWorld.cpp": {
-            "file_timestamp": 1763367891,
+            "factories": {
+                "assist::core::ObjectFactory": {
+                    "RegisterObject": [
+                        {
+                            "class": "RobotToWorld ",
+                            "params": [
+                                "R\"(* The `RobotToWorld` component transforms a position from the robot's local frame     * to the world coordinate frame using a given robot-to-world transformation.     * It takes the position in robot coordinates and the robot transform as inputs,     * computes the world position, and outputs it for downstream tasks in the graph.)\""
+                            ]
+                        }
+                    ]
+                }
+            },
+            "file_timestamp": 1774640434,
             "include_path": "assist/robot/transform/RobotToWorld.cpp"
         },
         "src/assist/robot/transform/RobotToWorld.h": {
@@ -1275,11 +1412,23 @@
                     "namespace": "assist::robot::transform"
                 }
             },
-            "file_timestamp": 1769415238,
+            "file_timestamp": 1774364887,
             "include_path": "assist/robot/transform/RobotToWorld.h"
         },
         "src/assist/robot/transform/WorldToRobot.cpp": {
-            "file_timestamp": 1763367891,
+            "factories": {
+                "assist::core::ObjectFactory": {
+                    "RegisterObject": [
+                        {
+                            "class": "WorldToRobot ",
+                            "params": [
+                                "R\"(* The `WorldToRobot` component transforms a pose from the world coordinate frame     * into the robot's local coordinate frame. It takes a world-frame position and     * a transformation object, computes the inverse transformation, and outputs the     * pose in the robot frame for downstream kinematic calculations.)\""
+                            ]
+                        }
+                    ]
+                }
+            },
+            "file_timestamp": 1774640453,
             "include_path": "assist/robot/transform/WorldToRobot.cpp"
         },
         "src/assist/robot/transform/WorldToRobot.h": {
@@ -1315,7 +1464,7 @@
                     "namespace": "assist::robot::transform"
                 }
             },
-            "file_timestamp": 1769415238,
+            "file_timestamp": 1774364887,
             "include_path": "assist/robot/transform/WorldToRobot.h"
         }
     }

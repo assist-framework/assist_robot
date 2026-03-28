@@ -3,17 +3,21 @@
     "module": "assist_robot_imgui",
     "sources": {
         "src/assist/robot/RobotWidget.cpp": {
-            "factory": {
-                "add_widget": {
-                    "RobotJointsWidget": {
-                        "docs": []
-                    },
-                    "RobotTransformWidget": {
-                        "docs": []
-                    }
+            "factories": {
+                "assist::visual::WidgetFactory": {
+                    "RegisterWidget": [
+                        {
+                            "class": "RobotTransformWidget",
+                            "params": []
+                        },
+                        {
+                            "class": "RobotJointsWidget",
+                            "params": []
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1760337685,
+            "file_timestamp": 1774702213,
             "include_path": "assist/robot/RobotWidget.cpp"
         },
         "src/assist/robot/RobotWidget.h": {
@@ -61,7 +65,7 @@
                     "namespace": "assist::robot"
                 }
             },
-            "file_timestamp": 1764842134,
+            "file_timestamp": 1764877425,
             "include_path": "assist/robot/RobotWidget.h"
         }
     }

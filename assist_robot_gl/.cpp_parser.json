@@ -3,14 +3,17 @@
     "module": "assist_robot_gl",
     "sources": {
         "src/assist/robot/RobotViewer.cpp": {
-            "factory": {
-                "add_gl": {
-                    "RobotViewer": {
-                        "docs": []
-                    }
+            "factories": {
+                "assist::gl::VisualFactory": {
+                    "RegisterGL": [
+                        {
+                            "class": "RobotViewer",
+                            "params": []
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1764925511,
+            "file_timestamp": 1774702252,
             "include_path": "assist/robot/RobotViewer.cpp"
         },
         "src/assist/robot/RobotViewer.h": {
@@ -49,7 +52,7 @@
                     "namespace": "assist::robot::meshes"
                 }
             },
-            "file_timestamp": 1769520559,
+            "file_timestamp": 1769587563,
             "include_path": "assist/robot/RobotViewer.h"
         }
     }
