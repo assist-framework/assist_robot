@@ -4,7 +4,7 @@
     "sources": {
         "src/assist/robot/RobotViewer.cpp": {
             "factories": {
-                "assist::gl::VisualFactory": {
+                "assist::gl::OpenglFactory": {
                     "RegisterGL": [
                         {
                             "class": "RobotViewer",
@@ -13,7 +13,7 @@
                     ]
                 }
             },
-            "file_hash": "247e0b838544ff5e",
+            "file_hash": "96a4e2059ebcb24d",
             "include_path": "assist/robot/RobotViewer.cpp"
         },
         "src/assist/robot/RobotViewer.h": {
@@ -26,7 +26,7 @@
                         {
                             "base_calls": [],
                             "initializers": [
-                                "gl::VisualModel<RobotDrawer>(r,parent)",
+                                "gl::VisualModel<RobotDrawer>(r)",
                                 "d_ambient(_init(Vec4f(0.1f,0.1f,0.1f,1.0f), \"ambient\",\"ambiant mtl\"))",
                                 "d_diffuse(_init(Vec4f(0.8f,0.8f,0.8f,1.0f), \"diffuse\",\"diffuse mtl\"))",
                                 "d_specular(_init(Vec4f(0.1f,0.1f,0.1f,1.0f), \"specular\",\"specular mtl\"))",
@@ -44,7 +44,7 @@
                         "m_normals": "std::vector<std::vector<Vec3d> >"
                     },
                     "methods": [
-                        "RobotViewer(RobotDrawer * r, BaseVisualModel * parent)",
+                        "RobotViewer(RobotDrawer * r)",
                         "void computeBBox(gl::BoundingBox & res) override",
                         "void draw(gl::VisualFlags * ) override",
                         "void computeNormals(RobotDrawer * object)"
@@ -52,7 +52,7 @@
                     "namespace": "assist::robot::meshes"
                 }
             },
-            "file_hash": "384275e6da1807fb",
+            "file_hash": "8ae60c9de0da2162",
             "include_path": "assist/robot/RobotViewer.h"
         }
     }
