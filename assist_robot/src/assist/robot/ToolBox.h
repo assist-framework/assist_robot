@@ -232,7 +232,7 @@ namespace assist::robot {
 
         RobotJoints(Eigen::VectorXd x) : Eigen::VectorXd(x) {}
 
-        void operator=(Eigen::VectorXd & x) { *this = x; }
+        // void operator=(Eigen::VectorXd & x) { *this = x; }
 
 //        operator Eigen::VectorXd() const { return *this; }
 
