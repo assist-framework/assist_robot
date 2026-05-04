@@ -150,7 +150,6 @@
                     "methods": [
                         "RobotJoints()",
                         "RobotJoints(Eigen::VectorXd x)",
-                        "void operator=(Eigen::VectorXd & x)",
                         "std::istream & operator >> ( std::istream& in, RobotJoints & rob)",
                         "std::ostream & operator << (std::ostream& out, const RobotJoints & rob)"
                     ],
@@ -181,7 +180,7 @@
                     "namespace": "assist::robot::transform"
                 }
             },
-            "file_hash": "5933a2ad35a040ed",
+            "file_hash": "77c5cc6917404216",
             "include_path": "assist/robot/ToolBox.h"
         },
         "src/assist/robot/drivers/VirtualDriver.cpp": {
