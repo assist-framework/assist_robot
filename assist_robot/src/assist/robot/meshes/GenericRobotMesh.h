@@ -77,16 +77,16 @@ public:
             return 0;
         }
 
-        friend bool operator<<(const core::DataEvent_Validity & ev, const GenericRobotMesh &) {
-            GenericRobotMesh * owner = (GenericRobotMesh*) ev.owner;
-            if (!owner->d_model.isConnected()) return false;
+        // void init(core::DataOut<RobotListMeshCollection> * downer) {
+        //     GenericRobotMesh * owner = dynamic_cast<GenericRobotMesh*>(downer->getConnectableOwner());
+        //     if (!owner->d_model.isConnected()) return ;
 
-            for (unsigned i=0;i<owner->d_meshes.size();i++) {
-                if (! owner->d_meshes.getValue(i).index()) return false;
-            }
+        //     for (unsigned i=0;i<owner->d_meshes.size();i++) {
+        //         if (! owner->d_meshes.getValue(i).index()) return ;
+        //     }
 
-            return true;
-        }
+        //     return;
+        // }
 
     private:
         GenericRobotMesh * m_container;
