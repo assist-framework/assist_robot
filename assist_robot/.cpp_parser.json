@@ -737,7 +737,6 @@
                         "double * getPositions(unsigned id) const  override",
                         "unsigned getNbTriangles(unsigned id) const  override",
                         "unsigned * getTriangles(unsigned id) const override",
-                        "bool operator<<(const core::DataEvent_Validity & ev, const GenericRobotMesh &)",
                         "GenericRobotMesh()"
                     ],
                     "namespace": "assist::robot::meshes"
@@ -823,8 +822,7 @@
                         "unsigned getNbPositions(unsigned id) const  override",
                         "double * getPositions(unsigned id) const  override",
                         "unsigned getNbTriangles(unsigned id) const  override",
-                        "unsigned * getTriangles(unsigned id) const override",
-                        "bool operator<<(const core::DataEvent_Validity & ev, const GenericRobotMesh &)"
+                        "unsigned * getTriangles(unsigned id) const override"
                     ],
                     "namespace": "assist::robot::meshes"
                 },
@@ -836,7 +834,7 @@
                     "namespace": "assist::robot::meshes"
                 }
             },
-            "file_hash": "408ba0506d4d76bd",
+            "file_hash": "f2d259c7ffd07767",
             "include_path": "assist/robot/meshes/GenericRobotMesh.h"
         },
         "src/assist/robot/meshes/IIWA/mesh0.h": {

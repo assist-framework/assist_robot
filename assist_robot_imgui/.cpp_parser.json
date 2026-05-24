@@ -17,7 +17,7 @@
                     ]
                 }
             },
-            "file_timestamp": 1774702213,
+            "file_hash": "ea6b7777016255a2",
             "include_path": "assist/robot/RobotWidget.cpp"
         },
         "src/assist/robot/RobotWidget.h": {
@@ -38,7 +38,7 @@
                         "m_name": "std::vector<std::string>"
                     },
                     "methods": [
-                        "RobotJointsWidget(core::ConnectableData<RobotJoints> * d)",
+                        "RobotJointsWidget(core::Base * d)",
                         "void draw(float , float )"
                     ],
                     "namespace": "assist::robot"
@@ -56,7 +56,7 @@
                         }
                     ],
                     "methods": [
-                        "RobotTransformWidget(core::ConnectableData<RobotTransform> * d)",
+                        "RobotTransformWidget(core::Base * d)",
                         "void draw(float , float )",
                         "void update_scale(double scale)",
                         "void update_translation(Vec3f tr)",
@@ -65,7 +65,7 @@
                     "namespace": "assist::robot"
                 }
             },
-            "file_timestamp": 1764877425,
+            "file_hash": "1bf72f61a0f2c26b",
             "include_path": "assist/robot/RobotWidget.h"
         }
     }
