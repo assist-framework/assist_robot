@@ -1,6 +1,5 @@
 #pragma once
 
-#include <assist/core/components/RTScheduler.h>
 #include <assist/core/model/nodes/SimpleTaskNode.h>
 #include <assist/robot/ToolBox.h>
 #include <assist/robot/RobotModel.h>

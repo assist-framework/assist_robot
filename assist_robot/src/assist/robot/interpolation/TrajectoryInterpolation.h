@@ -2,7 +2,6 @@
 
 #include <assist/core/model/Base.h>
 #include <assist/core/model/nodes/SimpleTaskNode.h>
-#include <assist/core/components/RTScheduler.h>
 #include <assist/core/model/tasks/TaskRequirements.h>
 #include <assist/robot/ToolBox.h>
 #include <assist/robot/RobotModel.h>
