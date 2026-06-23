@@ -67,7 +67,7 @@ public:
 
     bool inverseModel(const Rigid & q, RobotJoints& joints) const override {
         Quat targetOrientation;
-        Vector3 targetPosition;
+        Vec3d targetPosition;
         targetOrientation = q.getOrientation();
         targetPosition = q.getCenter();
 

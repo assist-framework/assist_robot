@@ -65,7 +65,7 @@ public:
     //code taken and adapted from https://github.com/Jgocunha/universal-robots-kinematics/tree/main
     bool inverseModel(const Rigid & q, RobotJoints& joints) const override {
         Quat targetOrientation;
-        Vector3 targetPosition;
+        Vec3d targetPosition;
         targetOrientation = q.getOrientation();
         targetPosition = q.getCenter();
 
@@ -93,7 +93,7 @@ public:
         r.getCenter() = {0.0f, 0.0f, -d[5]};
         r.getOrientation() = {0.0f, 0.0f, 0.0f, 1.0f};
         Rigid3d r2 = T_06.mult(r);
-        Vector3 P05 = r2.getCenter();
+        Vec3d P05 = r2.getCenter();
         const float theta1_psi = atan2(P05[1], P05[0]);
         float theta1_phi;
         // There are two possible solutions for theta1, that depend on whether the shoulder joint (joint 2) is left or right.
@@ -258,7 +258,7 @@ private:
         Vec3d v = Plane.getCenter();
         Vec3d n = Plane.getOrientation().quatVectMult(Zaxis).toEulerVector();
         int d = n.dot(v);
-        Rigid T(Vector3(0,0,0), Quat(0,0,0,1));
+        Rigid T(Vec3d(0,0,0), Quat(0,0,0,1));
 
 
         for (unsigned j = 0; j<m_numIkSol; j++)
@@ -266,7 +266,7 @@ private:
 
             if (valid_sol[j])
             {
-                T = Rigid(Vector3(0,0,0), Quat(0,0,0,1));
+                T = Rigid(Vec3d(0,0,0), Quat(0,0,0,1));
 
                 for (unsigned i = 0; i<size(); i++)
                 {

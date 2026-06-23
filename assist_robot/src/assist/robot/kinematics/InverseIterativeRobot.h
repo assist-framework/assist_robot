@@ -86,7 +86,7 @@ private:
         d_outJoint.setValue(q);
     }
 
-    Eigen::MatrixXd jacobian(const RobotJoints & q, const Vector3 & eePosition, const Quat & eeOrientation,
+    Eigen::MatrixXd jacobian(const RobotJoints & q, const Vec3d & eePosition, const Quat & eeOrientation,
                              const std::vector<bool> &jointDof, const std::vector<bool> &targetDof, double d_x) {
         int JLin = 0, JCol = 0;
         for (unsigned i = 0; i < d_model.getValue().size(); ++i) {
@@ -102,9 +102,9 @@ private:
             if (!jointDof[j]) continue;
             q2[j] += d_x;
             Rigid eeRigid = d_model.getValue().directModel(q2);
-            Vector3 ee_pos = eeRigid.getCenter();
+            Vec3d ee_pos = eeRigid.getCenter();
             Quat ee_Quat = eeRigid.getOrientation();
-            Vector3 trans_error = eePosition - ee_pos;
+            Vec3d trans_error = eePosition - ee_pos;
             Quat rot_error = ee_Quat * invTargetOrientation;
             Eigen::VectorXd jline = eigenVector(d_model.getValue().size(), trans_error, rot_error, targetDof);
             for (int i = 0; i < JLin; ++i) J(i, j0) = jline(i) / d_x;
@@ -114,7 +114,7 @@ private:
         return J;
     }
 
-    bool iterativeInverseModel(const Vector3 & targetPosition, const Quat & targetOrientation, RobotJoints &q,
+    bool iterativeInverseModel(const Vec3d & targetPosition, const Quat & targetOrientation, RobotJoints &q,
                                const std::vector<bool> &jointDof, const std::vector<bool> &targetDof,
                                double d_x, unsigned maxIt = 100, double translationError = 0.001, double rotationError = 0.0001)
     {
@@ -129,10 +129,10 @@ private:
             }
 
             Rigid eeRigid = d_model.getValue().directModel(q);
-            Vector3 eePosition = eeRigid.getCenter();
+            Vec3d eePosition = eeRigid.getCenter();
             Quat eeOrientation = eeRigid.getOrientation();
 
-            Vector3 trErrorVec = targetPosition - eePosition;
+            Vec3d trErrorVec = targetPosition - eePosition;
             tr_error = trErrorVec.norm();
             Quat rot_error = eeOrientation * invTargetOrientation;
             rotError = computeRotationError(rot_error, targetDof);
@@ -160,7 +160,7 @@ private:
     }
 
     double computeRotationError(const Quat & R, const std::vector<bool> & targetDof) {
-        Vector3 euler = R.toEulerVector();
+        Vec3d euler = R.toEulerVector();
         double error = 0.0;
         for (int i = 3; i < 6; ++i) {
             if (targetDof[i]) error += fabs(euler[i - 3]);
@@ -168,13 +168,13 @@ private:
         return error;
     }
 
-    Eigen::VectorXd eigenVector(unsigned nbDofs, const Vector3 & T, const Quat & R, const std::vector<bool> & targetDof) {
+    Eigen::VectorXd eigenVector(unsigned nbDofs, const Vec3d & T, const Quat & R, const std::vector<bool> & targetDof) {
         int JLin = 0;
         for (unsigned i = 0; i < nbDofs; ++i) if (targetDof[i]) ++JLin;
         Eigen::VectorXd Fx(JLin);
         int i0 = 0;
         for (int i = 0; i < 3; ++i) if (targetDof[i]) Fx(i0++) = T[i];
-        Vector3 euler = R.toEulerVector();
+        Vec3d euler = R.toEulerVector();
         for (int i = 3; i < 6; ++i) if (targetDof[i]) Fx(i0++) = euler[i-3];
         return Fx;
     }

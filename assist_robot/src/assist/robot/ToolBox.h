@@ -285,7 +285,7 @@ namespace assist::robot {
 		const double st = sin(theta + q);
 
 		Mat3x3d M;
-		Vector3 position;
+        Vec3d position;
 
 		if (! MODEL::isModified())
 		{ //// THIS IS THE NORMAL VERSION OF DH
@@ -337,7 +337,7 @@ namespace assist::robot {
 	template<class MODEL>
     Rigid directModel(const RobotJoints & q)
 	{
-        Rigid T = Rigid(Vector3(0,0,0), Quat(0,0,0,1));
+        Rigid T = Rigid(Vec3d(0,0,0), Quat(0,0,0,1));
         if(q.size() == MODEL::size())
         {
             for (unsigned i = 0; i < MODEL::size(); i++)
