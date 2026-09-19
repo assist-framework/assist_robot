@@ -39,7 +39,7 @@
                     },
                     "methods": [
                         "RobotJointsWidget(core::Base * d)",
-                        "void draw(float , float )"
+                        "void draw(float , float ) override"
                     ],
                     "namespace": "assist::robot"
                 },
@@ -57,7 +57,7 @@
                     ],
                     "methods": [
                         "RobotTransformWidget(core::Base * d)",
-                        "void draw(float , float )",
+                        "void draw(float , float ) override",
                         "void update_scale(double scale)",
                         "void update_translation(Vec3f tr)",
                         "void update_rotation(Vec3f euler)"
@@ -65,7 +65,7 @@
                     "namespace": "assist::robot"
                 }
             },
-            "file_hash": "1bf72f61a0f2c26b",
+            "file_hash": "df0f0a842e7d1524",
             "include_path": "assist/robot/RobotWidget.h"
         }
     }

@@ -19,7 +19,7 @@ public:
     RobotTransformWidget(core::Base * d)
     : TBaseWidgetData<RobotTransform>(d) {}
 
-    void draw(float /*w*/, float /*h*/) {
+    void draw(float /*w*/, float /*h*/) override {
         const RobotTransform * d = this->getValue();
         if (!d) return;
 
@@ -105,7 +105,7 @@ public:
     RobotJointsWidget(core::Base * d)
     : TBaseWidgetData<RobotJoints>(d) {}
 
-    void draw(float /*w*/, float /*h*/) {
+    void draw(float /*w*/, float /*h*/) override {
         const RobotJoints * d = getValue();
         if (!d) return;
 
