@@ -2,7 +2,6 @@ cmake_minimum_required(VERSION 3.10)
 project(robot_key_controller)
 
 set(CMAKE_CXX_STANDARD 17)
-add_compile_options(-Wall -Wextra -Wpedantic)
 
 # find dependencies
 find_package(ament_cmake REQUIRED)

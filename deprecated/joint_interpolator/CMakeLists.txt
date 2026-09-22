@@ -3,7 +3,6 @@ project(joint_interpolator)
 
 # Default to C++17
 set(CMAKE_CXX_STANDARD 17)
-add_compile_options(-Wall -Wextra -Wpedantic)
 
 
 # find dependencies
