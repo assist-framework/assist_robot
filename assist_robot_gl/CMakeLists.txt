@@ -24,8 +24,10 @@ find_package(assist_robot REQUIRED)
 add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES})
 target_link_libraries(${PROJECT_NAME} assist_core assist_gl assist_robot)
 
-assist_create_autoload(${PROJECT_NAME}
-    assist_robot
-    assist_gl
-)
+assist_create_plugin(${PROJECT_NAME}
+    persistence [[silent]]
+    auto-load [[
+assist_robot
+assist_gl
+]])
             
