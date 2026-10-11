@@ -44,8 +44,7 @@ public:
     // Task Event Handlers
     //-----------------------------------------------------------------
     void on_validation(core::TaskEvent_TaskValidation *) override {
-        install();
-        update_positions();
+        if (install()) update_positions();
     }
 
     void on_invalidation(core::TaskEvent_TaskInvalidation *) override {
@@ -53,7 +52,7 @@ public:
     }
 
     void on_modification(core::TaskEvent_Modification *) override {
-        update_positions();
+        if (m_out_position.size() == m_initPositions.size()) update_positions();
     }
 
     //-----------------------------------------------------------------
@@ -68,11 +67,11 @@ private:
     std::vector<core::DataOut<std::vector<Vec3d>>*> m_out_position;
     std::vector<core::DataOut<std::vector<Vec3u>>*> m_out_triangles;
 
-    void register_data() {
+    bool register_data() {
         if (d_meshes.getValue().size() != d_model.getValue().size()) {
             std::cerr << "INCONSISTENT MODEL SIZE : mesh=" << d_meshes.getValue().size()
                       << " and model=" << d_model.getValue().size() << std::endl;
-            return;
+            return false;
         }
 
         for (unsigned i = m_out_position.size(); i < d_meshes.getValue().size(); i++)
@@ -80,10 +79,11 @@ private:
 
         for (unsigned i = m_out_triangles.size(); i < d_meshes.getValue().size(); i++)
             m_out_triangles.push_back(new core::DataOut<std::vector<Vec3u>>(_init(std::string("tri" + std::to_string(i)).c_str(), "List of Triangles")));
+        return true;
     }
 
-    void install() {
-        register_data();
+    bool install() {
+        if (!register_data()) return false;
         m_initPositions.clear();
         m_initPositions.resize(d_meshes.getValue().size());
 
@@ -104,6 +104,7 @@ private:
                 vec_tri_data.push_back(Vec3u(tri[j * 3 + 0], tri[j * 3 + 1], tri[j * 3 + 2]));
             m_out_triangles[i]->endEdit();
         }
+        return true;
     }
 
     void uninstall() {
