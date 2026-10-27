@@ -58,8 +58,9 @@ public:
     //-----------------------------------------------------------------
     // Methods
     //-----------------------------------------------------------------
+    // number of meshes actually installed, so that a failed install never exposes missing positions
     unsigned mesh_size() const {
-        return d_meshes.isValid() ? d_meshes.getValue().size() : 0;
+        return m_out_position.size();
     }
 
 private:
@@ -68,9 +69,10 @@ private:
     std::vector<core::DataOut<std::vector<Vec3u>>*> m_out_triangles;
 
     bool register_data() {
-        if (d_meshes.getValue().size() != d_model.getValue().size()) {
+        // one mesh for the base, then one mesh per joint
+        if (d_meshes.getValue().size() != d_model.getValue().size() + 1) {
             std::cerr << "INCONSISTENT MODEL SIZE : mesh=" << d_meshes.getValue().size()
-                      << " and model=" << d_model.getValue().size() << std::endl;
+                      << " and model=" << d_model.getValue().size() << " (expected mesh = model + 1)" << std::endl;
             return false;
         }
 
@@ -127,6 +129,9 @@ private:
                 vec_pos_data[j] = t.transform_pos(init_pos_data[j]);
 
             m_out_position[i]->endEdit();
+
+            // the last mesh is attached to the last joint, there is no link after it
+            if (i >= d_model.getValue().size()) continue;
 
             double joint = d_joints.isConnected() && d_joints.getValue().size() > i ? d_joints.getValue()[i] : 0;
             const Rigid& M1 = d_model.getValue().getLinkTransformation(i, joint);

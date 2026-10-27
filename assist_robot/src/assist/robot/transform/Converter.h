@@ -21,6 +21,7 @@ public:
         , d_convertMilimeterToMeter(_init("convert_mm_to_m", "Convert from millimeters to meters if true"))
     {
         addRequirementsConnected({&d_pos_to_convert, &d_pos_converted});
+        addInputModification({&d_pos_to_convert, &d_convertMilimeterToMeter});
     }
 
 protected:

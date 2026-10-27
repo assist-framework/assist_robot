@@ -18,40 +18,38 @@ class InverseIterativeRobot : public core::SimpleTaskNode
                             , public core::TaskInput_OnTaskValidation
                             , public core::TaskInput_OnModification {
 public:
-    Params<unsigned> d_maxIt;
-    Params<double> d_translationError;
-    Params<double> d_rotationError;
-    Params<double> d_dx;
-    Params<std::vector<bool>> d_targetDof;
-    Params<std::vector<bool>> d_jointDof;
+    Params<unsigned> p_maxIt;
+    Params<double> p_translationError;
+    Params<double> p_rotationError;
+    Params<double> p_dx;
+    Params<std::vector<bool>> p_targetDof;
+    Params<std::vector<bool>> p_jointDof;
 
-    DataLinkIn<RobotJoints> d_inJoints;
-    DataLinkIn<RobotModel> d_model;
-    DataLinkIn<Rigid> d_targetPos;
+    DataLinkIn<RobotJoints> l_inJoints;
+    DataLinkIn<RobotModel> l_model;
+    DataLinkIn<Rigid> l_targetPos;
 
     DataOut<RobotJoints> d_outJoint;
+    DataOut<bool> d_converged;
 
     InverseIterativeRobot()
-        : d_maxIt(_init(100u, "maxIteration", "Maximum iteration count for inverse model"))
-        , d_translationError(_init(0.001, "translationError", "Translation error threshold"))
-        , d_rotationError(_init(0.0001, "rotationError", "Rotation error threshold"))
-        , d_dx(_init(0.001, "dx", "Step size for Jacobian computation"))
-        , d_targetDof(_init("targetDof", "Target DOFs selection"))
-        , d_jointDof(_init("jointDof", "Joint DOFs selection"))
-        , d_inJoints(_init("inJoint", "Joint input for initialization"))
-        , d_model(_init("model", "Reference to robot model"))
-        , d_targetPos(_init("targetPos", "Desired target end-effector pose"))
-        , d_outJoint(_init("outJoint", "Computed joint values for inverse kinematics"))
+        : core::TaskRequirement_Connected(&l_model, &l_targetPos, &l_inJoints)
+        , core::TaskInput_OnModification(&l_targetPos)
+        , p_maxIt(_init(100u, "maxIteration", "Maximum iteration count for inverse model"))
+        , p_translationError(_init(0.001, "translationError", "Translation error threshold"))
+        , p_rotationError(_init(0.0001, "rotationError", "Rotation error threshold"))
+        , p_dx(_init(0.001, "dx", "Step size for Jacobian computation"))
+        , p_targetDof(_init("targetDof", "Target DOFs selection"))
+        , p_jointDof(_init("jointDof", "Joint DOFs selection"))
+        , l_inJoints(_init("inJoint", "Joint input for initialization"))
+        , l_model(_init("model", "Reference to robot model"))
+        , l_targetPos(_init("targetPos", "Desired target end-effector pose"))
+        , d_outJoint(_init("outJoint", "Computed joint values, only updated when the inverse kinematics converged"))
+        , d_converged(_init(false, "converged", "True if the last inverse kinematics converged"))
     {
-        addRequirementsConnected({&d_model, &d_targetPos, &d_inJoints});
-        addInputModification({&d_targetPos});
+        l_model.addConnectionCallback(core::make_trampoline<&InverseIterativeRobot::on_model_connection>(this));
     }
 
-    void init() override {
-        RobotJoints & joints = d_outJoint.beginEdit();
-        joints.resize(d_model.getValue().size()-1, 0);
-        d_outJoint.endEdit();
-    }
 
 protected:
 
@@ -63,33 +61,45 @@ protected:
         inverseKinematics();
     }
 
-private:
-    inline void inverseKinematics() {
-        const auto & pos = d_targetPos.getValue();
-        RobotJoints q;
-        q.resize(d_model.getValue().size());
+    void on_model_connection(core::TaskEvent_Connection* ) {
+        RobotJoints &q = d_outJoint.beginEdit();
+        q.resize(l_model.getValue().size());
+        d_outJoint.endEdit();
+    }
 
-        if (d_inJoints.isConnected() && d_inJoints.getValue().size() == d_model.getValue().size()) {
-            for (unsigned i = 0; i < d_model.getValue().size(); i++) q[i] = d_inJoints.getValue()[i];
+
+private:
+    // The solution is computed in a local copy: outJoint is only updated when the solver converged,
+    // so a failed inverse kinematics never exposes wrong joint values (to a drawer or to a robot)
+    inline void inverseKinematics() {
+        const auto & pos = l_targetPos.getValue();
+        RobotJoints q = d_outJoint.getValue();
+        q.resize(l_model.getValue().size());
+
+        if (l_inJoints.isConnected() && l_inJoints.getValue().size() == l_model.getValue().size()) {
+            for (unsigned i = 0; i < l_model.getValue().size(); i++) q[i] = l_inJoints.getValue()[i];
         }
 
-        std::vector<bool> jointDof = d_jointDof.getValue();
-        std::vector<bool> targetDof = d_targetDof.getValue();
+        std::vector<bool> jointDof = p_jointDof.getValue();
+        std::vector<bool> targetDof = p_targetDof.getValue();
 
-        jointDof.resize(d_model.getValue().size(), true);
-        targetDof.resize(d_model.getValue().size(), true);
+        jointDof.resize(l_model.getValue().size(), true);
+        targetDof.resize(l_model.getValue().size(), true);
 
-        iterativeInverseModel(pos.getCenter(), pos.getOrientation(), q, jointDof, targetDof,
-                              d_dx.getValue(), d_maxIt.getValue(),
-                              d_translationError.getValue(), d_rotationError.getValue());
+        bool converged = iterativeInverseModel(pos.getCenter(), pos.getOrientation(), q, jointDof, targetDof,
+                                               p_dx.getValue(), p_maxIt.getValue(),
+                                               p_translationError.getValue(), p_rotationError.getValue());
 
-        d_outJoint.setValue(q);
+        if (converged) d_outJoint.setValue(q);
+        else std::cout << "outJoint not updated (it keeps the last converged solution)" << std::endl;
+
+        d_converged.setValue(converged);
     }
 
     Eigen::MatrixXd jacobian(const RobotJoints & q, const Vec3d & eePosition, const Quat & eeOrientation,
                              const std::vector<bool> &jointDof, const std::vector<bool> &targetDof, double d_x) {
         int JLin = 0, JCol = 0;
-        for (unsigned i = 0; i < d_model.getValue().size(); ++i) {
+        for (unsigned i = 0; i < l_model.getValue().size(); ++i) {
             if (targetDof[i]) ++JLin;
             if (jointDof[i]) ++JCol;
         }
@@ -98,15 +108,15 @@ private:
         Quat invTargetOrientation = eeOrientation.inverse();
 
         int j0 = 0;
-        for (unsigned j = 0; j < d_model.getValue().size(); ++j) {
+        for (unsigned j = 0; j < l_model.getValue().size(); ++j) {
             if (!jointDof[j]) continue;
             q2[j] += d_x;
-            Rigid eeRigid = d_model.getValue().directModel(q2);
+            Rigid eeRigid = l_model.getValue().directModel(q2);
             Vec3d ee_pos = eeRigid.getCenter();
             Quat ee_Quat = eeRigid.getOrientation();
             Vec3d trans_error = eePosition - ee_pos;
             Quat rot_error = ee_Quat * invTargetOrientation;
-            Eigen::VectorXd jline = eigenVector(d_model.getValue().size(), trans_error, rot_error, targetDof);
+            Eigen::VectorXd jline = eigenVector(l_model.getValue().size(), trans_error, rot_error, targetDof);
             for (int i = 0; i < JLin; ++i) J(i, j0) = jline(i) / d_x;
             q2[j] = q[j];
             ++j0;
@@ -122,13 +132,13 @@ private:
         double tr_error = 0.0, rotError = 0.0;
         unsigned it = 0;
         while (it < maxIt) {
-            for (unsigned i = 0; i < d_model.getValue().size(); ++i) {
-                auto limit = d_model.getValue().getJointLimit(i);
+            for (unsigned i = 0; i < l_model.getValue().size(); ++i) {
+                auto limit = l_model.getValue().getJointLimit(i);
                 if (q[i] < std::get<0>(limit)) q[i] = std::get<0>(limit);
                 else if (q[i] > std::get<1>(limit)) q[i] = std::get<1>(limit);
             }
 
-            Rigid eeRigid = d_model.getValue().directModel(q);
+            Rigid eeRigid = l_model.getValue().directModel(q);
             Vec3d eePosition = eeRigid.getCenter();
             Quat eeOrientation = eeRigid.getOrientation();
 
@@ -144,11 +154,11 @@ private:
 
             Eigen::MatrixXd J = jacobian(q, eePosition, eeOrientation, jointDof, targetDof, d_x);
             Eigen::MatrixXd invJ = pinv(J);
-            Eigen::VectorXd Fx = eigenVector(d_model.getValue().size(), trErrorVec, rot_error, targetDof);
+            Eigen::VectorXd Fx = eigenVector(l_model.getValue().size(), trErrorVec, rot_error, targetDof);
             Eigen::VectorXd mdq = invJ * Fx;
 
             int disp = 0;
-            for (unsigned i = 0; i < d_model.getValue().size(); ++i) {
+            for (unsigned i = 0; i < l_model.getValue().size(); ++i) {
                 if (targetDof[i]) q[i] -= mdq(disp++);
             }
             it++;
