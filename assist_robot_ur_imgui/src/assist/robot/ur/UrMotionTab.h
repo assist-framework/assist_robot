@@ -1,37 +1,29 @@
 #pragma once
 
-#include <assist/robot/ur/UrMovePanel.h>
+#include <assist/robot/ur/UrMotionShared.h>
 #include <assist/visual/widget/WidgetData.h>
+#include <imgui.h>
 
 #include <cmath>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 namespace assist::robot::ur {
 
 /*!
-* \brief Settings and command panel of a UrMove block: state, mode, speeds, targets, go and stop
+* \brief Motion tab of the inspector of a UrRobot: state, mode, speeds, target, go and stop
 */
-class UrMovePanelWidget : public visual::TBaseWidgetData<UrMovePanel> {
+class UrMotionTab {
 public:
-
-    UrMovePanelWidget(core::Base * d)
-    : TBaseWidgetData<UrMovePanel>(d) {}
-
-    unsigned getMinimumHeight() override { return 520; }
-
-    void draw(float /*width*/, float /*height*/) override {
-        const UrMovePanel * panel = getValue();
-        UrMoveShared * s = panel ? panel->shared() : nullptr;
-        if (!s) {
-            ImGui::TextColored(GREY, "Not connected to a UrMove block");
-            return;
-        }
+    static void draw(UrMotionShared & shared) {
+        if (!shared.alive) return;
+        UrMotionShared * s = &shared;
 
         const bool active = s->active->getValue();
-        const bool ready = s->ready->getValue();
-        const bool moving = s->moving->getValue();
-        const bool following = s->following->getValue();
+        const bool ready = s->ready();
+        const bool moving = s->moving();
+        const bool following = s->following();
         const bool continuous = s->continuous->getValue();
         const bool linear = s->linear->getValue();
 
@@ -56,7 +48,7 @@ public:
         ImGui::SetItemTooltip("One motion per Go, planned by the robot");
         ImGui::SameLine(0, 20);
         if (ImGui::RadioButton("Continuous following", continuous)) set(s->continuous, true);
-        ImGui::SetItemTooltip("The robot follows targetJoints in real time (500 Hz) until Stop");
+        ImGui::SetItemTooltip("The robot follows the target in real time (500 Hz) until Stop");
         ImGui::EndDisabled();
 
         if (!continuous) {
@@ -78,21 +70,52 @@ public:
                    "Acceleration of the leading joint");
         } else if (!continuous) {
             slider("Speed##l", s->toolSpeed, 1.0, s->maxToolSpeed, "%.0f mm/s", 0.0, "", "Speed of the tool");
-            slider("Acceleration##l", s->toolAcceleration, 10.0, 1000.0, "%.0f mm/s2", 0.0, "", "Acceleration of the tool");
+            slider("Acceleration##l", s->toolAcceleration, 10.0, s->maxToolAcceleration, "%.0f mm/s2", 0.0, "", "Acceleration of the tool");
         } else {
-            slider("Max speed##c", s->streamSpeed, 0.01, s->maxJointSpeed, "%.2f rad/s", RAD_TO_DEG, "deg/s",
-                   "Maximum speed of each joint: a jump of the target becomes a smooth motion at most at this speed");
-            slider("Max acceleration##c", s->streamAcceleration, 0.1, s->maxStreamAcceleration, "%.2f rad/s2", RAD_TO_DEG, "deg/s2",
-                   "Maximum acceleration of each joint (the command brakes before the target)");
-            slider("Start tolerance##c", s->startTolerance, 0.0, s->maxStartTolerance, "%.3f rad", RAD_TO_DEG, "deg",
-                   "Following refused if the target is further from the robot (do a point to point motion first)");
+            slider("Max speed##p", s->streamSpeed, 1.0, s->maxStreamSpeed, "%.0f mm/s", 0.0, "",
+                   "Maximum speed of the tool on each axis: a jump of the target becomes a smooth motion at most at this speed");
+            slider("Max acceleration##p", s->streamAcceleration, 10.0, s->maxStreamAcceleration, "%.0f mm/s2", 0.0, "",
+                   "Maximum acceleration of the tool on each axis (the command brakes before the target)");
+            slider("Max rotation speed##p", s->streamRotSpeed, 1.0, s->maxStreamRotSpeed, "%.0f deg/s", 0.0, "",
+                   "Maximum rotation speed of the tool");
+            if (s->relative) {
+                ImGui::BeginDisabled(following);
+                bool relative = s->relative->getValue();
+                if (ImGui::Checkbox("Relative (re-align on the tool)", &relative)) set(s->relative, relative);
+                ImGui::SetItemTooltip("At the start, the target is re-aligned on the tool: the robot then follows the displacements of the target, without jump");
+                ImGui::SameLine(0, 20);
+                bool positionOnly = s->positionOnly->getValue();
+                if (ImGui::Checkbox("Position only", &positionOnly)) set(s->positionOnly, positionOnly);
+                ImGui::SetItemTooltip("The orientation of the tool is kept, only the position follows the target");
+                ImGui::EndDisabled();
+            }
+            if (!s->relative || !s->relative->getValue()) {
+                slider("Start tolerance##p", s->startTolerance, 0.0, s->maxStartTolerance, "%.1f mm", 0.0, "",
+                       "Absolute following refused if the target is further from the tool (do a point to point motion first)");
+                if (!s->positionOnly || !s->positionOnly->getValue())
+                    slider("Start rotation tolerance##p", s->startRotTolerance, 0.0, s->maxStartRotTolerance, "%.1f deg", 0.0, "",
+                           "Absolute following refused if the target orientation differs more from the tool");
+            }
+            if (s->jointLimitRatio)
+                slider("Joint limits##p", s->jointLimitRatio, 0.05, s->maxJointLimitRatio, "%.2f", 0.0, "",
+                       "Fraction of the speed and acceleration limits of each joint of the robot used by the following (the robot slows down near singularities instead of stopping)");
+            if (s->warning) {
+                const std::string warning = s->warning();
+                if (!warning.empty()) ImGui::TextColored(RED, "%s", warning.c_str());
+            }
+            if (s->sync) {
+                const int sync = s->sync();
+                ImGui::Text("sync:");
+                ImGui::SameLine();
+                if (sync < 0) ImGui::TextColored(GREY, "no signal (Start / Stop buttons)");
+                else if (sync > 0) ImGui::TextColored(GREEN, "RESUME (following)");
+                else ImGui::TextColored(ORANGE, "pause (resume to follow)");
+            }
         }
 
         // ---------------- target
         ImGui::SeparatorText("Target");
-        bool targetOk;
-        if (!continuous && linear) targetOk = drawPose(s->targetPose);
-        else targetOk = drawJoints(s->targetJoints);
+        const bool targetOk = drawPose(s->targetPose);
 
         // ---------------- commands
         ImGui::Separator();
@@ -109,7 +132,7 @@ public:
         if (ImGui::Button(goLabel, ImVec2(180, buttonHeight)) && canGo) s->go();
         ImGui::PopStyleColor(3);
         ImGui::EndDisabled();
-        ImGui::SetItemTooltip("%s", canGo ? (continuous ? "Starts the following of targetJoints" : "Sends one motion to the target") : why);
+        ImGui::SetItemTooltip("%s", canGo ? (continuous ? "Starts the following of target" : "Sends one motion to the target") : why);
 
         ImGui::SameLine();
         ImGui::BeginDisabled(!(moving || following));
@@ -120,14 +143,28 @@ public:
         ImGui::SetItemTooltip("Cancels the motion or stops the following (the robot program keeps running)");
 
         if (!continuous) {
-            const bool succeeded = s->lastSucceeded->getValue();
+            const bool succeeded = s->lastSucceeded();
             ImGui::TextColored(succeeded ? GREEN : GREY, "Last motion: %s", succeeded ? "target reached" : "none or not completed");
         }
 
         // ---------------- connection
+        // ---------------- force sensor
+        ImGui::SeparatorText("Force sensor");
+        if (s->zeroForceOnFollow) {
+            bool zero = s->zeroForceOnFollow->getValue();
+            if (ImGui::Checkbox("Zero at the start of the following", &zero)) set(s->zeroForceOnFollow, zero);
+            ImGui::SetItemTooltip("Removes the drift of the sensor and the weight of the tool (orientation kept with Position only). Do not start the following in contact");
+        }
+        ImGui::SameLine(0, 20);
+        ImGui::BeginDisabled(!(active && ready) || !s->zeroForce);
+        if (ImGui::Button("Zero now") && s->zeroForce) s->zeroForce();
+        ImGui::EndDisabled();
+        ImGui::SetItemTooltip("%s", (active && ready) ? "Zeroes the force sensor (tool free, no contact)" : "Needs the External Control program running");
+
         if (ImGui::CollapsingHeader("Connection")) {
-            text(s->robotIp, m_ip, "Robot IP", "IP address of the robot controller (applied with Enter)");
-            text(s->scriptFile, m_script, "Script", "URScript sent to the External Control program (applied with Enter)");
+            Buffers & b = buffers()[s];
+            text(s->robotIp, b.ip, "Robot IP", "IP address of the robot controller (applied with Enter)");
+            text(s->scriptFile, b.script, "Script", "URScript sent to the External Control program (applied with Enter)");
         }
     }
 
@@ -139,7 +176,12 @@ private:
     static constexpr ImVec4 GREY{0.60f, 0.60f, 0.60f, 1.0f};
     static constexpr double RAD_TO_DEG = 180.0 / M_PI;
 
-    std::vector<char> m_ip, m_script;
+    // text being edited, for each robot
+    struct Buffers { std::vector<char> ip, script; };
+    static std::unordered_map<const UrMotionShared *, Buffers> & buffers() {
+        static std::unordered_map<const UrMotionShared *, Buffers> b;
+        return b;
+    }
 
     template<class T>
     static void set(core::Params<T> * p, const T & v) {
@@ -176,7 +218,7 @@ private:
         }
     }
 
-    void text(core::Params<std::string> * p, std::vector<char> & buffer, const char * label, const char * help) {
+    static void text(core::Params<std::string> * p, std::vector<char> & buffer, const char * label, const char * help) {
         if (buffer.empty() || !ImGui::IsAnyItemActive()) {
             buffer.assign(p->getValue().begin(), p->getValue().end());
             buffer.resize(p->getValue().size() + 256, '\0');
@@ -187,35 +229,9 @@ private:
         ImGui::SetItemTooltip("%s", help);
     }
 
-    static bool drawJoints(core::DataLinkIn<RobotJoints> * link) {
-        static const char * names[6] = {"Base", "Shoulder", "Elbow", "Wrist 1", "Wrist 2", "Wrist 3"};
-        if (!link->isConnected()) {
-            ImGui::TextColored(RED, "targetJoints is not connected");
-            return false;
-        }
-        const RobotJoints & q = link->getValue();
-        if (q.size() != 6) {
-            ImGui::TextColored(RED, "targetJoints must contain 6 joints (%d)", (int) q.size());
-            return false;
-        }
-        if (ImGui::BeginTable("joints", 6, ImGuiTableFlags_Borders | ImGuiTableFlags_SizingStretchSame)) {
-            for (unsigned i = 0; i < 6; i++) ImGui::TableSetupColumn(names[i]);
-            ImGui::TableHeadersRow();
-            ImGui::TableNextRow();
-            for (unsigned i = 0; i < 6; i++) {
-                ImGui::TableSetColumnIndex(i);
-                ImGui::Text("%.2f deg", q[i] * RAD_TO_DEG);
-                ImGui::SetItemTooltip("%.4f rad", q[i]);
-            }
-            ImGui::EndTable();
-        }
-        ImGui::TextColored(GREY, "targetJoints (rad), shown in degrees");
-        return true;
-    }
-
     static bool drawPose(core::DataLinkIn<Rigid> * link) {
         if (!link->isConnected()) {
-            ImGui::TextColored(RED, "targetPose is not connected");
+            ImGui::TextColored(RED, "target is not connected");
             return false;
         }
         const Rigid & pose = link->getValue();
@@ -230,13 +246,13 @@ private:
             ImGui::TableNextRow();
             for (unsigned i = 0; i < 3; i++) {
                 ImGui::TableSetColumnIndex(i);
-                ImGui::Text("%.1f mm", c[i]);
+                ImGui::Text("%.2f", c[i]);
             }
             ImGui::EndTable();
         }
         ImGui::Text("Rotation: %.1f deg around (%.3f, %.3f, %.3f)", angle * RAD_TO_DEG,
                     angle > 1e-9 ? r[0] / angle : 0.0, angle > 1e-9 ? r[1] / angle : 0.0, angle > 1e-9 ? r[2] / angle : 1.0);
-        ImGui::TextColored(GREY, "targetPose (mm), base frame of the robot");
+        ImGui::TextColored(GREY, "target, in the world of Assist (frame of end_effector, cm)");
         return true;
     }
 };

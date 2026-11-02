@@ -1,7 +1,8 @@
 #pragma once
 
-#include <assist/robot/ur/UrRobotPanel.h>
+#include <assist/robot/ur/UrRobotShared.h>
 #include <assist/visual/widget/WidgetData.h>
+#include <imgui.h>
 
 #include <cmath>
 #include <string>
@@ -9,24 +10,13 @@
 namespace assist::robot::ur {
 
 /*!
-* \brief Control panel of a Universal Robots arm: connection, measures, control mode, state of the arm and of the
+* \brief Robot tab of the inspector of a UrRobot: connection, measures, control mode, state of the arm and of the
 * program, and the buttons allowed in the current state (a disabled button explains why in its tooltip)
 */
-class UrRobotPanelWidget : public visual::TBaseWidgetData<UrRobotPanel> {
+class UrRobotTab {
 public:
-
-    UrRobotPanelWidget(core::Base * d)
-    : TBaseWidgetData<UrRobotPanel>(d) {}
-
-    unsigned getMinimumHeight() override { return 520; }
-
-    void draw(float /*width*/, float /*height*/) override {
-        const UrRobotPanel * panel = getValue();
-        if (!panel || !panel->shared()) {
-            ImGui::TextColored(GREY, "Not connected to a UrRobot block");
-            return;
-        }
-        UrRobotShared & shared = *panel->shared();
+    static void draw(UrRobotShared & shared) {
+        if (!shared.alive) return;
         const UrRobotShared::Status s = shared.status();
         using C = UrRobotShared::Command;
 
@@ -41,7 +31,7 @@ public:
         ImGui::SameLine(0, 20);
         ImGui::Text("Robot %s", s.robotIp.c_str());
         if (active) {
-            const bool rtde = shared.rtdeConnected->getValue();
+            const bool rtde = s.rtdeConnected;
             ImGui::Text("Measures (RTDE)  :");
             ImGui::SameLine();
             ImGui::TextColored(rtde ? GREEN : RED, rtde ? "RECEIVING" : "NO DATA");
@@ -78,7 +68,7 @@ public:
         }
 
         // ---------------- measures
-        if (active && shared.rtdeConnected->getValue()) drawMeasures(shared);
+        if (active && s.rtdeConnected) drawMeasures(s);
 
         // ---------------- arm
         ImGui::SeparatorText("Arm");
@@ -125,7 +115,7 @@ public:
         if (action("Play", canPlay && !s.busy,
                    !online ? offline : !remote ? local : !running ? "Power on the arm first"
                    : !safetyNormal ? "Clear the safety stop first" : playing ? "Already playing" : "A command is running",
-                   "Loads the program if needed, then plays it (External Control: activate UrMove first)"))
+                   "Loads the program if needed, then plays it (External Control: check Active first)"))
             shared.request(C::Play);
         ImGui::SameLine();
         if (action("Stop", (playing || paused) && online && !s.busy,
@@ -167,11 +157,11 @@ private:
 
     static constexpr double RAD_TO_DEG = 180.0 / M_PI;
 
-    static void drawMeasures(UrRobotShared & shared) {
+    static void drawMeasures(const UrRobotShared::Status & s) {
         static const char * names[6] = {"Base", "Shoulder", "Elbow", "Wrist 1", "Wrist 2", "Wrist 3"};
         ImGui::SeparatorText("Measures");
-        const RobotJoints & q = shared.joints->getValue();
-        if (q.size() == 6 && ImGui::BeginTable("joints", 6, ImGuiTableFlags_Borders | ImGuiTableFlags_SizingStretchSame)) {
+        const auto & q = s.q;
+        if (ImGui::BeginTable("joints", 6, ImGuiTableFlags_Borders | ImGuiTableFlags_SizingStretchSame)) {
             for (unsigned i = 0; i < 6; i++) ImGui::TableSetupColumn(names[i]);
             ImGui::TableHeadersRow();
             ImGui::TableNextRow();
@@ -182,17 +172,17 @@ private:
             }
             ImGui::EndTable();
         }
-        const Rigid & pose = shared.tcpPose->getValue();
+        const Rigid & pose = s.tcp;
         const auto & c = pose.getCenter();
         const auto r = pose.getOrientation().quatToRotationVector();
         const double angle = std::sqrt(r[0] * r[0] + r[1] * r[1] + r[2] * r[2]);
         ImGui::Text("Tool  : x %.1f  y %.1f  z %.1f mm", c[0], c[1], c[2]);
-        ImGui::SetItemTooltip("Tool pose in the base frame of the robot (output tcpPose)");
+        ImGui::SetItemTooltip("Tool pose in the base frame of the robot");
         ImGui::Text("        rotation %.1f deg around (%.3f, %.3f, %.3f)", angle * RAD_TO_DEG,
                     angle > 1e-9 ? r[0] / angle : 0.0, angle > 1e-9 ? r[1] / angle : 0.0, angle > 1e-9 ? r[2] / angle : 1.0);
-        const Vec6d & w = shared.wrench->getValue();
+        const auto & w = s.wrench;
         ImGui::Text("Force : %.1f  %.1f  %.1f N   torque: %.2f  %.2f  %.2f N.m", w[0], w[1], w[2], w[3], w[4], w[5]);
-        ImGui::SetItemTooltip("Force and torque measured at the tool (output wrench)");
+        ImGui::SetItemTooltip("Force and torque measured at the tool");
     }
 
     static void badge(const char * text, const ImVec4 & color) {

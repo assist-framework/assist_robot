@@ -5,33 +5,34 @@ namespace assist::robot::ur {
 
 int UrRobotClass = core::ObjectFactory::RegisterObject()
 .add<UrRobot>(R"md(
-State and management of a Universal Robots arm (ur_client_library), without ROS. It never moves the robot
-(see `UrMove`) and does not need the External Control program.
+Universal Robots arm driven from Assist (ur_client_library), without ROS, with the API of the haptic devices
+(like `Touch`): own thread paced by the robot (500 Hz), `sync` to start and stop the following, `step` emitted at
+each cycle.
 
-**Usage**
-1. Set `active` to true (or check Active on the panel).
-2. Connect a relay of type `UrRobotPanel` to the `robotPanel` output and open its value editor: the panel shows the
-   connection, the measures, the control mode, the state of the arm and of the program, and the buttons allowed in
-   the current state (power on and brakes, power off, play, stop, restart, unlock a protective stop).
+**Pins**
+- `end_effector` (out): pose of the tool, in the frame set by `base_position`, `base_orientation`,
+  `tool_orientation` and `scale` (world of Assist in cm: the mm of the robot are converted; `scale` = 1: real size).
+- `target` (in): pose of the tool to reach, in the same frame.
+- `joints` (out): joint positions (rad, base -> wrist 3), `std::vector<double>` (TypeConv to RobotJoints).
+- `sync` (in): resume = start the continuous following, pause = stop it. To drive it with a button of the stylus:
+  `ButtonControl` (plugin assist_haptics), `pressed` = the button, `control` -> `sync`.
+- `step`, `force`: haptic API (`force` is not used yet).
 
-**Control mode**: the robot accepts every command only in **Remote Control** mode (selected on the teach pendant).
-In local mode, it only accepts stop and power off.
+**Usage** (all the settings are hidden parameters, set on the tabs **Robot** and **Motion** of the inspector, shown
+when the block is selected; plugin assist_robot_ur_imgui)
+1. Robot tab: check Active (the ROS driver must not run: same ports), power on, then Play (Remote Control mode)
+   or start the External Control program on the teach pendant.
+2. Motion tab: point to point (moveJ with the IK of the robot, or moveL) with Go, or continuous following of
+   `target` started with Go / Stop or with `sync` (resume = follow, pause = stop). Following: IK computed in
+   Assist on the calibrated model from the previous joints (no change of configuration), joints sent in servoj.
 
-**Parameters**: `active`, `robot_ip`, `frequency` (RTDE, Hz), `timeout`, `reconnect_period`, `program_file` (loaded
-by Play).
-
-**Inputs**: `signal`: updates the outputs with the latest state (typically a `RTScheduler`).
-
-**Outputs**
-- `joints`: joint positions in rad, from the base to wrist 3 (same order as the UR3e models).
-- `tcpPose`: pose of the tool in mm, in the base frame of the robot.
-- `wrench`: force (N) and torque (N.m) at the tool.
-- `robotMode`, `safetyMode`, `programRunning`, `connected`: state read through RTDE.
-- `remoteControl`, `powered`, `programPlaying`: state read on the dashboard server.
-- `robotPanel`: control panel.
+**Safety**
+- Speeds clamped (1 rad/s, 250 mm/s, 90 deg/s). The speed slider of the teach pendant applies.
+- Following: trapezoidal profile on the tool (speed and acceleration limited, braking before the target), then on
+  each joint (fraction `joint_limit_ratio` of the joint limits read on the robot). If the target is out of reach
+  (joint limit, singularity, change of configuration), the robot holds its position. Without command for 20 ms,
+  the robot program stops. A TCP offset set on the teach pendant is not supported (following refused).
+- Setting `active` to false cancels the motion and releases the robot.
 )md");
-
-int UrRobotPanelClass = core::ObjectFactory::RegisterData()
-.add<UrRobotPanel>(UrRobotPanel::getDescription());
 
 }

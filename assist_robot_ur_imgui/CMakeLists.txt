@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.10)
 project(assist_robot_ur_imgui)
 
-set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD 20)
 
 find_package( Eigen3 REQUIRED )
 include_directories(${EIGEN3_INCLUDE_DIR})
@@ -27,7 +27,7 @@ target_link_libraries(${PROJECT_NAME} assist_core assist_imgui assist_robot assi
 set_target_properties(${PROJECT_NAME} PROPERTIES INSTALL_RPATH_USE_LINK_PATH TRUE)
 
 assist_create_plugin(${PROJECT_NAME}
-    description [[Panels of the UrRobot and UrMove blocks]]
+    description [[Tabs Robot and Motion of the inspector of the UrRobot block]]
     persistence [[silent]]
     auto-load [[
 assist_robot_ur
