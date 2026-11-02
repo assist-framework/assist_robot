@@ -8,6 +8,7 @@
 #include <assist/robot/ur/UrRobotShared.h>
 #include <assist/robot/ur/UrMotionShared.h>
 #include <assist/robot/models/UR3E_ICube_Robot.h>
+#include <assist/robot/Robot.h>
 
 #include <Eigen/Dense>
 
@@ -67,7 +68,8 @@ namespace assist::robot::ur {
 */
 class UrRobot : public haptics::Haptic
               , public core::TaskInput_OnModification
-              , public core::TaskInput_OnTaskValidation {
+              , public core::TaskInput_OnTaskValidation
+              , public Robot {
 public:
     // limits applied whatever the parameters
     static constexpr double MAX_JOINT_SPEED = 1.0;          // rad/s (moveJ)
@@ -498,7 +500,7 @@ private:
             p_measuredTorque.setValue(base.rotate(Vec3d(wrench[3], wrench[4], wrench[5])));
             m_pause_granted = true;
             m_pause_granted.notify_all();
-            ev_step.notify_event(get_dt());
+            // ev_step.notify_event(get_dt());
             return;
         }
         m_pause_granted = true;
