@@ -190,6 +190,7 @@ public:
 
     // the robot is handled in mm, the world of Assist is in cm
     double get_world_scale() const override { return p_scale.getValue() * 0.1; }
+    const models::UR3E_ICube_RobotModel & get_model() const override { return m_model; }
 
     // display (GL thread): latest measures, thread safe
     UrRobotShared::Status getDisplayState() const { return m_shared->status(); }
@@ -233,6 +234,7 @@ protected:
     }
 
 private:
+    models::UR3E_ICube_RobotModel m_model;
     // pose of the tool in the robot base frame, mm
     struct Pose {
         Vec3d position;
