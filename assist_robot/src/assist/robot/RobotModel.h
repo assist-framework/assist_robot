@@ -4,6 +4,10 @@
 #include <assist/core/model/Base.h>
 #include <assist/core/model/links/DataLinks.h>
 
+#include <cstddef>
+#include <tuple>
+#include <vector>
+
 namespace assist::robot {
 
 class RobotModel {
@@ -16,6 +20,19 @@ public:
     virtual Rigid getLinkTransformation(unsigned , double ) const = 0;
 
     virtual std::tuple<double,double> getJointLimit(int ) const = 0;
+
+    virtual unsigned nbBodies() const { return size() + 1; }
+
+    // angles of the model from the raw values of the driver (identity by default)
+    virtual std::vector<double> thetas(double const* q, size_t s) const { return {q, q + s}; }
+    std::vector<double> thetas(const std::vector<double> & q) const { return thetas(q.data(), q.size()); }
+
+    // transformation to apply to the vertices of the mesh k, which are written in the convention of the model
+    virtual Rigid body(unsigned k, const std::vector<double> & theta) const {
+        Rigid T(Vec3d(0, 0, 0), Quat(0, 0, 0, 1));
+        for (unsigned i = 0; i < k && i < size() && i < theta.size(); i++) T *= getLinkTransformation(i, theta[i]);
+        return T;
+    }
 
     friend inline std::istream& operator >> ( std::istream& in, RobotModel & )
     { return in; }

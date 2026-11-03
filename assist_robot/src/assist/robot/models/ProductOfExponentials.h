@@ -2,14 +2,16 @@
 
 #include <assist/core/type/RigidTypes.h>
 #include <assist/core/type/Vec.h>
+#include <assist/robot/RobotModel.h>
 
 #include <cctype>
 #include <cmath>
+#include <limits>
 #include <vector>
 
 namespace assist::haptics {
 
-class ProductOfExponentialsBase {
+class ProductOfExponentialsBase : public robot::RobotModel {
 public:
     struct Joint {
         constexpr Joint(Vec3d const& d, Vec3d const& pt, bool p = false) : prismatic(p), direction(d), point(pt) {}
@@ -20,17 +22,10 @@ public:
     };
 
     static Rigid identity() { return Rigid(Vec3d(0, 0, 0), Quat(0, 0, 0, 1)); }
-    virtual unsigned size() const = 0;
     virtual Joint getJoint(size_t i) const = 0;
 
-    virtual std::vector<double> thetas(double const* q, size_t s) const = 0;
-
-    std::vector<double> thetas(const std::vector<double> & q) const {
-        return thetas(q.data(), q.size());
-    }
-
     // pose of the body k (0: base, k: moved by the joints 0..k-1), relative to its pose for theta = 0
-    Rigid body(unsigned k, const std::vector<double> & theta) const {
+    Rigid body(unsigned k, const std::vector<double> & theta) const override {
         Rigid T = identity();
         for (unsigned i = 0; i < k && i < size() && i < theta.size(); i++) T = compose(T, exponential(i, theta[i]));
         return T;
@@ -42,6 +37,14 @@ public:
         const Vec3d r = j.direction * theta;
         const Quat R = Quat::createFromRotationVector(r[0], r[1], r[2]);
         return Rigid(j.point - R.rotate(j.point), R);   // rotation around the axis through p
+    }
+
+    // RobotModel: q are the angles of the model (theta), not the raw values of the driver
+    Rigid getLinkTransformation(unsigned i, double theta) const override { return exponential(i, theta); }
+
+    // not identified: no limit
+    std::tuple<double,double> getJointLimit(int) const override {
+        return std::make_tuple(-std::numeric_limits<double>::infinity(), std::numeric_limits<double>::infinity());
     }
 
     static Rigid compose(const Rigid & a, const Rigid & b) {
@@ -106,6 +109,10 @@ public:
 
     // pose of the tool
     Rigid forward(const std::vector<double> & theta) const { return compose(body(size(), theta), m_tool); }
+
+    Rigid directModel(const robot::RobotJoints & q) const override {
+        return forward(std::vector<double>(q.data(), q.data() + q.size()));
+    }
 };
 
 using PoEBase = ProductOfExponentialsBase;
