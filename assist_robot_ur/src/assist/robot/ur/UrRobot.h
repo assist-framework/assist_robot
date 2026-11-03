@@ -46,33 +46,8 @@ public:
     // ---------------- pins (besides end_effector from Robot)
     DataLinkIn<Rigid> l_target;
 
-    // ---------------- configuration (hidden parameters, set on the tabs)
-    Params<bool> p_active;
-    Params<std::string> p_robotIp;
-    Params<std::string> p_scriptFile;
-    Params<std::string> p_programFile;
+    // ---------------- following (linkable)
     Params<bool> p_follow;
-    Params<bool> p_continuous;
-    Params<bool> p_linear;
-    Params<double> p_jointSpeed;
-    Params<double> p_jointAcceleration;
-    Params<double> p_toolSpeed;
-    Params<double> p_toolAcceleration;
-    Params<double> p_streamSpeed;
-    Params<double> p_streamAcceleration;
-    Params<double> p_streamRotSpeed;
-    Params<double> p_startTolerance;
-    Params<double> p_startRotTolerance;
-    Params<bool> p_relative;
-    Params<bool> p_positionOnly;
-    Params<double> p_jointLimitRatio;
-
-    // ---------------- state (hidden parameters, refreshed in the main thread)
-    Params<bool> p_connected;
-    Params<bool> p_ready;
-    Params<bool> p_moving;
-    Params<bool> p_following;
-    Params<bool> p_lastSucceeded;
 
     // ---------------- measures of the force sensor (hidden parameters, linkable; robot thread)
     Params<Vec3d> p_measuredForce;
@@ -81,30 +56,7 @@ public:
 
     UrRobot()
     : l_target(_init("target", "Pose of the tool to reach, in the frame of end_effector"))
-    , p_active(_init(false, "active", "Take the control of the robot (ports for the External Control program)"))
-    , p_robotIp(_init(std::string("10.0.10.101"), "robot_ip", "IP address of the robot controller"))
-    , p_scriptFile(_init(std::string(UR_CLIENT_LIBRARY_SCRIPT), "script_file", "URScript sent to the External Control program"))
-    , p_programFile(_init(std::string("external_control.urp"), "program_file", "Program loaded by Play (saved on the robot)"))
     , p_follow(_init(false, "follow", "false -> true: start the continuous following, true -> false: stop it (linkable, for instance to a button of the stylus)"))
-    , p_continuous(_init(false, "continuous", "false: point to point motions, true: continuous following of target"))
-    , p_linear(_init(false, "linear", "Point to point: false = moveJ (robot IK), true = moveL (straight line)"))
-    , p_jointSpeed(_init(0.2, "joint_speed", "moveJ: speed of the leading joint (rad/s, max 1.0)"))
-    , p_jointAcceleration(_init(0.5, "joint_acceleration", "moveJ: acceleration of the leading joint (rad/s2)"))
-    , p_toolSpeed(_init(20.0, "tool_speed", "moveL: speed of the tool (mm/s, max 250)"))
-    , p_toolAcceleration(_init(100.0, "tool_acceleration", "moveL: acceleration of the tool (mm/s2)"))
-    , p_streamSpeed(_init(30.0, "stream_speed", "Following: maximum speed of the tool on each axis (mm/s, max 250)"))
-    , p_streamAcceleration(_init(200.0, "stream_acceleration", "Following: maximum acceleration of the tool on each axis (mm/s2, max 1000)"))
-    , p_streamRotSpeed(_init(20.0, "stream_rot_speed", "Following: maximum rotation speed of the tool (deg/s, max 90)"))
-    , p_startTolerance(_init(5.0, "start_tolerance", "Following refused if the target is further from the tool (mm, max 20)"))
-    , p_startRotTolerance(_init(5.0, "start_rot_tolerance", "Following refused if the target orientation differs more (deg, max 10)"))
-    , p_relative(_init(true, "relative", "Following: re-align the target on the tool at the start, then follow its displacements"))
-    , p_positionOnly(_init(true, "position_only", "Following: follow the position only, the orientation of the tool is kept"))
-    , p_jointLimitRatio(_init(0.5, "joint_limit_ratio", "Following: fraction of the speed and acceleration limits of the joints of the robot (max 0.9)"))
-    , p_connected(_init(false, "connected", "State: RTDE data received from the robot"))
-    , p_ready(_init(false, "ready", "State: External Control program running, motions can be sent"))
-    , p_moving(_init(false, "moving", "State: a point to point motion is running"))
-    , p_following(_init(false, "following", "State: the robot follows target"))
-    , p_lastSucceeded(_init(false, "lastSucceeded", "State: the last point to point motion reached its target"))
     , p_measuredForce(_init(Vec3d(0, 0, 0), "measured_force", "Force measured at the tool (N), in the world of Assist (orientation of base_orientation)"))
     , p_measuredTorque(_init(Vec3d(0, 0, 0), "measured_torque", "Torque measured at the tool (N.m), in the world of Assist"))
     , p_zeroForceOnFollow(_init(true, "zero_force_on_follow", "Zero the force sensor when the following starts"))
@@ -113,18 +65,13 @@ public:
     {
         addInputModification({&l_target});
         initPanels();
-        for (auto * p : {&p_active}) p->add_callback(std::bind(&UrRobot::configChanged, this));
-        p_robotIp.add_callback(std::bind(&UrRobot::configChanged, this));
-        p_scriptFile.add_callback(std::bind(&UrRobot::configChanged, this));
-        p_programFile.add_callback(std::bind(&UrRobot::configChanged, this));
         p_follow.add_callback(std::bind(&UrRobot::followChanged, this));
-        p_continuous.add_callback(std::bind(&UrRobot::streamSettingsChanged, this));
-        p_streamSpeed.add_callback(std::bind(&UrRobot::streamSettingsChanged, this));
-        p_streamAcceleration.add_callback(std::bind(&UrRobot::streamSettingsChanged, this));
-        p_streamRotSpeed.add_callback(std::bind(&UrRobot::streamSettingsChanged, this));
-        p_relative.add_callback(std::bind(&UrRobot::streamSettingsChanged, this));
-        p_positionOnly.add_callback(std::bind(&UrRobot::streamSettingsChanged, this));
-        p_jointLimitRatio.add_callback(std::bind(&UrRobot::streamSettingsChanged, this));
+        for (auto * p : {&m_active}) p->onChange = std::bind(&UrRobot::configChanged, this);
+        m_robotIp.onChange = std::bind(&UrRobot::configChanged, this);
+        m_scriptFile.onChange = std::bind(&UrRobot::configChanged, this);
+        m_programFile.onChange = std::bind(&UrRobot::configChanged, this);
+        for (auto * p : {&m_continuous, &m_relative, &m_positionOnly}) p->onChange = std::bind(&UrRobot::streamSettingsChanged, this);
+        for (auto * p : {&m_streamSpeed, &m_streamAcceleration, &m_streamRotSpeed, &m_jointLimitRatio}) p->onChange = std::bind(&UrRobot::streamSettingsChanged, this);
     }
 
     ~UrRobot() override {
@@ -166,6 +113,26 @@ private:
     models::UR3E_ICube_RobotModel m_model;
     std::atomic<bool> m_follow{false};   // last value of follow: only a change acts, a scene saved with true does not start
 
+    // ---------------- settings, changed on the tabs (no pin, not saved in the scene)
+    Setting<bool> m_active{false};
+    Setting<std::string> m_robotIp{std::string("10.0.10.101")};
+    Setting<std::string> m_scriptFile{std::string(UR_CLIENT_LIBRARY_SCRIPT)};
+    Setting<std::string> m_programFile{std::string("external_control.urp")};
+    Setting<bool> m_continuous{false};
+    Setting<bool> m_linear{false};
+    Setting<double> m_jointSpeed{0.2};
+    Setting<double> m_jointAcceleration{0.5};
+    Setting<double> m_toolSpeed{20.0};
+    Setting<double> m_toolAcceleration{100.0};
+    Setting<double> m_streamSpeed{30.0};
+    Setting<double> m_streamAcceleration{200.0};
+    Setting<double> m_streamRotSpeed{20.0};
+    Setting<double> m_startTolerance{5.0};
+    Setting<double> m_startRotTolerance{5.0};
+    Setting<bool> m_relative{true};
+    Setting<bool> m_positionOnly{true};
+    Setting<double> m_jointLimitRatio{0.5};
+
     // tabs of the inspector
     std::shared_ptr<UrRobotShared> m_shared;
     std::shared_ptr<UrMotionShared> m_motionShared;
@@ -177,22 +144,22 @@ private:
 
     void initPanels() {
         m_shared->alive = true;
-        m_shared->active = &p_active;
+        m_shared->active = &m_active;
 
         UrMotionShared & s = *m_motionShared;
         s.alive = true;
-        s.active = &p_active; s.robotIp = &p_robotIp; s.scriptFile = &p_scriptFile;
-        s.continuous = &p_continuous; s.linear = &p_linear;
-        s.jointSpeed = &p_jointSpeed; s.jointAcceleration = &p_jointAcceleration;
-        s.toolSpeed = &p_toolSpeed; s.toolAcceleration = &p_toolAcceleration;
-        s.streamSpeed = &p_streamSpeed; s.streamAcceleration = &p_streamAcceleration; s.streamRotSpeed = &p_streamRotSpeed;
-        s.startTolerance = &p_startTolerance; s.startRotTolerance = &p_startRotTolerance;
-        s.relative = &p_relative; s.positionOnly = &p_positionOnly;
-        s.jointLimitRatio = &p_jointLimitRatio; s.maxJointLimitRatio = MAX_JOINT_LIMIT_RATIO;
+        s.active = &m_active; s.robotIp = &m_robotIp; s.scriptFile = &m_scriptFile;
+        s.continuous = &m_continuous; s.linear = &m_linear;
+        s.jointSpeed = &m_jointSpeed; s.jointAcceleration = &m_jointAcceleration;
+        s.toolSpeed = &m_toolSpeed; s.toolAcceleration = &m_toolAcceleration;
+        s.streamSpeed = &m_streamSpeed; s.streamAcceleration = &m_streamAcceleration; s.streamRotSpeed = &m_streamRotSpeed;
+        s.startTolerance = &m_startTolerance; s.startRotTolerance = &m_startRotTolerance;
+        s.relative = &m_relative; s.positionOnly = &m_positionOnly;
+        s.jointLimitRatio = &m_jointLimitRatio; s.maxJointLimitRatio = MAX_JOINT_LIMIT_RATIO;
         s.warning = [this]() { return m_controller.warning(); };
         s.follow = &p_follow;
         s.targetPose = &l_target;
-        s.ready = [this]() { refreshState(); return m_controller.ready(); };
+        s.ready = [this]() { return m_controller.ready(); };
         s.moving = [this]() { return m_controller.moving(); };
         s.following = [this]() { return m_controller.following(); };
         s.lastSucceeded = [this]() { return m_controller.lastSucceeded(); };
@@ -203,16 +170,6 @@ private:
         s.stop = [this]() { m_controller.stopMotion(); };
         s.zeroForceOnFollow = &p_zeroForceOnFollow;
         s.zeroForce = [this]() { m_controller.requestZeroForce(); };
-    }
-
-    // copies the state of the threads into the hidden parameters (main thread)
-    void refreshState() {
-        auto set = [](Params<bool> & p, bool v) { if (p.getValue() != v) p.setValue(v); };
-        set(p_connected, m_controller.receiving());
-        set(p_ready, m_controller.ready());
-        set(p_moving, m_controller.moving());
-        set(p_following, m_controller.following());
-        set(p_lastSucceeded, m_controller.lastSucceeded());
     }
 
     // frame of end_effector (base_position, base_orientation, tool_orientation, scale) -> robot base frame
@@ -229,10 +186,10 @@ private:
 
     void configChanged() {
         UrController::Config config;
-        config.active = p_active.getValue();
-        config.ip = p_robotIp.getValue();
-        config.script = p_scriptFile.getValue();
-        const std::string program = p_programFile.getValue();
+        config.active = m_active.getValue();
+        config.ip = m_robotIp.getValue();
+        config.script = m_scriptFile.getValue();
+        const std::string program = m_programFile.getValue();
         m_shared->updateStatus([&](UrRobotShared::Status & s) {
             if (s.robotIp != config.ip) s.reachable = false;
             s.blockActive = config.active;
@@ -245,13 +202,13 @@ private:
 
     void streamSettingsChanged() {
         UrController::StreamSettings settings;
-        settings.continuous = p_continuous.getValue();
-        settings.speed = std::clamp(p_streamSpeed.getValue(), 0.0, MAX_TOOL_SPEED);
-        settings.acceleration = std::clamp(p_streamAcceleration.getValue(), 0.0, MAX_TOOL_ACCELERATION);
-        settings.rotSpeed = std::clamp(p_streamRotSpeed.getValue(), 0.0, MAX_ROT_SPEED);
-        settings.relative = p_relative.getValue();
-        settings.positionOnly = p_positionOnly.getValue();
-        settings.jointLimitRatio = std::clamp(p_jointLimitRatio.getValue(), 0.01, MAX_JOINT_LIMIT_RATIO);
+        settings.continuous = m_continuous.getValue();
+        settings.speed = std::clamp(m_streamSpeed.getValue(), 0.0, MAX_TOOL_SPEED);
+        settings.acceleration = std::clamp(m_streamAcceleration.getValue(), 0.0, MAX_TOOL_ACCELERATION);
+        settings.rotSpeed = std::clamp(m_streamRotSpeed.getValue(), 0.0, MAX_ROT_SPEED);
+        settings.relative = m_relative.getValue();
+        settings.positionOnly = m_positionOnly.getValue();
+        settings.jointLimitRatio = std::clamp(m_jointLimitRatio.getValue(), 0.01, MAX_JOINT_LIMIT_RATIO);
         m_controller.setStreamSettings(settings);
     }
 
@@ -271,19 +228,19 @@ private:
         }
         const Pose target = toRobotFrame(l_target.getValue());
 
-        if (p_continuous.getValue()) {
+        if (m_continuous.getValue()) {
             startFollowing();
             return;
         } else {
             UrController::Motion motion;
-            motion.linear = p_linear.getValue();
+            motion.linear = m_linear.getValue();
             motion.target = target;
             if (motion.linear) {
-                motion.speed = std::clamp(p_toolSpeed.getValue(), 0.0, MAX_TOOL_SPEED) * 0.001;
-                motion.acceleration = std::clamp(p_toolAcceleration.getValue(), 0.0, MAX_TOOL_ACCELERATION) * 0.001;
+                motion.speed = std::clamp(m_toolSpeed.getValue(), 0.0, MAX_TOOL_SPEED) * 0.001;
+                motion.acceleration = std::clamp(m_toolAcceleration.getValue(), 0.0, MAX_TOOL_ACCELERATION) * 0.001;
             } else {
-                motion.speed = std::clamp(p_jointSpeed.getValue(), 0.0, MAX_JOINT_SPEED);
-                motion.acceleration = std::max(p_jointAcceleration.getValue(), 0.0);
+                motion.speed = std::clamp(m_jointSpeed.getValue(), 0.0, MAX_JOINT_SPEED);
+                motion.acceleration = std::max(m_jointAcceleration.getValue(), 0.0);
             }
             if (motion.speed <= 0.0 || motion.acceleration <= 0.0) {
                 std::cerr << "[UrRobot] Motion refused: speed and acceleration must be positive" << std::endl;
@@ -322,8 +279,8 @@ private:
             return;
         }
         m_controller.requestFollowing(toRobotFrame(l_target.getValue()),
-                                      std::clamp(p_startTolerance.getValue(), 0.0, MAX_START_TOLERANCE),
-                                      std::clamp(p_startRotTolerance.getValue(), 0.0, MAX_START_ROT_TOLERANCE),
+                                      std::clamp(m_startTolerance.getValue(), 0.0, MAX_START_TOLERANCE),
+                                      std::clamp(m_startRotTolerance.getValue(), 0.0, MAX_START_ROT_TOLERANCE),
                                       p_zeroForceOnFollow.getValue());
     }
 

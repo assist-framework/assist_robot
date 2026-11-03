@@ -11,10 +11,26 @@
 #include <deque>
 #include <iostream>
 #include <memory>
+#include <functional>
 #include <mutex>
 #include <string>
 
 namespace assist::robot::ur {
+
+/*!
+* \brief Setting of a UrRobot, changed on its tabs: not a parameter of the block (no pin, not saved in the scene)
+*/
+template<class T>
+struct Setting {
+    T value;
+    std::function<void()> onChange = nullptr;
+
+    const T & getValue() const { return value; }
+    void setValue(const T & v) {
+        value = v;
+        if (onChange) onChange();
+    }
+};
 
 /*!
 * \brief State of the robot read on the dashboard server, and commands waiting to be sent
@@ -64,7 +80,7 @@ public:
 
     // main thread only, valid while alive (cleared by the destructor of UrRobot)
     bool alive = false;
-    core::Params<bool> * active = nullptr;
+    Setting<bool> * active = nullptr;
 
     Status status() const {
         std::lock_guard<std::mutex> lock(m_mutex);

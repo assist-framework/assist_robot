@@ -25,7 +25,6 @@ public:
         bool active = shared.active->getValue();
         if (ImGui::Checkbox("Active", &active)) {
             shared.active->setValue(active);
-            visual::notify_user_data_edit(shared.active);
         }
         ImGui::SetItemTooltip("Connects to the robot (reading and commands of this panel). Never moves the robot.");
         ImGui::SameLine(0, 20);
@@ -35,7 +34,7 @@ public:
             ImGui::Text("Measures (RTDE)  :");
             ImGui::SameLine();
             ImGui::TextColored(rtde ? GREEN : RED, rtde ? "RECEIVING" : "NO DATA");
-            if (!rtde) ImGui::SetItemTooltip("Check the network, or connect a RTScheduler to the signal input of UrRobot");
+            if (!rtde) ImGui::SetItemTooltip("Check the network");
             ImGui::Text("Dashboard        :");
             ImGui::SameLine();
             ImGui::TextColored(s.reachable ? GREEN : RED, s.reachable ? "CONNECTED" : "UNREACHABLE");

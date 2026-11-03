@@ -3,6 +3,7 @@
 #include <assist/core/model/links/Params.h>
 #include <assist/core/model/links/DataLinks.h>
 #include <assist/core/type/RigidTypes.h>
+#include <assist/robot/ur/UrRobotShared.h>
 
 #include <functional>
 #include <string>
@@ -17,24 +18,24 @@ namespace assist::robot::ur {
 struct UrMotionShared {
     bool alive = false;
 
-    core::Params<bool> * active = nullptr;
-    core::Params<std::string> * robotIp = nullptr;
-    core::Params<std::string> * scriptFile = nullptr;
-    core::Params<bool> * continuous = nullptr;
-    core::Params<bool> * linear = nullptr;
-    core::Params<double> * jointSpeed = nullptr;
-    core::Params<double> * jointAcceleration = nullptr;
-    core::Params<double> * toolSpeed = nullptr;
-    core::Params<double> * toolAcceleration = nullptr;
-    core::Params<double> * streamSpeed = nullptr;
-    core::Params<double> * streamAcceleration = nullptr;
-    core::Params<double> * startTolerance = nullptr;
-    core::Params<double> * streamRotSpeed = nullptr;
-    core::Params<double> * startRotTolerance = nullptr;
-    core::Params<bool> * relative = nullptr;
-    core::Params<bool> * positionOnly = nullptr;
+    Setting<bool> * active = nullptr;
+    Setting<std::string> * robotIp = nullptr;
+    Setting<std::string> * scriptFile = nullptr;
+    Setting<bool> * continuous = nullptr;
+    Setting<bool> * linear = nullptr;
+    Setting<double> * jointSpeed = nullptr;
+    Setting<double> * jointAcceleration = nullptr;
+    Setting<double> * toolSpeed = nullptr;
+    Setting<double> * toolAcceleration = nullptr;
+    Setting<double> * streamSpeed = nullptr;
+    Setting<double> * streamAcceleration = nullptr;
+    Setting<double> * startTolerance = nullptr;
+    Setting<double> * streamRotSpeed = nullptr;
+    Setting<double> * startRotTolerance = nullptr;
+    Setting<bool> * relative = nullptr;
+    Setting<bool> * positionOnly = nullptr;
     core::Params<bool> * follow = nullptr;
-    core::Params<double> * jointLimitRatio = nullptr;
+    Setting<double> * jointLimitRatio = nullptr;
     double maxJointLimitRatio = 0.9;
     std::function<std::string()> warning;                  // message about the following (empty if none)
 

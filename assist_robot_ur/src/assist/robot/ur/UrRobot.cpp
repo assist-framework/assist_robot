@@ -16,8 +16,8 @@ Universal Robots arm driven from Assist (ur_client_library), without ROS: own th
 - `follow` (parameter): false -> true = start the continuous following, true -> false = stop it. Only a change acts:
   a scene saved with true does not start by itself. Can be linked to a button of the stylus: `follow="~Touch.button2"`.
 
-**Usage** (all the settings are hidden parameters, set on the tabs **Robot** and **Motion** of the inspector, shown
-when the block is selected; plugin assist_robot_ur_imgui)
+**Usage** (the settings are only on the tabs **Robot** and **Motion** of the inspector, shown when the block is
+selected; plugin assist_robot_ur_imgui. They are not saved in the scene: the robot is never taken at the loading)
 1. Robot tab: check Active (the ROS driver must not run: same ports), power on, then Play (Remote Control mode)
    or start the External Control program on the teach pendant.
 2. Motion tab: point to point (moveJ with the IK of the robot, or moveL) with Go, or continuous following of
@@ -30,7 +30,7 @@ when the block is selected; plugin assist_robot_ur_imgui)
   each joint (fraction `joint_limit_ratio` of the joint limits read on the robot). If the target is out of reach
   (joint limit, singularity, change of configuration), the robot follows as close as possible. Without command for 36 ms,
   the robot program stops. A TCP offset set on the teach pendant is not supported (following refused).
-- Setting `active` to false cancels the motion and releases the robot.
+- Unchecking Active cancels the motion and releases the robot.
 )md");
 
 }

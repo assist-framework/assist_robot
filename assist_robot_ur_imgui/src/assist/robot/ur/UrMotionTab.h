@@ -186,6 +186,9 @@ private:
         visual::notify_user_data_edit(p);
     }
 
+    template<class T>
+    static void set(Setting<T> * p, const T & v) { p->setValue(v); }
+
     static void badge(const char * label, const ImVec4 & color) {
         ImGui::PushStyleColor(ImGuiCol_Button, color);
         ImGui::PushStyleColor(ImGuiCol_ButtonHovered, color);
@@ -201,8 +204,8 @@ private:
         ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(c.x * 0.5f, c.y * 0.5f, c.z * 0.5f, 1.0f));
     }
 
-    // slider on a parameter, with the value in a second unit (factor > 0) displayed next to it
-    static void slider(const char * label, core::Params<double> * p, double min, double max, const char * format,
+    // slider on a setting, with the value in a second unit (factor > 0) displayed next to it
+    static void slider(const char * label, Setting<double> * p, double min, double max, const char * format,
                        double factor, const char * unit, const char * help) {
         double v = p->getValue();
         ImGui::SetNextItemWidth(220);
@@ -215,7 +218,7 @@ private:
         }
     }
 
-    static void text(core::Params<std::string> * p, std::vector<char> & buffer, const char * label, const char * help) {
+    static void text(Setting<std::string> * p, std::vector<char> & buffer, const char * label, const char * help) {
         if (buffer.empty() || !ImGui::IsAnyItemActive()) {
             buffer.assign(p->getValue().begin(), p->getValue().end());
             buffer.resize(p->getValue().size() + 256, '\0');
