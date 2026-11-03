@@ -1,24 +1,21 @@
 #pragma once
 
-#include <assist/haptics/Haptic.h>
+#include <assist/haptics/AsyncControl.h>
 #include <assist/core/model/tasks/TaskInputs.h>
 #include <assist/core/type/Vec.h>
 #include <assist/core/type/RigidTypes.h>
-#include <assist/robot/ToolBox.h>
 #include <assist/robot/ur/UrRobotShared.h>
 #include <assist/robot/ur/UrMotionShared.h>
+#include <assist/robot/ur/UrKinematics.h>
+#include <assist/robot/ur/UrDashboard.h>
 #include <assist/robot/models/UR3E_ICube_Robot.h>
 #include <assist/robot/Robot.h>
 
-#include <Eigen/Dense>
-
 #include <ur_client_library/ur/ur_driver.h>
 #include <ur_client_library/ur/instruction_executor.h>
-#include <ur_client_library/ur/dashboard_client.h>
 #include <ur_client_library/rtde/data_package.h>
 
 #include <algorithm>
-#include <array>
 #include <atomic>
 #include <chrono>
 #include <cmath>
@@ -28,7 +25,6 @@
 #include <mutex>
 #include <string>
 #include <thread>
-#include <vector>
 
 // URScript installed with ur_client_library, found by CMake
 #ifndef UR_CLIENT_LIBRARY_SCRIPT
@@ -39,34 +35,10 @@ namespace assist::robot::ur {
 
 /*!
 * \class UrRobot
-* \brief Universal Robots arm driven from Assist (ur_client_library), with the API of the haptic devices (Haptic)
-*
-* Like Touch, the block has its own thread, paced by the device: the robot controller sends a RTDE package every
-* 2 ms, the thread reads it, updates `end_effector` and `joints`, sends the command if needed and emits `step`.
-* The `sync` input (HapticControl, for instance from a ButtonControl fed by a button of the stylus) starts the
-* continuous following on resume and stops it on pause. The thread keeps publishing `end_effector` and `joints`.
-*
-* - `end_effector` (out): pose of the tool, in the frame defined by base_position, base_orientation,
-*   tool_orientation and scale (world of Assist in cm; scale = 1, the default: real size).
-* - `target` (in): pose of the tool to reach, in the same frame.
-*     - point to point (`continuous` = false): one motion per Go (Motion tab): moveJ (robot IK) or moveL (straight line);
-*     - continuous following (`continuous` = true): the robot follows `target` (pose mode, robot IK), with a
-*       trapezoidal profile limited in speed and acceleration. The joints are computed in Assist by an IK on the
-*       calibrated model, started from the previous joints (no jump of configuration), then sent in servoj with the
-*       speed and acceleration of each joint limited to a fraction of the limits of the robot (`joint_limit_ratio`).
-*       If the target cannot be reached, the robot stays where it is. Started and stopped by the Motion tab or by `sync`
-*       (resume: start, pause: stop). `relative` (default): at the start, the target is re-aligned on the
-*       tool, the robot then follows the displacements of the target, without jump. `position_only` (default):
-*       the orientation of the tool is kept.
-* - `joints` (out, Haptic): joint positions (rad, base -> wrist 3).
-* - tabs Robot and Motion of the inspector (plugin assist_robot_ur_imgui), shown when the block is selected: robot
-*   (connection, measures, control mode, power, program) and motions (mode, speeds, target, go / stop). All the
-*   other settings and states are hidden parameters.
-*
-* `active` takes the control of the robot: ports 50001 to 50004 are opened for the External Control program (the ROS
-* driver must not run). The program is started from the Robot tab (Remote Control mode) or the teach pendant.
+* \brief Universal Robots arm driven from Assist (ur_client_library), driven by `target` and `sync`.
+* Documentation of the block: UrRobot.cpp.
 */
-class UrRobot : public haptics::Haptic
+class UrRobot : public core::TaskInput_OnSignal<haptics::HapticControl>
               , public core::TaskInput_OnModification
               , public core::TaskInput_OnTaskValidation
               , public Robot {
@@ -78,15 +50,10 @@ public:
     static constexpr double MAX_ROT_SPEED = 90.0;           // deg/s (following)
     static constexpr double MAX_START_TOLERANCE = 20.0;     // mm
     static constexpr double MAX_START_ROT_TOLERANCE = 10.0; // deg
-    static constexpr double PERIOD = 0.002;                 // s, RTDE period of the e-Series
-    static constexpr unsigned STREAM_TIMEOUT_MS = 20;       // the robot program stops without command for this duration
-    static constexpr double POWER_ON_TIMEOUT = 20.0;        // s
-    static constexpr int DASHBOARD_PERIOD_MS = 1000;
+    static constexpr unsigned STREAM_TIMEOUT_MS = 36;       // the robot program stops without command for this duration: 20 ms + one frame at 60 Hz
     static constexpr double MAX_JOINT_LIMIT_RATIO = 0.9;    // fraction of the joint limits of the robot
-    static constexpr double MAX_IK_STEP = 0.05;             // rad: change of the IK joints in one cycle, at most
-    static constexpr double LIMIT_MARGIN = 0.05;            // rad: the IK stays this far from the joint limits
 
-    // ---------------- pins (besides sync, step, force and end_effector from Haptic)
+    // ---------------- pins (besides sync, and end_effector from Robot)
     DataLinkIn<Rigid> l_target;
 
     // ---------------- configuration (hidden parameters, set on the tabs)
@@ -122,7 +89,7 @@ public:
     Params<bool> p_zeroForceOnFollow;
 
     UrRobot()
-    : haptics::Haptic(false)
+    : core::TaskInput_OnSignal<haptics::HapticControl>("sync", "Resume: start the continuous following, pause: stop it")
     , l_target(_init("target", "Pose of the tool to reach, in the frame of end_effector"))
     , p_active(_init(false, "active", "Take the control of the robot (ports for the External Control program)"))
     , p_robotIp(_init(std::string("10.0.10.101"), "robot_ip", "IP address of the robot controller"))
@@ -153,7 +120,6 @@ public:
     , m_shared(std::make_shared<UrRobotShared>())
     , m_motionShared(std::make_shared<UrMotionShared>())
     {
-        m_pause_granted = true;   // the thread touches Assist data only in short sections (see writeData)
         addInputModification({&l_target});
         initPanels();
         for (auto * p : {&p_active}) p->add_callback(std::bind(&UrRobot::configChanged, this));
@@ -176,15 +142,12 @@ public:
             std::lock_guard<std::mutex> lock(m_mutex);
             m_stop = true;
         }
-        {
-            std::lock_guard<std::mutex> lock(m_shared->mutex());
-            m_dashboardStop = true;
-        }
+        m_dashboard.requestStop();
         cancelRunningMotion();
         m_wakeup.notify_all();
         m_shared->notify();
         if (m_thread.joinable()) m_thread.join();
-        if (m_dashboardThread.joinable()) m_dashboardThread.join();
+        m_dashboard.join();
         m_shared->updateStatus([](UrRobotShared::Status & s) { s.blockActive = false; s.reachable = false; });
     }
 
@@ -205,7 +168,7 @@ protected:
         configChanged();
         streamSettingsChanged();
         if (!m_thread.joinable()) m_thread = std::thread(&UrRobot::run, this);
-        if (!m_dashboardThread.joinable()) m_dashboardThread = std::thread(&UrRobot::runDashboard, this);
+        m_dashboard.start();
     }
 
     // sync: resume = start the continuous following (re-aligned on the tool), pause = stop it. Received in the thread
@@ -235,12 +198,6 @@ protected:
 
 private:
     models::UR3E_ICube_RobotModel m_model;
-    // pose of the tool in the robot base frame, mm
-    struct Pose {
-        Vec3d position;
-        Quat orientation;
-    };
-
     struct Config {
         bool active = false;
         std::string ip;
@@ -288,8 +245,7 @@ private:
     // tabs of the inspector
     std::shared_ptr<UrRobotShared> m_shared;
     std::shared_ptr<UrMotionShared> m_motionShared;
-    std::thread m_dashboardThread;
-    bool m_dashboardStop = false;     // read under the mutex of m_shared
+    UrDashboard m_dashboard{m_shared};
 
     // ================================================================ main thread
 
@@ -333,12 +289,12 @@ private:
         set(p_lastSucceeded, m_lastSucceeded);
     }
 
-    // frame of end_effector (Haptic: base_position, base_orientation, tool_orientation, scale) -> robot base frame
+    // frame of end_effector (base_position, base_orientation, tool_orientation, scale) -> robot base frame
     Pose toRobotFrame(const Rigid & world) const {
         const double scale = get_world_scale();
         const Quat base = get_world_base_orientation();
         Pose p;
-        // inverse of Haptic::set_local_end_effector: world = base_position + base * (scale * p)
+        // inverse of EndEffectorProvider::set_local_end_effector: world = base_position + base * (scale * p)
         p.position = base.inverseRotate(world.getCenter() - get_world_base_position()) / scale;
         p.orientation = base.inverse() * world.getOrientation() * get_world_tool_orientation().inverse();
         p.orientation.normalize();
@@ -488,178 +444,17 @@ private:
 
     // ================================================================ robot thread
 
-    // writes the Assist data, only if the main thread did not ask for a pause (Haptic API)
+    // writes the Assist data
     void writeData(const urcl::vector6d_t & q, const Pose & tcp, const urcl::vector6d_t & wrench) {
-        m_pause_granted = false;
-        if (!m_pause_required) {
-            auto & joints = d_joints.beginEdit();
-            joints.assign(q.begin(), q.end());
-            d_joints.endEdit();
-            set_local_end_effector(tcp.position, tcp.orientation);
-            // force sensor (robot base frame) -> world of Assist: rotation only, the units stay N and N.m
-            const Quatd base = get_world_base_orientation();
-            p_measuredForce.setValue(base.rotate(Vec3d(wrench[0], wrench[1], wrench[2])));
-            p_measuredTorque.setValue(base.rotate(Vec3d(wrench[3], wrench[4], wrench[5])));
-            m_pause_granted = true;
-            m_pause_granted.notify_all();
-            // ev_step.notify_event(get_dt());
-            return;
-        }
-        m_pause_granted = true;
-        m_pause_granted.notify_all();
+        auto & joints = d_joints.beginEdit();
+        joints.assign(q.begin(), q.end());
+        d_joints.endEdit();
+        set_local_end_effector(tcp.position, tcp.orientation);
+        // force sensor (robot base frame) -> world of Assist: rotation only, the units stay N and N.m
+        const Quatd base = get_world_base_orientation();
+        p_measuredForce.setValue(base.rotate(Vec3d(wrench[0], wrench[1], wrench[2])));
+        p_measuredTorque.setValue(base.rotate(Vec3d(wrench[3], wrench[4], wrench[5])));
     }
-
-    // target of the following, from the target received: re-alignment at the start, orientation kept if needed
-    struct Offset {
-        bool relative = true, positionOnly = true;
-        Vec3d position;     // tool - target at the start (robot frame)
-        Quat orientation;   // target^-1 * tool at the start: rotations of the target applied to the tool
-        Quat start;         // orientation of the tool at the start
-
-        Pose apply(const Pose & target) const {
-            Pose p;
-            p.position = relative ? target.position + position : target.position;
-            if (positionOnly) p.orientation = start;
-            else p.orientation = relative ? target.orientation * orientation : target.orientation;
-            p.orientation.normalize();
-            return p;
-        }
-    };
-
-    using Joints = std::array<double, 6>;
-
-    // limits of the joints, read on the robot (primary interface, configuration data)
-    struct JointLimits {
-        Joints speed{M_PI, M_PI, M_PI, 2 * M_PI, 2 * M_PI, 2 * M_PI};   // rad/s (UR3e, until read on the robot)
-        Joints acceleration{15, 15, 15, 15, 15, 15};                     // rad/s2
-        Joints minPosition{-2 * M_PI, -2 * M_PI, -2 * M_PI, -2 * M_PI, -2 * M_PI, -2 * M_PI};
-        Joints maxPosition{2 * M_PI, 2 * M_PI, 2 * M_PI, 2 * M_PI, 2 * M_PI, 2 * M_PI};
-    };
-
-    // inverse kinematics on the calibrated model (damped least squares), started from the previous joints: it stays
-    // on the same configuration of the arm
-    struct Ik {
-        models::UR3E_ICube_RobotModel model;
-        static constexpr double ROT_WEIGHT = 100.0;   // mm per rad, to mix position and orientation errors
-        static constexpr double DAMPING = 1.0;        // mm, damping of the least squares near singularities
-
-        Pose forward(const Joints & q) const {
-            Rigid T(Vec3d(0, 0, 0), Quat(0, 0, 0, 1));
-            for (unsigned i = 0; i < 6; i++) T *= model.getLinkTransformation(i, q[i]);
-            return Pose{T.getCenter(), T.getOrientation()};
-        }
-
-        // returns the remaining position (mm) and orientation (rad) errors. The joints are kept inside
-        // [min + margin, max - margin]: a joint on its limit stays there, the others still reduce the error
-        std::pair<double, double> solve(const Pose & target, Joints & q, const Joints & qMin, const Joints & qMax) const {
-            double errPos = 0.0, errRot = 0.0;
-            for (unsigned iteration = 0; iteration < 10; iteration++) {
-                // frames of the joints: joint i turns around the z axis of the frame before link i
-                Vec3d axis[6], origin[6];
-                Rigid T(Vec3d(0, 0, 0), Quat(0, 0, 0, 1));
-                for (unsigned i = 0; i < 6; i++) {
-                    axis[i] = T.getOrientation().rotate(Vec3d(0, 0, 1));
-                    origin[i] = T.getCenter();
-                    T *= model.getLinkTransformation(i, q[i]);
-                }
-                const Vec3d dp = target.position - T.getCenter();
-                Quat d = target.orientation * T.getOrientation().inverse();
-                d.normalize();
-                const Vec3d dr = d.quatToRotationVector();
-                errPos = dp.norm();
-                errRot = dr.norm();
-                if (errPos < 0.005 && errRot < 1e-5) break;
-
-                Eigen::Matrix<double, 6, 6> J;
-                Eigen::Matrix<double, 6, 1> e;
-                for (unsigned i = 0; i < 6; i++) {
-                    const Vec3d v = cross(axis[i], T.getCenter() - origin[i]);
-                    for (unsigned k = 0; k < 3; k++) {
-                        J(k, i) = v[k];
-                        J(3 + k, i) = ROT_WEIGHT * axis[i][k];
-                    }
-                }
-                for (unsigned k = 0; k < 3; k++) {
-                    e(k) = dp[k];
-                    e(3 + k) = ROT_WEIGHT * dr[k];
-                }
-                const Eigen::Matrix<double, 6, 6> A = J * J.transpose() + DAMPING * DAMPING * Eigen::Matrix<double, 6, 6>::Identity();
-                const Eigen::Matrix<double, 6, 1> dq = J.transpose() * A.ldlt().solve(e);
-                for (unsigned i = 0; i < 6; i++) q[i] = std::clamp(q[i] + dq(i), qMin[i], qMax[i]);
-            }
-            return {errPos, errRot};
-        }
-    };
-
-    // joint command following the IK joints: trapezoidal profile on each joint, limited in speed and acceleration
-    struct JointFollower {
-        Joints command{}, speed{};
-
-        void step(const Joints & target, const JointLimits & limits, double ratio) {
-            for (unsigned i = 0; i < 6; i++) {
-                const double vmax = ratio * limits.speed[i], dv = ratio * limits.acceleration[i] * PERIOD;
-                const double error = target[i] - command[i];
-                const double braking = dv * (std::sqrt(0.25 + 2.0 * std::abs(error) / (dv * PERIOD)) - 0.5);
-                const double wanted = std::copysign(std::min(vmax, braking), error);
-                speed[i] += std::clamp(wanted - speed[i], -dv, dv);
-                const double step = speed[i] * PERIOD;
-                if (std::abs(step) >= std::abs(error)) {
-                    command[i] = target[i];
-                    speed[i] = 0.0;
-                } else {
-                    command[i] += step;
-                }
-            }
-        }
-    };
-
-    // one cycle of the continuous following: trapezoidal profile on each axis, rotation limited in speed
-    struct Follower {
-        Pose command;
-        Vec3d speed;
-        double rotSpeed = 0.0;
-
-        void step(const Pose & target, double maxSpeed, double maxAcceleration, double maxRotSpeed) {
-            const double dv = maxAcceleration * PERIOD;
-            for (unsigned i = 0; i < 3; i++) {
-                const double error = target.position[i] - command.position[i];
-                // fastest speed from which the axis can still stop on the target, braking by dv at each cycle
-                const double braking = dv * (std::sqrt(0.25 + 2.0 * std::abs(error) / (dv * PERIOD)) - 0.5);
-                const double wanted = std::copysign(std::min(maxSpeed, braking), error);
-                speed[i] += std::clamp(wanted - speed[i], -dv, dv);
-                const double s = speed[i] * PERIOD;
-                if (std::abs(s) >= std::abs(error)) {
-                    command.position[i] = target.position[i];
-                    speed[i] = 0.0;
-                } else {
-                    command.position[i] += s;
-                }
-            }
-
-            // rotation: same profile on the angle between the command and the target (acceleration: 2 x max speed)
-            Quat diff = target.orientation * command.orientation.inverse();
-            diff.normalize();
-            Vec3d axisAngle = diff.quatToRotationVector();
-            const double angle = axisAngle.norm();
-            const double maxW = maxRotSpeed * M_PI / 180.0, dw = 2.0 * maxW * PERIOD;
-            if (angle < 1e-9) {
-                command.orientation = target.orientation;
-                rotSpeed = 0.0;
-                return;
-            }
-            const double braking = dw * (std::sqrt(0.25 + 2.0 * angle / (dw * PERIOD)) - 0.5);
-            rotSpeed += std::clamp(std::min(maxW, braking) - rotSpeed, -dw, dw);
-            const double a = rotSpeed * PERIOD;
-            if (a >= angle) {
-                command.orientation = target.orientation;
-                rotSpeed = 0.0;
-            } else {
-                const Vec3d r = axisAngle * (a / angle);
-                command.orientation = Quat::createFromRotationVector(r[0], r[1], r[2]) * command.orientation;
-                command.orientation.normalize();
-            }
-        }
-    };
 
     // motion thread: executes the blocking point to point motions
     void runMotions(std::shared_ptr<urcl::InstructionExecutor> executor) {
@@ -690,408 +485,301 @@ private:
         }
     }
 
+    // state of the robot thread (used only by this thread)
+    Ik m_ik{m_model};
+    std::shared_ptr<urcl::UrDriver> m_driver;
+    std::unique_ptr<urcl::rtde_interface::DataPackage> m_package;
+    Config m_threadConfig;
+    Follower m_follower;
+    JointFollower m_jointFollower;
+    Joints m_ikJoints{};
+    JointLimits m_limits;
+    bool m_limitsRead = false;
+    bool m_unreachable = false;
+    Offset m_offset;
+    bool m_isFollowing = false;
+
+    // requests of the main thread, read once per cycle
+    struct Requests {
+        bool followRequested = false;
+        double startTolerance = 0.0, startRotTolerance = 0.0;
+        Pose target;
+        bool hasTarget = false;
+    };
+
+    // measures of one package from the robot
+    struct Measures {
+        urcl::vector6d_t q{}, tcp{}, force{};
+        Pose current;
+    };
+
     // robot thread: connection, then one cycle per RTDE package (2 ms)
     void run() {
-        std::shared_ptr<urcl::UrDriver> driver;
-        std::unique_ptr<urcl::rtde_interface::DataPackage> package;
-        Config config;
-        Follower follower;
-        Ik ik;
-        JointFollower jointFollower;
-        Joints ikJoints{};
-        JointLimits limits;
-        bool limitsRead = false;
-        bool unreachable = false;
-        Offset offset;
-        bool following = false;
-
-        auto stopFollowing = [&]() {
-            if (following && driver)
-                driver->writeJointCommand(urcl::vector6d_t{}, urcl::comm::ControlMode::MODE_IDLE, urcl::RobotReceiveTimeout::off());
-            if (following) std::cout << "[UrRobot] Following stopped" << std::endl;
-            following = false;
-            m_following = false;
-        };
-
-        auto disconnect = [&]() {
-            stopFollowing();
-            cancelRunningMotion();
-            {
-                std::lock_guard<std::mutex> lock(m_mutex);
-                m_executor.reset();
-                m_hasMotion = false;
-                m_followRequested = false;
-            }
-            m_wakeup.notify_all();
-            if (m_motionThread.joinable()) m_motionThread.join();
-            if (driver) {
-                driver->stopControl();
-                driver.reset();
-                std::cout << "[UrRobot] Control of the robot released" << std::endl;
-            }
-            package.reset();
-            m_programConnected = false;
-            m_receiving = false;
-            m_ready = false;
-            m_moving = false;
-            m_shared->updateStatus([](UrRobotShared::Status & s) { s.rtdeConnected = false; });
-        };
-
-        auto waitFor = [&](std::chrono::milliseconds duration) {
-            std::unique_lock<std::mutex> lock(m_mutex);
-            m_wakeup.wait_for(lock, duration, [this] { return m_stop || m_configChanged; });
-        };
-
         while (true) {
-            bool followRequested = false;
-            double startTolerance = 0.0, startRotTolerance = 0.0;
-            Pose target;
-            bool hasTarget = false;
-            {
-                std::unique_lock<std::mutex> lock(m_mutex);
-                if (m_stop) break;
-                if (m_configChanged) {
-                    config = m_config;
-                    lock.unlock();
-                    disconnect();
-                    lock.lock();
-                    m_configChanged = false;
-                }
-                followRequested = m_followRequested;
-                m_followRequested = false;
-                startTolerance = m_startTolerance;
-                startRotTolerance = m_startRotTolerance;
-                target = m_target;
-                hasTarget = m_hasTarget;
-            }
+            Requests r;
+            if (!readRequests(r)) break;
 
-            if (!config.active) {
+            if (!m_threadConfig.active) {
                 waitFor(std::chrono::milliseconds(100));
                 continue;
             }
+            if (!m_driver && !connectRobot()) continue;
 
-            if (!driver) {
-                try {
-                    urcl::UrDriverConfiguration driver_config;
-                    driver_config.robot_ip = config.ip;
-                    driver_config.script_file = config.script;
-                    driver_config.output_recipe = {"timestamp", "actual_q", "actual_TCP_pose", "actual_TCP_force",
-                                                   "speed_scaling", "robot_mode", "safety_mode", "runtime_state"};
-                    driver_config.input_recipe = {"speed_slider_mask", "speed_slider_fraction"};
-                    driver_config.headless_mode = false;
-                    driver_config.socket_reconnect_attempts = 1;
-                    driver_config.socket_reconnection_timeout = std::chrono::milliseconds(1000);
-                    driver_config.rtde_initialization_attempts = 1;
-                    driver_config.handle_program_state = [this](bool connected) {
-                        m_programConnected = connected;
-                        m_ready = connected;
-                        std::cout << "[UrRobot] External Control program " << (connected ? "connected" : "disconnected") << std::endl;
-                    };
-                    driver = std::make_shared<urcl::UrDriver>(driver_config);
-                    // no background read: this thread reads each package, at the pace of the robot
-                    driver->startRTDECommunication(false);
-                    try { driver->startPrimaryClientCommunication(); } catch (const std::exception &) {}
-                    limitsRead = false;
-                    package = std::make_unique<urcl::rtde_interface::DataPackage>(driver->getRTDEOutputRecipe());
-                    auto executor = std::make_shared<urcl::InstructionExecutor>(driver);
-                    {
-                        std::lock_guard<std::mutex> lock(m_mutex);
-                        m_executor = executor;
-                    }
-                    m_motionThread = std::thread(&UrRobot::runMotions, this, executor);
-                    std::cout << "[UrRobot] Connected to " << config.ip
-                              << ": start the External Control program (Play on the Robot tab, or teach pendant)" << std::endl;
-                } catch (const std::exception & e) {
-                    std::cerr << "[UrRobot] Cannot connect to " << config.ip << " (" << e.what()
-                              << "). Is the ROS driver still running? New attempt in 2 s" << std::endl;
-                    disconnect();
-                    waitFor(std::chrono::seconds(2));
-                    continue;
-                }
-            }
+            Measures m;
+            if (!readPackage(m)) continue;
+            if (!m_limitsRead) readLimits();
+            publishMeasures(m);
 
-            // ---------------- one package from the robot (blocks until the next one, 2 ms)
-            if (!driver->getDataPackageBlocking(package)) {
-                std::cerr << "[UrRobot] No data from the robot, connection lost: new attempt in 2 s" << std::endl;
-                disconnect();
-                waitFor(std::chrono::seconds(2));
-                continue;
-            }
-            urcl::vector6d_t q{}, tcp{}, force{};
-            int32_t robotMode = -1, safetyMode = -1;
-            uint32_t runtimeState = 0;
-            package->getData("actual_q", q);
-            package->getData("actual_TCP_pose", tcp);
-            package->getData("actual_TCP_force", force);
-            package->getData("robot_mode", robotMode);
-            package->getData("safety_mode", safetyMode);
-            package->getData("runtime_state", runtimeState);
-            m_receiving = true;
+            if (r.followRequested && !m_isFollowing) tryStartFollowing(r, m);
+            if (m_isFollowing) followCycle(r);
+            if (m_zeroForce.exchange(false)) zeroForceSensor();
 
-            if (!limitsRead) {
-                if (auto config = driver->getPrimaryClient()->getConfigurationData()) {
-                    for (unsigned i = 0; i < 6; i++) {
-                        limits.speed[i] = config->joint_motion_limits_[i].joint_max_speed;
-                        limits.acceleration[i] = config->joint_motion_limits_[i].joint_max_acceleration;
-                        limits.minPosition[i] = config->joint_position_limits_[i].joint_min_limit;
-                        limits.maxPosition[i] = config->joint_position_limits_[i].joint_max_limit;
-                    }
-                    limitsRead = true;
-                    std::cout << "[UrRobot] Joint limits of the robot (rad/s):";
-                    for (unsigned i = 0; i < 6; i++) std::cout << " " << limits.speed[i];
-                    std::cout << ", positions (rad):";
-                    for (unsigned i = 0; i < 6; i++) std::cout << " [" << limits.minPosition[i] << " " << limits.maxPosition[i] << "]";
-                    std::cout << std::endl;
-                }
-            }
-
-            Pose current;
-            current.position = Vec3d(tcp[0] * 1000.0, tcp[1] * 1000.0, tcp[2] * 1000.0);
-            current.orientation = Quat::createFromRotationVector(tcp[3], tcp[4], tcp[5]);
-
-            m_shared->updateStatus([&](UrRobotShared::Status & s) {
-                s.rtdeConnected = true;
-                for (unsigned i = 0; i < 6; i++) { s.q[i] = q[i]; s.wrench[i] = force[i]; }
-                s.tcp = Rigid(current.position, current.orientation);
-            });
-
-            // ---------------- continuous following
-            if (followRequested && !following) {
-                const bool relative = m_relative, positionOnly = m_positionOnly;
-                const double distance = relative ? 0.0 : (target.position - current.position).norm();
-                Quat diff = target.orientation * current.orientation.inverse();
-                const double angle = (relative || positionOnly) ? 0.0 : diff.quatToRotationVector().norm() * 180.0 / M_PI;
-                if (!m_ready || m_moving) {
-                    std::cerr << "[UrRobot] Following refused: not ready or a motion is running" << std::endl;
-                    m_following = false;
-                } else if (!hasTarget || distance > startTolerance || angle > startRotTolerance) {
-                    std::cerr << "[UrRobot] Following refused: the target is " << distance << " mm and " << angle
-                              << " deg from the tool (max " << startTolerance << " mm, " << startRotTolerance
-                              << " deg). Do a point to point motion to the target first" << std::endl;
-                    m_following = false;
-                } else if (const Pose model = ik.forward(Joints{q[0], q[1], q[2], q[3], q[4], q[5]});
-                           (model.position - current.position).norm() > 1.0) {
-                    std::cerr << "[UrRobot] Following refused: the tool measured by the robot is "
-                              << (model.position - current.position).norm() << " mm from the flange of the model."
-                              << " Is a TCP offset set on the teach pendant? It is not supported" << std::endl;
-                    m_following = false;
-                } else {
-                    for (unsigned i = 0; i < 6; i++) { ikJoints[i] = q[i]; jointFollower.command[i] = q[i]; jointFollower.speed[i] = 0.0; }
-                    unreachable = false;
-                    {
-                        std::lock_guard<std::mutex> lock(m_mutex);
-                        m_followWarning.clear();
-                    }
-                    follower.command = current;
-                    follower.speed = Vec3d(0, 0, 0);
-                    follower.rotSpeed = 0.0;
-                    // re-alignment: the target at the start corresponds to the current tool
-                    offset.relative = relative;
-                    offset.positionOnly = positionOnly;
-                    offset.position = current.position - target.position;
-                    offset.orientation = target.orientation.inverse() * current.orientation;
-                    offset.start = current.orientation;
-                    m_followStop = false;
-                    following = true;
-                    if (p_zeroForceOnFollow.getValue()) m_zeroForce = true;
-                    std::cout << "[UrRobot] Following target (" << (relative ? "relative" : "absolute") << ", "
-                              << (positionOnly ? "position only" : "position and orientation") << ")" << std::endl;
-                }
-            }
-
-            if (following) {
-                if (m_followStop || !m_continuous || !m_programConnected) {
-                    if (!m_programConnected) std::cerr << "[UrRobot] External Control program stopped during the following" << std::endl;
-                    stopFollowing();
-                } else {
-                    follower.step(offset.apply(target), m_streamSpeed, m_streamAcceleration, m_streamRotSpeed);
-
-                    // IK from the previous joints, inside the joint limits: when the target cannot be reached (joint
-                    // limit, out of reach, singularity), the robot goes as close as possible and keeps following the
-                    // rest of the motion; it is never blocked
-                    Joints qMin, qMax;
-                    for (unsigned i = 0; i < 6; i++) {
-                        // a joint already inside the margin is not pulled back, it only cannot go further
-                        qMin[i] = std::min(limits.minPosition[i] + LIMIT_MARGIN, ikJoints[i]);
-                        qMax[i] = std::max(limits.maxPosition[i] - LIMIT_MARGIN, ikJoints[i]);
-                    }
-                    Joints solution = ikJoints;
-                    const auto [errPos, errRot] = ik.solve(follower.command, solution, qMin, qMax);
-
-                    // continuity: the IK joints change by at most MAX_IK_STEP in one cycle (no jump of configuration)
-                    double change = 0.0;
-                    for (unsigned i = 0; i < 6; i++) change = std::max(change, std::abs(solution[i] - ikJoints[i]));
-                    const double k = change > MAX_IK_STEP ? MAX_IK_STEP / change : 1.0;
-                    for (unsigned i = 0; i < 6; i++) ikJoints[i] += k * (solution[i] - ikJoints[i]);
-
-                    const bool reached = errPos < 0.5 && errRot < 0.5 * M_PI / 180.0 && k == 1.0;
-                    int atLimit = -1;
-                    for (unsigned i = 0; i < 6; i++)
-                        if (ikJoints[i] <= qMin[i] + 1e-3 || ikJoints[i] >= qMax[i] - 1e-3) atLimit = i;
-
-                    if (!reached) {
-                        // the tool command comes back to what the robot can do (no wind-up out of reach)
-                        follower.command = ik.forward(ikJoints);
-                    }
-                    if (reached != !unreachable) {
-                        unreachable = !reached;
-                        static const char * names[6] = {"base", "shoulder", "elbow", "wrist 1", "wrist 2", "wrist 3"};
-                        std::string warning;
-                        if (unreachable) {
-                            warning = atLimit >= 0 ? std::string("Joint limit (") + names[atLimit] + "): the robot follows as close as possible"
-                                                   : std::string("Target out of reach: the robot follows as close as possible");
-                            std::cerr << "[UrRobot] " << warning << std::endl;
-                        }
-                        std::lock_guard<std::mutex> lock(m_mutex);
-                        m_followWarning = warning;
-                    }
-
-                    jointFollower.step(ikJoints, limits, m_jointLimitRatio);
-                    urcl::vector6d_t command;
-                    for (unsigned i = 0; i < 6; i++) command[i] = jointFollower.command[i];
-                    if (!driver->writeJointCommand(command, urcl::comm::ControlMode::MODE_SERVOJ,
-                                                   urcl::RobotReceiveTimeout::millisec(STREAM_TIMEOUT_MS))) {
-                        std::cerr << "[UrRobot] Cannot send the command, following stopped" << std::endl;
-                        stopFollowing();
-                    }
-                }
-            }
-
-            // ---------------- zero of the force sensor (needs the External Control program)
-            if (m_zeroForce.exchange(false)) {
-                if (!m_programConnected) std::cerr << "[UrRobot] Zero of the force sensor refused: External Control program not running" << std::endl;
-                else if (driver->zeroFTSensor()) std::cout << "[UrRobot] Force sensor zeroed" << std::endl;
-                else std::cerr << "[UrRobot] Zero of the force sensor failed" << std::endl;
-            }
-
-            // ---------------- Assist data (skipped while the main thread holds the pause)
-            writeData(q, current, force);
+            // Assist data
+            writeData(m.q, m.current, m.force);
         }
-
-        disconnect();
+        disconnectRobot();
     }
 
-    // answer of the robot without the "Xxx: " prefix
-    static std::string after(const std::string & answer, const std::string & prefix) {
-        const auto p = answer.find(prefix);
-        return p == std::string::npos ? answer : answer.substr(p + prefix.size());
+    void stopFollowing() {
+        if (m_isFollowing && m_driver)
+            m_driver->writeJointCommand(urcl::vector6d_t{}, urcl::comm::ControlMode::MODE_IDLE, urcl::RobotReceiveTimeout::off());
+        if (m_isFollowing) std::cout << "[UrRobot] Following stopped" << std::endl;
+        m_isFollowing = false;
+        m_following = false;
     }
 
-    // dashboard thread: reads the state every second and sends the commands of the Robot tab
-    void runDashboard() {
-        static constexpr int POLL_PERIOD_MS = 1000;
-        std::unique_ptr<urcl::DashboardClient> poll;   // persistent connection used to read the state
-        std::string pollIp;
-        bool pollRemote = false;
-
-        while (true) {
-            m_shared->wait(std::chrono::milliseconds(POLL_PERIOD_MS), m_dashboardStop);
-            {
-                std::lock_guard<std::mutex> lock(m_shared->mutex());
-                if (m_dashboardStop) break;
-            }
-
-            const auto config = m_shared->status();
-            if (!config.blockActive) {
-                poll.reset();
-                m_shared->updateStatus([](UrRobotShared::Status & s) { s.reachable = false; s.busy = false; });
-                continue;
-            }
-
-            UrRobotShared::Command command;
-            while (m_shared->popCommand(command)) executeDashboard(command, config);
-
-            if (poll && pollIp != config.robotIp) poll.reset();
-
-            try {
-                if (!poll) {
-                    poll = std::make_unique<urcl::DashboardClient>(config.robotIp);
-                    if (!poll->connect(1, std::chrono::seconds(1))) throw std::runtime_error("no answer");
-                    pollIp = config.robotIp;
-                }
-                const bool remote = poll->sendAndReceive("is in remote control").find("true") != std::string::npos;
-                if (remote != pollRemote) {
-                    // the robot only takes the change of control mode into account on a new connection
-                    pollRemote = remote;
-                    poll.reset();
-                    m_shared->updateStatus([&](UrRobotShared::Status & s) { s.remoteControl = remote; });
-                    m_shared->notify();
-                    continue;
-                }
-                const std::string mode = after(poll->sendAndReceive("robotmode"), ": ");
-                const std::string safety = after(poll->sendAndReceive("safetystatus"), ": ");
-                const std::string state = poll->sendAndReceive("programState");
-                const std::string loaded = poll->sendAndReceive("get loaded program");
-                if (mode.empty()) throw std::runtime_error("empty answer");
-
-                m_shared->updateStatus([&](UrRobotShared::Status & s) {
-                    s.reachable = true;
-                    s.remoteControl = remote;
-                    s.robotMode = mode;
-                    s.safetyStatus = safety;
-                    s.programState = state.substr(0, state.find(' '));
-                    s.loadedProgram = after(loaded, ": ");
-                });
-            } catch (const std::exception & e) {
-                if (config.reachable) std::cerr << "[UrRobot] Dashboard of " << config.robotIp << " unreachable (" << e.what() << ")" << std::endl;
-                poll.reset();
-                m_shared->updateStatus([](UrRobotShared::Status & s) { s.reachable = false; });
-            }
+    void disconnectRobot() {
+        stopFollowing();
+        cancelRunningMotion();
+        {
+            std::lock_guard<std::mutex> lock(m_mutex);
+            m_executor.reset();
+            m_hasMotion = false;
+            m_followRequested = false;
         }
+        m_wakeup.notify_all();
+        if (m_motionThread.joinable()) m_motionThread.join();
+        if (m_driver) {
+            m_driver->stopControl();
+            m_driver.reset();
+            std::cout << "[UrRobot] Control of the robot released" << std::endl;
+        }
+        m_package.reset();
+        m_programConnected = false;
+        m_receiving = false;
+        m_ready = false;
+        m_moving = false;
+        m_shared->updateStatus([](UrRobotShared::Status & s) { s.rtdeConnected = false; });
     }
 
-    // dashboard thread: one connection per command
-    void executeDashboard(UrRobotShared::Command command, const UrRobotShared::Status & config) {
-        using C = UrRobotShared::Command;
-        static constexpr double POWER_ON_TIMEOUT = 20.0;   // s
-        bool ok = false;
-        std::string answer;
-        std::cout << "[UrRobot] " << UrRobotShared::name(command) << std::endl;
+    void waitFor(std::chrono::milliseconds duration) {
+        std::unique_lock<std::mutex> lock(m_mutex);
+        m_wakeup.wait_for(lock, duration, [this] { return m_stop || m_configChanged; });
+    }
 
+    // false: the thread has to stop
+    bool readRequests(Requests & r) {
+        std::unique_lock<std::mutex> lock(m_mutex);
+        if (m_stop) return false;
+        if (m_configChanged) {
+            m_threadConfig = m_config;
+            lock.unlock();
+            disconnectRobot();
+            lock.lock();
+            m_configChanged = false;
+        }
+        r.followRequested = m_followRequested;
+        m_followRequested = false;
+        r.startTolerance = m_startTolerance;
+        r.startRotTolerance = m_startRotTolerance;
+        r.target = m_target;
+        r.hasTarget = m_hasTarget;
+        return true;
+    }
+
+    // false: not connected, the attempt has to be done again
+    bool connectRobot() {
         try {
-            urcl::DashboardClient client(config.robotIp);
-            if (!client.connect(1, std::chrono::seconds(1))) throw std::runtime_error("cannot connect to the dashboard server");
-
-            auto play = [&]() {
-                if (!config.programFile.empty() && config.loadedProgram.find(config.programFile) == std::string::npos) {
-                    auto r = client.commandLoadProgramWithResponse(config.programFile);
-                    if (!r.ok) return r;
-                }
-                return client.commandPlayWithResponse();
+            urcl::UrDriverConfiguration driver_config;
+            driver_config.robot_ip = m_threadConfig.ip;
+            driver_config.script_file = m_threadConfig.script;
+            driver_config.output_recipe = {"timestamp", "actual_q", "actual_TCP_pose", "actual_TCP_force",
+                                           "speed_scaling", "robot_mode", "safety_mode", "runtime_state"};
+            driver_config.input_recipe = {"speed_slider_mask", "speed_slider_fraction"};
+            driver_config.headless_mode = false;
+            driver_config.socket_reconnect_attempts = 1;
+            driver_config.socket_reconnection_timeout = std::chrono::milliseconds(1000);
+            driver_config.rtde_initialization_attempts = 1;
+            driver_config.handle_program_state = [this](bool connected) {
+                m_programConnected = connected;
+                m_ready = connected;
+                std::cout << "[UrRobot] External Control program " << (connected ? "connected" : "disconnected") << std::endl;
             };
-
-            urcl::DashboardResponse r;
-            switch (command) {
-                case C::PowerOn:
-                    r = client.commandPowerOnWithResponse(std::chrono::duration<double>(POWER_ON_TIMEOUT));
-                    if (r.ok) r = client.commandBrakeReleaseWithResponse();
-                    break;
-                case C::PowerOff: r = client.commandPowerOffWithResponse(); break;
-                case C::Play: r = play(); break;
-                case C::Stop: r = client.commandStopWithResponse(); break;
-                case C::Restart:
-                    r = client.commandStopWithResponse();
-                    if (r.ok) {
-                        std::this_thread::sleep_for(std::chrono::milliseconds(500));
-                        r = play();
-                    }
-                    break;
-                case C::UnlockProtectiveStop: r = client.commandUnlockProtectiveStopWithResponse(); break;
-                case C::CloseSafetyPopup: r = client.commandCloseSafetyPopupWithResponse(); break;
+            m_driver = std::make_shared<urcl::UrDriver>(driver_config);
+            // no background read: this thread reads each package, at the pace of the robot
+            m_driver->startRTDECommunication(false);
+            try { m_driver->startPrimaryClientCommunication(); } catch (const std::exception &) {}
+            m_limitsRead = false;
+            m_package = std::make_unique<urcl::rtde_interface::DataPackage>(m_driver->getRTDEOutputRecipe());
+            auto executor = std::make_shared<urcl::InstructionExecutor>(m_driver);
+            {
+                std::lock_guard<std::mutex> lock(m_mutex);
+                m_executor = executor;
             }
-            ok = r.ok;
-            answer = r.message;
-            client.disconnect();
+            m_motionThread = std::thread(&UrRobot::runMotions, this, executor);
+            std::cout << "[UrRobot] Connected to " << m_threadConfig.ip
+                      << ": start the External Control program (Play on the Robot tab, or teach pendant)" << std::endl;
         } catch (const std::exception & e) {
-            answer = e.what();
+            std::cerr << "[UrRobot] Cannot connect to " << m_threadConfig.ip << " (" << e.what()
+                      << "). Is the ROS driver still running? New attempt in 2 s" << std::endl;
+            disconnectRobot();
+            waitFor(std::chrono::seconds(2));
+            return false;
         }
+        return true;
+    }
 
-        std::cout << "[UrRobot] " << UrRobotShared::name(command) << (ok ? " done: " : " FAILED: ") << answer << std::endl;
+    // one package from the robot (blocks until the next one, 2 ms); false: connection lost
+    bool readPackage(Measures & m) {
+        auto & q = m.q;
+        auto & tcp = m.tcp;
+        auto & force = m.force;
+        if (!m_driver->getDataPackageBlocking(m_package)) {
+            std::cerr << "[UrRobot] No data from the robot, connection lost: new attempt in 2 s" << std::endl;
+            disconnectRobot();
+            waitFor(std::chrono::seconds(2));
+            return false;
+        }
+        m_package->getData("actual_q", q);
+        m_package->getData("actual_TCP_pose", tcp);
+        m_package->getData("actual_TCP_force", force);
+        m_receiving = true;
+        return true;
+    }
+
+    void readLimits() {
+        if (auto config = m_driver->getPrimaryClient()->getConfigurationData()) {
+            for (unsigned i = 0; i < 6; i++) {
+                m_limits.speed[i] = config->joint_motion_limits_[i].joint_max_speed;
+                m_limits.acceleration[i] = config->joint_motion_limits_[i].joint_max_acceleration;
+                m_limits.minPosition[i] = config->joint_position_limits_[i].joint_min_limit;
+                m_limits.maxPosition[i] = config->joint_position_limits_[i].joint_max_limit;
+            }
+            m_limitsRead = true;
+            std::cout << "[UrRobot] Joint limits of the robot (rad/s):";
+            for (unsigned i = 0; i < 6; i++) std::cout << " " << m_limits.speed[i];
+            std::cout << ", positions (rad):";
+            for (unsigned i = 0; i < 6; i++) std::cout << " [" << m_limits.minPosition[i] << " " << m_limits.maxPosition[i] << "]";
+            std::cout << std::endl;
+        }
+    }
+
+    void publishMeasures(Measures & m) {
+        const auto & tcp = m.tcp;
+        const auto & q = m.q;
+        const auto & force = m.force;
+        const Pose & current = m.current;
+                    m.current.position = Vec3d(tcp[0] * 1000.0, tcp[1] * 1000.0, tcp[2] * 1000.0);
+        m.current.orientation = Quat::createFromRotationVector(tcp[3], tcp[4], tcp[5]);
+
         m_shared->updateStatus([&](UrRobotShared::Status & s) {
-            s.busy = false;
-            s.lastSucceeded = ok;
-            s.lastAnswer = answer;
+            s.rtdeConnected = true;
+            for (unsigned i = 0; i < 6; i++) { s.q[i] = q[i]; s.wrench[i] = force[i]; }
+            s.tcp = Rigid(current.position, current.orientation);
         });
+    }
+
+    void tryStartFollowing(const Requests & r, const Measures & m) {
+        const Pose & target = r.target;
+        const bool hasTarget = r.hasTarget;
+        const double startTolerance = r.startTolerance, startRotTolerance = r.startRotTolerance;
+        const auto & q = m.q;
+        const Pose & current = m.current;
+        const bool relative = m_relative, positionOnly = m_positionOnly;
+        const double distance = relative ? 0.0 : (target.position - current.position).norm();
+        Quat diff = target.orientation * current.orientation.inverse();
+        const double angle = (relative || positionOnly) ? 0.0 : diff.quatToRotationVector().norm() * 180.0 / M_PI;
+        if (!m_ready || m_moving) {
+            std::cerr << "[UrRobot] Following refused: not ready or a motion is running" << std::endl;
+            m_following = false;
+        } else if (!hasTarget || distance > startTolerance || angle > startRotTolerance) {
+            std::cerr << "[UrRobot] Following refused: the target is " << distance << " mm and " << angle
+                      << " deg from the tool (max " << startTolerance << " mm, " << startRotTolerance
+                      << " deg). Do a point to point motion to the target first" << std::endl;
+            m_following = false;
+        } else if (const Pose model = m_ik.forward(Joints{q[0], q[1], q[2], q[3], q[4], q[5]});
+                   (model.position - current.position).norm() > 1.0) {
+            std::cerr << "[UrRobot] Following refused: the tool measured by the robot is "
+                      << (model.position - current.position).norm() << " mm from the flange of the model."
+                      << " Is a TCP offset set on the teach pendant? It is not supported" << std::endl;
+            m_following = false;
+        } else {
+            for (unsigned i = 0; i < 6; i++) { m_ikJoints[i] = q[i]; m_jointFollower.command[i] = q[i]; m_jointFollower.speed[i] = 0.0; }
+            m_unreachable = false;
+            {
+                std::lock_guard<std::mutex> lock(m_mutex);
+                m_followWarning.clear();
+            }
+            m_follower.command = current;
+            m_follower.speed = Vec3d(0, 0, 0);
+            m_follower.rotSpeed = 0.0;
+            // re-alignment: the target at the start corresponds to the current tool
+            m_offset.relative = relative;
+            m_offset.positionOnly = positionOnly;
+            m_offset.position = current.position - target.position;
+            m_offset.orientation = target.orientation.inverse() * current.orientation;
+            m_offset.start = current.orientation;
+            m_followStop = false;
+            m_isFollowing = true;
+            if (p_zeroForceOnFollow.getValue()) m_zeroForce = true;
+            std::cout << "[UrRobot] Following target (" << (relative ? "relative" : "absolute") << ", "
+                      << (positionOnly ? "position only" : "position and orientation") << ")" << std::endl;
+        }
+    }
+
+    void followCycle(const Requests & r) {
+        const Pose & target = r.target;
+        if (m_followStop || !m_continuous || !m_programConnected) {
+            if (!m_programConnected) std::cerr << "[UrRobot] External Control program stopped during the following" << std::endl;
+            stopFollowing();
+        } else {
+            m_follower.step(m_offset.apply(target), m_streamSpeed, m_streamAcceleration, m_streamRotSpeed);
+
+            const auto [reached, atLimit] = ikStep(m_ik, m_follower.command, m_limits, m_ikJoints);
+
+            if (!reached) {
+                // the tool command comes back to what the robot can do (no wind-up out of reach)
+                m_follower.command = m_ik.forward(m_ikJoints);
+            }
+            if (reached != !m_unreachable) {
+                m_unreachable = !reached;
+                static const char * names[6] = {"base", "shoulder", "elbow", "wrist 1", "wrist 2", "wrist 3"};
+                std::string warning;
+                if (m_unreachable) {
+                    warning = atLimit >= 0 ? std::string("Joint limit (") + names[atLimit] + "): the robot follows as close as possible"
+                                           : std::string("Target out of reach: the robot follows as close as possible");
+                    std::cerr << "[UrRobot] " << warning << std::endl;
+                }
+                std::lock_guard<std::mutex> lock(m_mutex);
+                m_followWarning = warning;
+            }
+
+            m_jointFollower.step(m_ikJoints, m_limits, m_jointLimitRatio);
+            urcl::vector6d_t command;
+            for (unsigned i = 0; i < 6; i++) command[i] = m_jointFollower.command[i];
+            if (!m_driver->writeJointCommand(command, urcl::comm::ControlMode::MODE_SERVOJ,
+                                           urcl::RobotReceiveTimeout::millisec(STREAM_TIMEOUT_MS))) {
+                std::cerr << "[UrRobot] Cannot send the command, following stopped" << std::endl;
+                stopFollowing();
+            }
+        }
+    }
+
+    // zero of the force sensor (needs the External Control program)
+    void zeroForceSensor() {
+        if (!m_programConnected) std::cerr << "[UrRobot] Zero of the force sensor refused: External Control program not running" << std::endl;
+        else if (m_driver->zeroFTSensor()) std::cout << "[UrRobot] Force sensor zeroed" << std::endl;
+        else std::cerr << "[UrRobot] Zero of the force sensor failed" << std::endl;
     }
 };
 

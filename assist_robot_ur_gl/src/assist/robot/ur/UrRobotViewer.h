@@ -2,7 +2,6 @@
 
 #include <assist/robot/ur/UrRobot.h>
 #include <assist/robot/meshes/UR3ERobotMesh.h>
-#include <assist/robot/models/UR3E_ICube_Robot.h>
 #include <assist/gl/visual/VisualModel.h>
 #include <assist/core/type/Mat.h>
 
@@ -64,7 +63,7 @@ public:
         glMaterialf (GL_FRONT_AND_BACK, GL_SHININESS, shininess);
 
         glPushMatrix();
-        // frame of end_effector (Haptic): world = base_position + base_orientation * (scale * p)
+        // frame of end_effector: world = base_position + base_orientation * (scale * p)
         const double s = robot->get_world_scale();
         core::Mat<4,4, GLdouble> M;
         robot->get_world_base_orientation().writeOpenGlMatrix((double*) M.ptr());
@@ -74,19 +73,19 @@ public:
         glMultMatrixd((double*) M.ptr());
         glScaled(s, s, s);
 
-        // robot base frame (mm): mesh i is attached after the links 0 .. i-1
-        glPushMatrix();
+        // robot base frame (mm): the model of the robot places each mesh
+        const RobotModel & model = robot->get_model();
+        const std::vector<double> theta = model.thetas(state.q.data(), state.q.size());
         for (unsigned i = 0; i < m_meshes.size(); i++) {
+            core::Mat<4,4, GLdouble> L;
+            model.body(i, theta).writeOpenGlMatrix((double*) L.ptr());
+            glPushMatrix();
+            glMultMatrixd((double*) L.ptr());
             glVertexPointer(3, GL_DOUBLE, 0, m_meshes.getPositions(i));
             glNormalPointer(GL_DOUBLE, 0, m_normals[i].data());
             glDrawElements(GL_TRIANGLES, m_meshes.getNbTriangles(i), GL_UNSIGNED_INT, m_meshes.getTriangles(i));
-
-            if (i >= m_model.size()) continue;
-            core::Mat<4,4, GLdouble> L;
-            m_model.getLinkTransformation(i, state.q[i]).writeOpenGlMatrix((double*) L.ptr());
-            glMultMatrixd((double*) L.ptr());
+            glPopMatrix();
         }
-        glPopMatrix();
 
         // tool frame measured by the robot (x red, y green, z blue)
         const double size = d_frameSize.getValue();
@@ -111,7 +110,6 @@ public:
 
 private:
     meshes::UR3ERobotMesh m_meshes;
-    models::UR3E_ICube_RobotModel m_model;
     std::vector<std::vector<Vec3d>> m_normals;
 
     // the meshes are static in their link frame: normals computed once
