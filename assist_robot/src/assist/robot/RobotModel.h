@@ -34,6 +34,13 @@ public:
         return T;
     }
 
+    // axis of the joint i, in the frame of the base (for a jacobian): z of the frame before the link i by default
+    struct JointAxis { Vec3d origin, direction; };
+    virtual JointAxis jointAxis(unsigned i, const std::vector<double> & theta) const {
+        const Rigid T = body(i, theta);
+        return {T.getCenter(), T.getOrientation().rotate(Vec3d(0, 0, 1))};
+    }
+
     friend inline std::istream& operator >> ( std::istream& in, RobotModel & )
     { return in; }
 

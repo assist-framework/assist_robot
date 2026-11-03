@@ -39,6 +39,12 @@ public:
         return Rigid(j.point - R.rotate(j.point), R);   // rotation around the axis through p
     }
 
+    JointAxis jointAxis(unsigned i, const std::vector<double> & theta) const override {
+        const Rigid T = body(i, theta);
+        const Joint j = getJoint(i);
+        return {T.getOrientation().rotate(j.point) + T.getCenter(), T.getOrientation().rotate(j.direction)};
+    }
+
     // RobotModel: q are the angles of the model (theta), not the raw values of the driver
     Rigid getLinkTransformation(unsigned i, double theta) const override { return exponential(i, theta); }
 
