@@ -33,7 +33,7 @@ struct UrMotionShared {
     core::Params<double> * startRotTolerance = nullptr;
     core::Params<bool> * relative = nullptr;
     core::Params<bool> * positionOnly = nullptr;
-    std::function<int()> sync;                             // last sync signal: -1 none, 0 pause, 1 resume
+    core::Params<bool> * follow = nullptr;
     core::Params<double> * jointLimitRatio = nullptr;
     double maxJointLimitRatio = 0.9;
     std::function<std::string()> warning;                  // message about the following (empty if none)

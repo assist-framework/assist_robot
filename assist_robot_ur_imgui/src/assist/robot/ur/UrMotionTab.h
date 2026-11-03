@@ -103,13 +103,10 @@ public:
                 const std::string warning = s->warning();
                 if (!warning.empty()) ImGui::TextColored(RED, "%s", warning.c_str());
             }
-            if (s->sync) {
-                const int sync = s->sync();
-                ImGui::Text("sync:");
-                ImGui::SameLine();
-                if (sync < 0) ImGui::TextColored(GREY, "no signal (Start / Stop buttons)");
-                else if (sync > 0) ImGui::TextColored(GREEN, "RESUME (following)");
-                else ImGui::TextColored(ORANGE, "pause (resume to follow)");
+            if (s->follow) {
+                bool follow = s->follow->getValue();
+                if (ImGui::Checkbox("Follow", &follow)) set(s->follow, follow);
+                ImGui::SetItemTooltip("false -> true: start the following, true -> false: stop it. Can be linked to a button of the stylus");
             }
         }
 
