@@ -1,6 +1,7 @@
 #pragma once
 
 #include <assist/robot/RobotModel.h>
+#include <assist/core/type/DataListOption.h>
 
 #include <algorithm>
 #include <functional>
@@ -90,5 +91,17 @@ private:
         if (!m_solver) std::cerr << "[Ik] method \"" << method << "\" is not registered, is assist_robot loaded?" << std::endl;
     }
 };
+
+// the choices of a parameter from the methods of a model: the selection stays if the model accepts it, else its default
+inline void setIkChoices(core::ListOption<std::string> & choice, const RobotModel & model) {
+    const std::string selected = choice.toString();
+    const std::vector<std::string> methods = model.ikMethods();
+    const auto it = std::find(methods.begin(), methods.end(), selected);
+    if (it == methods.end() && !selected.empty())
+        std::cerr << "[Ik] method \"" << selected << "\" not accepted by this model, its default is used" << std::endl;
+    const unsigned index = it == methods.end() ? 0 : (unsigned) std::distance(methods.begin(), it);
+    choice.getVector() = methods;
+    choice.setSelectedIndex(index);
+}
 
 } // namespace assist::robot::ik

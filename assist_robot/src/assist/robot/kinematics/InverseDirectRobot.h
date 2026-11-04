@@ -22,16 +22,17 @@ public:
     DataLinkIn<Rigid> d_inPos;
     DataLinkIn<RobotJoints> d_currentJoints;
     DataOut<RobotJoints> d_outJoint;
-    Params<std::string> p_ikMethod;
+    Params<core::ListOption<std::string>> p_ikMethod;
 
     InverseDirectRobot()
         : d_inModel(_init("model", "Robot model used for inverse kinematics"))
         , d_inPos(_init("targetPos", "Desired end-effector target pose"))
         , d_currentJoints(_init("currentJoints", "Current robot joint configuration"))
         , d_outJoint(_init("outJoint", "Computed joint configuration solving IK"))
-        , p_ikMethod(_init(std::string(), "ik_method", "Method of inverse kinematics, among the ones of the model. Empty: its default"))
+        , p_ikMethod(_init("ik_method", "Method of inverse kinematics, among the ones of the model. The first one is its default"))
     {
         addRequirementsConnected({&d_inModel, &d_inPos});
+        d_inModel.addConnectionCallback(core::make_trampoline<&InverseDirectRobot::on_model_connection>(this));
         addInputModification({&d_inPos});
     }
 
@@ -51,7 +52,7 @@ protected:
                 q[i] = 0;
         }
 
-        if (m_ik.solve(p_ikMethod.getValue(), d_inModel.getValue(), d_inPos.getValue(), q)) {
+        if (m_ik.solve(p_ikMethod.getValue().toString(), d_inModel.getValue(), d_inPos.getValue(), q)) {
             d_outJoint.setValue(q);
         } else {
             std::cerr << "Direct model could not converge" << std::endl;
@@ -68,6 +69,11 @@ protected:
 
 private:
     ik::IkMethodChoice m_ik;
+
+    void on_model_connection(core::TaskEvent_Connection *) {
+        ik::setIkChoices(p_ikMethod.beginEdit(), d_inModel.getValue());
+        p_ikMethod.endEdit();
+    }
 };
 
 }
