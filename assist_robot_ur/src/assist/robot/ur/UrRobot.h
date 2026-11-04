@@ -95,6 +95,8 @@ public:
     UrRobotShared & robotShared() const { return *m_shared; }
     UrMotionShared & motionShared() const { return *m_motionShared; }
 
+    void on_signal(core::RTEvent*) override {}
+
 protected:
 
     void on_validation(core::TaskEvent_TaskValidation *) override {
@@ -177,7 +179,7 @@ private:
         const double scale = get_world_scale();
         const Quat base = get_world_base_orientation();
         Pose p;
-        // inverse of EndEffectorProvider::set_local_end_effector: world = base_position + base * (scale * p)
+        // inverse of EndEffectorProvider::transform_end_effector: world = base_position + base * (scale * p)
         p.position = base.inverseRotate(world.getCenter() - get_world_base_position()) / scale;
         p.orientation = base.inverse() * world.getOrientation() * get_world_tool_orientation().inverse();
         p.orientation.normalize();
@@ -291,7 +293,7 @@ private:
         auto & joints = d_joints.beginEdit();
         joints.assign(q.begin(), q.end());
         d_joints.endEdit();
-        set_local_end_effector(tcp.position, tcp.orientation);
+        transform_end_effector(tcp.position, tcp.orientation);
         // force sensor (robot base frame) -> world of Assist: rotation only, the units stay N and N.m
         const Quatd base = get_world_base_orientation();
         p_measuredForce.setValue(base.rotate(Vec3d(wrench[0], wrench[1], wrench[2])));
