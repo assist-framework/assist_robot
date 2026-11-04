@@ -20,8 +20,8 @@ public:
 
     DataLinkIn<RobotModel> d_inModel;
     DataLinkIn<Rigid> d_inPos;
-    DataLinkIn<RobotJoints> d_currentJoints;
-    DataOut<RobotJoints> d_outJoint;
+    DataLinkIn<std::vector<double>> d_currentJoints;
+    DataOut<std::vector<double>> d_outJoint;
     Params<core::ListOption<std::string>> p_ikMethod;
 
     InverseDirectRobot()
@@ -53,7 +53,7 @@ protected:
         }
 
         if (m_ik.solve(p_ikMethod.getValue().toString(), d_inModel.getValue(), d_inPos.getValue(), q)) {
-            d_outJoint.setValue(q);
+            d_outJoint.setValue(std::vector<double>(q.data(), q.data() + q.size()));
         } else {
             std::cerr << "Direct model could not converge" << std::endl;
         }
