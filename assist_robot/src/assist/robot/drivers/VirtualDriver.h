@@ -71,11 +71,11 @@ public:
 
         // keep original methods if externally referenced (no-op / preserved)
         void on_modification(core::TaskEvent_Modification *) override {
-            // d_currentJoints.setValue(d_robot.getValue().directModel(d_currentJoints.getValue()));
-            // d_currentPos.setValue(d_robot.getValue().directModel(d_currentJoints.getValue()));
-            // d_robot.getValue().inverseModel(d_targetPose.getValue(), temp);
-            // d_robot.beginEdit().setJoints(temp);
-            // outputUpdate(ev);
+            RobotJoints joints = d_currentJoints.getValue();
+            if (d_robot.getValue().inverseModel(d_targetPose.getValue(), joints)) {
+                d_currentJoints.setValue(joints);
+                d_currentPos.setValue(d_robot.getValue().directModel(joints));
+            }
         }
 
         void on_validation(core::TaskEvent_TaskValidation *) override {
