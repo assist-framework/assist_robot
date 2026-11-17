@@ -24,6 +24,12 @@ int DataRobotClass = assist::core::ObjectFactory::RegisterData()
      * robotic kinematics, coordinate frame conversions, and spatial computations.)");
 
 int conv = assist::core::TypeConvFactory::RegisterConversion("")
+.add<transform::RobotTransform, Mat4x4d>([](const transform::RobotTransform* source, Mat4x4d* destination) {
+    *destination = static_cast<const Mat4x4d&>(*source);
+})
+.add<Mat4x4d, transform::RobotTransform>([](const Mat4x4d* source, transform::RobotTransform* destination) {
+    *destination = transform::RobotTransform(*source);
+})
 .add<std::vector<double>,RobotJoints>([](const std::vector<double> *res,RobotJoints *data){
     //the joint order in ur_driver is strange
     data->resize(res->size());
@@ -47,5 +53,4 @@ int conv = assist::core::TypeConvFactory::RegisterConversion("")
 
 
 }
-
 
