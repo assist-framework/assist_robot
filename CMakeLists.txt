@@ -11,6 +11,7 @@ add_assist_plugin(robot/assist_robot/assist_robot_imgui)
 set(ASSIST_UR_CLIENT_LIBRARY_TAG "2.15.2" CACHE STRING "Version of ur_client_library downloaded if no recent version is installed")
 option(ASSIST_UR_CLIENT_LIBRARY_DOWNLOAD "Download and build ur_client_library if no recent version is installed" ON)
 option(ASSIST_UR_CLIENT_LIBRARY_FORCE_DOWNLOAD "Always use the downloaded ur_client_library, even if one is installed" OFF)
+option(ASSIST_UR_CLIENT_LIBRARY_EXAMPLES "Keep the examples of the downloaded ur_client_library as build targets" OFF)
 
 file(GLOB _ASSIST_ROS_PREFIXES /opt/ros/*)
 if(NOT ASSIST_UR_CLIENT_LIBRARY_FORCE_DOWNLOAD)
@@ -39,6 +40,10 @@ if(NOT TARGET ur_client_library::urcl AND ASSIST_UR_CLIENT_LIBRARY_DOWNLOAD)
         GIT_REPOSITORY https://github.com/UniversalRobots/Universal_Robots_Client_Library.git
         GIT_TAG        ${ASSIST_UR_CLIENT_LIBRARY_TAG}
         GIT_SHALLOW    TRUE
+        # its examples are always added (no option upstream): removed unless ASSIST_UR_CLIENT_LIBRARY_EXAMPLES
+        PATCH_COMMAND  ${CMAKE_COMMAND} -DFILE=<SOURCE_DIR>/CMakeLists.txt
+                       -DKEEP_EXAMPLES=${ASSIST_UR_CLIENT_LIBRARY_EXAMPLES}
+                       -P ${CMAKE_CURRENT_LIST_DIR}/cmake/UrClientLibraryExamples.cmake
         EXCLUDE_FROM_ALL)
     FetchContent_MakeAvailable(ur_client_library)
     set(BUILD_SHARED_LIBS "${_ASSIST_SAVED_BUILD_SHARED_LIBS}")
