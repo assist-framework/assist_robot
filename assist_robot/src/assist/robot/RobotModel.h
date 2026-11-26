@@ -112,7 +112,7 @@ public:
 class InversibleRobot : public RobotModel {
 public:
 
-    virtual bool inverseModel(const Rigid & , RobotJoints&) const = 0;
+    virtual bool inverseModel(const Rigid & , RobotJoints&) const override = 0;
     std::vector<std::string> ikMethods() const override { return {"analytic", "dls", "dls_free"}; }
 };
 
