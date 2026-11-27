@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cmath>
+#include <limits>
 #include <assist/robot/RobotModel.h>
 
 namespace assist::robot::models {
@@ -219,7 +220,7 @@ private:
      int ChooseSolMinChange(const float outIkSols[m_numIkSol][m_numDoF], const bool valid_sol[m_numIkSol], const RobotJoints PreviousJoints) const
     {
         // keep the solution with joints as close to previous joints as possible
-        float joints_min_diff = MAXFLOAT;
+        float joints_min_diff = (std::numeric_limits<float>::max)();
         int index = -1;
         float tmp = 0;
         for (unsigned j = 0; j<m_numIkSol; j++)
