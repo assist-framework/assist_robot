@@ -30,8 +30,7 @@ namespace assist::robot::ur {
 * \brief Universal Robots arm driven from Assist (ur_client_library), driven by `target` and `follow`.
 * Documentation of the block: UrRobot.cpp.
 */
-class UrRobot : public core::TaskInput_OnModification
-              , public core::TaskInput_OnTaskValidation
+class UrRobot : public core::TaskInput_OnTaskValidation
               , public Robot {
 public:
     // limits applied whatever the parameters
@@ -45,9 +44,7 @@ public:
 
     // ---------------- pins (besides end_effector from Robot)
     DataLinkIn<Rigid> l_target;
-
-    // ---------------- following (linkable)
-    Params<bool> p_follow;
+    DataLinkIn<bool> l_follow;
 
     // ---------------- measures of the force sensor (hidden parameters, linkable; robot thread)
     Params<Vec3d> p_measuredForce;
@@ -56,21 +53,19 @@ public:
 
     UrRobot()
     : l_target(_init("target", "Pose of the tool to reach, in the frame of end_effector"))
-    , p_follow(_init(false, "follow", "false -> true: start the continuous following, true -> false: stop it (linkable, for instance to a button of the stylus)"))
+    , l_follow(_init("follow", "false -> true: start the continuous following, true -> false: stop it"))
     , p_measuredForce(_init(Vec3d(0, 0, 0), "measured_force", "Force measured at the tool (N), in the world of Assist (orientation of base_orientation)"))
     , p_measuredTorque(_init(Vec3d(0, 0, 0), "measured_torque", "Torque measured at the tool (N.m), in the world of Assist"))
     , p_zeroForceOnFollow(_init(true, "zero_force_on_follow", "Zero the force sensor when the following starts"))
     , m_shared(std::make_shared<UrRobotShared>())
     , m_motionShared(std::make_shared<UrMotionShared>())
     {
-        addInputModification({&l_target});
         initPanels();
-        p_follow.add_callback(std::bind(&UrRobot::followChanged, this));
         for (auto * p : {&m_active}) p->onChange = std::bind(&UrRobot::configChanged, this);
         m_robotIp.onChange = std::bind(&UrRobot::configChanged, this);
         m_scriptFile.onChange = std::bind(&UrRobot::configChanged, this);
         m_programFile.onChange = std::bind(&UrRobot::configChanged, this);
-        for (auto * p : {&m_continuous, &m_relative, &m_positionOnly}) p->onChange = std::bind(&UrRobot::streamSettingsChanged, this);
+        for (auto * p : {&m_continuous, &m_relative, &m_positionOnly, &m_robotIk, &m_record}) p->onChange = std::bind(&UrRobot::streamSettingsChanged, this);
         for (auto * p : {&m_streamSpeed, &m_streamAcceleration, &m_streamRotSpeed, &m_jointLimitRatio}) p->onChange = std::bind(&UrRobot::streamSettingsChanged, this);
     }
 
@@ -95,7 +90,11 @@ public:
     UrRobotShared & robotShared() const { return *m_shared; }
     UrMotionShared & motionShared() const { return *m_motionShared; }
 
-    void on_signal(core::RTEvent*) override {}
+    // target and follow read at each step of the thread (update), after the block that writes them
+    void on_signal(core::RTEvent*) override {
+        if (l_target.isConnected()) m_controller.setTarget(toRobotFrame(l_target.getValue()));
+        followChanged();
+    }
 
 protected:
 
@@ -106,10 +105,6 @@ protected:
         m_dashboard.start();
     }
 
-    // target modified (in the thread of the block that writes it, e.g. the haptic thread of Touch)
-    void on_modification(core::TaskEvent_Modification *) override {
-        if (l_target.isConnected()) m_controller.setTarget(toRobotFrame(l_target.getValue()));
-    }
 
 private:
     models::UR3E_ICube_RobotModel m_model;
@@ -134,6 +129,8 @@ private:
     Setting<bool> m_relative{true};
     Setting<bool> m_positionOnly{true};
     Setting<double> m_jointLimitRatio{0.5};
+    Setting<bool> m_robotIk{false};
+    Setting<bool> m_record{false};
 
     // tabs of the inspector
     std::shared_ptr<UrRobotShared> m_shared;
@@ -157,9 +154,9 @@ private:
         s.streamSpeed = &m_streamSpeed; s.streamAcceleration = &m_streamAcceleration; s.streamRotSpeed = &m_streamRotSpeed;
         s.startTolerance = &m_startTolerance; s.startRotTolerance = &m_startRotTolerance;
         s.relative = &m_relative; s.positionOnly = &m_positionOnly;
+        s.robotIk = &m_robotIk; s.record = &m_record;
         s.jointLimitRatio = &m_jointLimitRatio; s.maxJointLimitRatio = MAX_JOINT_LIMIT_RATIO;
         s.warning = [this]() { return m_controller.warning(); };
-        s.follow = &p_follow;
         s.targetPose = &l_target;
         s.ready = [this]() { return m_controller.ready(); };
         s.moving = [this]() { return m_controller.moving(); };
@@ -211,6 +208,8 @@ private:
         settings.relative = m_relative.getValue();
         settings.positionOnly = m_positionOnly.getValue();
         settings.jointLimitRatio = std::clamp(m_jointLimitRatio.getValue(), 0.01, MAX_JOINT_LIMIT_RATIO);
+        settings.robotIk = m_robotIk.getValue();
+        settings.record = m_record.getValue();
         m_controller.setStreamSettings(settings);
     }
 
@@ -254,7 +253,7 @@ private:
 
     // follow modified (in the thread of the block that writes it, e.g. the haptic thread of Touch)
     void followChanged() {
-        const bool follow = p_follow.getValue();
+        const bool follow = l_follow.isConnected() && l_follow.getValue();
         if (m_follow.exchange(follow) == follow) return;
         if (follow) {
             if (!m_controller.continuous()) std::cerr << "[UrRobot] follow ignored: select the continuous following mode" << std::endl;

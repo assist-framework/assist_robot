@@ -4,6 +4,7 @@
 #include <assist/core/type/Vec.h>
 #include <assist/robot/RobotModel.h>
 #include <assist/robot/ur/UrKinematics.h>
+#include <assist/robot/ur/UrFollowRecorder.h>
 #include <assist/robot/ur/UrRobotShared.h>
 
 #include <ur_client_library/ur/ur_driver.h>
@@ -52,6 +53,8 @@ public:
         double speed = 30.0, acceleration = 200.0, rotSpeed = 20.0;
         bool relative = true, positionOnly = true;
         double jointLimitRatio = 0.5;
+        bool robotIk = false;   // following: the robot computes the IK (MODE_POSE), test against the IK of Assist
+        bool record = false;    // following: writes a CSV file at the end
     };
 
     using Publish = std::function<void(const Joints & q, const Pose & tcp, const Joints & wrench)>;
@@ -89,6 +92,8 @@ public:
         m_relative = s.relative;
         m_positionOnly = s.positionOnly;
         m_jointLimitRatio = s.jointLimitRatio;
+        m_robotIk = s.robotIk;
+        m_record = s.record;
     }
     bool streamValid() const {
         return m_streamSpeed > 0.0 && m_streamAcceleration > 0.0 && m_streamRotSpeed > 0.0;
@@ -171,6 +176,8 @@ private:
     // measures of one package from the robot
     struct Measures {
         Joints q{}, tcp{}, force{};
+        int32_t robotMode = -1, safetyMode = -1;
+        uint32_t runtimeState = 0;
         Pose current;
     };
 
@@ -192,7 +199,7 @@ private:
             publishMeasures(m);
 
             if (r.followRequested && !m_isFollowing) tryStartFollowing(r, m);
-            if (m_isFollowing) followCycle(r);
+            if (m_isFollowing) followCycle(r, m);
             if (m_zeroForce.exchange(false)) zeroForceSensor();
 
             // Assist data
@@ -204,6 +211,7 @@ private:
         if (m_isFollowing && m_driver)
             m_driver->writeJointCommand(urcl::vector6d_t{}, urcl::comm::ControlMode::MODE_IDLE, urcl::RobotReceiveTimeout::off());
         if (m_isFollowing) std::cout << "[UrRobot] Following stopped" << std::endl;
+        m_recorder.stop();
         m_isFollowing = false;
         m_following = false;
     }
@@ -309,6 +317,9 @@ private:
         m_package->getData("actual_q", q);
         m_package->getData("actual_TCP_pose", tcp);
         m_package->getData("actual_TCP_force", force);
+        m_package->getData("robot_mode", m.robotMode);
+        m_package->getData("safety_mode", m.safetyMode);
+        m_package->getData("runtime_state", m.runtimeState);
         m_receiving = true;
         return true;
     }
@@ -384,48 +395,64 @@ private:
             m_offset.start = current.orientation;
             m_followStop = false;
             m_isFollowing = true;
+            m_followRobotIk = m_robotIk;
+            if (m_record) m_recorder.start(m_followRobotIk);
+            if (m_followRobotIk) std::cout << "[UrRobot] Following with the IK of the robot (MODE_POSE)" << std::endl;
             if (r.zeroForceOnFollow) m_zeroForce = true;
             std::cout << "[UrRobot] Following target (" << (relative ? "relative" : "absolute") << ", "
                       << (positionOnly ? "position only" : "position and orientation") << ")" << std::endl;
         }
     }
-    void followCycle(const Requests & r) {
+    void followCycle(const Requests & r, const Measures & m) {
         const Pose & target = r.target;
+        m_recorder.add({m_follower.command, m.current, m.q, m.robotMode, m.safetyMode, m.runtimeState});
         if (m_followStop || !m_continuous || !m_programConnected) {
             if (!m_programConnected) std::cerr << "[UrRobot] External Control program stopped during the following" << std::endl;
             stopFollowing();
         } else {
             m_follower.step(m_offset.apply(target), m_streamSpeed, m_streamAcceleration, m_streamRotSpeed);
 
-            const auto [reached, atLimit] = ikStep(m_ik, m_follower.command, m_limits, m_ikJoints);
-
-            if (!reached) {
-                // the tool command comes back to what the robot can do (no wind-up out of reach)
-                m_follower.command = m_ik.forward(m_ikJoints);
-            }
-            if (reached != !m_unreachable) {
-                m_unreachable = !reached;
-                static const char * names[6] = {"base", "shoulder", "elbow", "wrist 1", "wrist 2", "wrist 3"};
-                std::string warning;
-                if (m_unreachable) {
-                    warning = atLimit >= 0 ? std::string("Joint limit (") + names[atLimit] + "): the robot follows as close as possible"
-                                           : std::string("Target out of reach: the robot follows as close as possible");
-                    std::cerr << "[UrRobot] " << warning << std::endl;
-                }
-                std::lock_guard<std::mutex> lock(m_mutex);
-                m_followWarning = warning;
-            }
-
-            m_jointFollower.step(m_ikJoints, m_limits, m_jointLimitRatio);
-            urcl::vector6d_t command;
-            for (unsigned i = 0; i < 6; i++) command[i] = m_jointFollower.command[i];
-            if (!m_driver->writeJointCommand(command, urcl::comm::ControlMode::MODE_SERVOJ,
-                                           urcl::RobotReceiveTimeout::millisec(STREAM_TIMEOUT_MS))) {
+            if (!(m_followRobotIk ? sendRobotIk() : sendAssistIk())) {
                 std::cerr << "[UrRobot] Cannot send the command, following stopped" << std::endl;
                 stopFollowing();
             }
         }
     }
+    // following: IK computed in Assist, joints sent to the robot
+    bool sendAssistIk() {
+        const auto [reached, atLimit] = ikStep(m_ik, m_follower.command, m_limits, m_ikJoints);
+
+        if (!reached) {
+            // the tool command comes back to what the robot can do (no wind-up out of reach)
+            m_follower.command = m_ik.forward(m_ikJoints);
+        }
+        if (reached != !m_unreachable) {
+            m_unreachable = !reached;
+            static const char * names[6] = {"base", "shoulder", "elbow", "wrist 1", "wrist 2", "wrist 3"};
+            std::string warning;
+            if (m_unreachable) {
+                warning = atLimit >= 0 ? std::string("Joint limit (") + names[atLimit] + "): the robot follows as close as possible"
+                                       : std::string("Target out of reach: the robot follows as close as possible");
+                std::cerr << "[UrRobot] " << warning << std::endl;
+            }
+            std::lock_guard<std::mutex> lock(m_mutex);
+            m_followWarning = warning;
+        }
+
+        m_jointFollower.step(m_ikJoints, m_limits, m_jointLimitRatio);
+        urcl::vector6d_t command;
+        for (unsigned i = 0; i < 6; i++) command[i] = m_jointFollower.command[i];
+        return m_driver->writeJointCommand(command, urcl::comm::ControlMode::MODE_SERVOJ,
+                                           urcl::RobotReceiveTimeout::millisec(STREAM_TIMEOUT_MS));
+    }
+
+    // following: pose sent to the robot, which computes the IK (get_inverse_kin of external_control.urscript)
+    bool sendRobotIk() {
+        const urcl::Pose p = toUrPose(m_follower.command);
+        return m_driver->writeJointCommand(urcl::vector6d_t{p.x, p.y, p.z, p.rx, p.ry, p.rz}, urcl::comm::ControlMode::MODE_POSE,
+                                           urcl::RobotReceiveTimeout::millisec(STREAM_TIMEOUT_MS));
+    }
+
     // zero of the force sensor (needs the External Control program)
     void zeroForceSensor() {
         if (!m_programConnected) std::cerr << "[UrRobot] Zero of the force sensor refused: External Control program not running" << std::endl;
@@ -505,6 +532,7 @@ private:
     std::atomic<double> m_streamSpeed{30.0}, m_streamAcceleration{200.0}, m_streamRotSpeed{20.0};
     std::atomic<bool> m_relative{true}, m_positionOnly{true};
     std::atomic<double> m_jointLimitRatio{0.5};
+    std::atomic<bool> m_robotIk{false}, m_record{false};
 
     // ---------------- state of the robot thread (used only by this thread)
     Ik m_ik;
@@ -519,6 +547,8 @@ private:
     bool m_unreachable = false;
     Offset m_offset;
     bool m_isFollowing = false;
+    bool m_followRobotIk = false;     // value of m_robotIk at the start of the following
+    UrFollowRecorder m_recorder;
 };
 
 } // namespace assist::robot::ur

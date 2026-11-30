@@ -99,14 +99,20 @@ public:
             if (s->jointLimitRatio)
                 slider("Joint limits##p", s->jointLimitRatio, 0.05, s->maxJointLimitRatio, "%.2f", 0.0, "",
                        "Fraction of the speed and acceleration limits of each joint of the robot used by the following (the robot slows down near singularities instead of stopping)");
+            if (s->robotIk) {
+                ImGui::BeginDisabled(following);
+                bool robotIk = s->robotIk->getValue();
+                if (ImGui::Checkbox("IK of the robot (test)", &robotIk)) set(s->robotIk, robotIk);
+                ImGui::SetItemTooltip("MODE_POSE: the robot computes the joints. Joint limits above, margin and limit of the jumps of Assist are not applied. To test against the IK of Assist");
+                ImGui::SameLine(0, 20);
+                bool record = s->record->getValue();
+                if (ImGui::Checkbox("Record", &record)) set(s->record, record);
+                ImGui::SetItemTooltip("Writes ur_follow_*.csv in the home directory at the end of the following");
+                ImGui::EndDisabled();
+            }
             if (s->warning) {
                 const std::string warning = s->warning();
                 if (!warning.empty()) ImGui::TextColored(RED, "%s", warning.c_str());
-            }
-            if (s->follow) {
-                bool follow = s->follow->getValue();
-                if (ImGui::Checkbox("Follow", &follow)) set(s->follow, follow);
-                ImGui::SetItemTooltip("false -> true: start the following, true -> false: stop it. Can be linked to a button of the stylus");
             }
         }
 

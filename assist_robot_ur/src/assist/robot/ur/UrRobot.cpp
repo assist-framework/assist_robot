@@ -13,8 +13,8 @@ Universal Robots arm driven from Assist (ur_client_library), without ROS: own th
   `tool_orientation` and `scale` (world of Assist in cm: the mm of the robot are converted; `scale` = 1: real size).
 - `target` (in): pose of the tool to reach, in the same frame.
 - `joints` (out): joint positions (rad, base -> wrist 3), `std::vector<double>` (TypeConv to RobotJoints).
-- `follow` (parameter): false -> true = start the continuous following, true -> false = stop it. Only a change acts:
-  a scene saved with true does not start by itself. Can be linked to a button of the stylus: `follow="~Touch.button2"`.
+- `follow` (in): false -> true = start the continuous following, true -> false = stop it. Only a change acts: a scene
+  loaded with true does not start by itself. Can be linked to a button of the stylus: `follow` = `~Touch.button2`.
 
 **Usage** (the settings are only on the tabs **Robot** and **Motion** of the inspector, shown when the block is
 selected; plugin assist_robot_ur_imgui. They are not saved in the scene: the robot is never taken at the loading)

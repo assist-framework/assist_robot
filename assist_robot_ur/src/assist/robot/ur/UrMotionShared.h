@@ -34,7 +34,8 @@ struct UrMotionShared {
     Setting<double> * startRotTolerance = nullptr;
     Setting<bool> * relative = nullptr;
     Setting<bool> * positionOnly = nullptr;
-    core::Params<bool> * follow = nullptr;
+    Setting<bool> * robotIk = nullptr;
+    Setting<bool> * record = nullptr;
     Setting<double> * jointLimitRatio = nullptr;
     double maxJointLimitRatio = 0.9;
     std::function<std::string()> warning;                  // message about the following (empty if none)
