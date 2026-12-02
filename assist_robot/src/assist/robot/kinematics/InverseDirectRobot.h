@@ -22,6 +22,7 @@ public:
     DataLinkIn<Rigid> d_inPos;
     DataLinkIn<std::vector<double>> d_currentJoints;
     DataOut<std::vector<double>> d_outJoint;
+    DataOut<RobotJoints> d_outRobotJoints;
     Params<core::ListOption<std::string>> p_ikMethod;
 
     InverseDirectRobot()
@@ -29,6 +30,7 @@ public:
         , d_inPos(_init("targetPos", "Desired end-effector target pose"))
         , d_currentJoints(_init("currentJoints", "Current robot joint configuration"))
         , d_outJoint(_init("outJoint", "Computed joint configuration solving IK"))
+        , d_outRobotJoints(_init("outRobotJoints", "The same IK joint configuration in RobotJoints order"))
         , p_ikMethod(_init("ik_method", "Method of inverse kinematics, among the ones of the model. The first one is its default"))
     {
         addRequirementsConnected({&d_inModel, &d_inPos});
@@ -54,6 +56,7 @@ protected:
 
         if (m_ik.solve(p_ikMethod.getValue().toString(), d_inModel.getValue(), d_inPos.getValue(), q)) {
             d_outJoint.setValue(std::vector<double>(q.data(), q.data() + q.size()));
+            d_outRobotJoints.setValue(q);
         } else {
             std::cerr << "Direct model could not converge" << std::endl;
         }
