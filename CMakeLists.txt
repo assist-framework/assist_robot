@@ -31,6 +31,17 @@ endif()
 if(NOT TARGET ur_client_library::urcl AND ASSIST_UR_CLIENT_LIBRARY_DOWNLOAD)
     message(STATUS "ur_client_library ${ASSIST_UR_CLIENT_LIBRARY_TAG}: downloaded and built with Assist")
     include(FetchContent)
+    # ur_client_library is generated external content owned by the ur_driver
+    # exlib.  Keep its checkout local to that wrapper instead of exposing it
+    # under the super-project build/_deps tree.  Separate build-tree names keep
+    # incompatible Qt Creator kits/configurations isolated.
+    get_filename_component(_ASSIST_UR_BUILD_TREE_NAME "${CMAKE_BINARY_DIR}" NAME)
+    if(NOT _ASSIST_UR_BUILD_TREE_NAME)
+        set(_ASSIST_UR_BUILD_TREE_NAME "default")
+    endif()
+    set(_ASSIST_UR_FETCHCONTENT_BASE_DIR
+        "${CMAKE_SOURCE_DIR}/assist/extlibs/ur_driver/_deps/${_ASSIST_UR_BUILD_TREE_NAME}")
+    set(FETCHCONTENT_BASE_DIR "${_ASSIST_UR_FETCHCONTENT_BASE_DIR}")
     # static library inside the plugin: nothing to install or to find at run time
     set(_ASSIST_SAVED_BUILD_SHARED_LIBS "${BUILD_SHARED_LIBS}")
     set(_ASSIST_SAVED_PIC "${CMAKE_POSITION_INDEPENDENT_CODE}")
@@ -46,6 +57,9 @@ if(NOT TARGET ur_client_library::urcl AND ASSIST_UR_CLIENT_LIBRARY_DOWNLOAD)
                        -P ${CMAKE_CURRENT_LIST_DIR}/cmake/UrClientLibraryExamples.cmake
         EXCLUDE_FROM_ALL)
     FetchContent_MakeAvailable(ur_client_library)
+    unset(FETCHCONTENT_BASE_DIR)
+    unset(_ASSIST_UR_FETCHCONTENT_BASE_DIR)
+    unset(_ASSIST_UR_BUILD_TREE_NAME)
     set(BUILD_SHARED_LIBS "${_ASSIST_SAVED_BUILD_SHARED_LIBS}")
     set(CMAKE_POSITION_INDEPENDENT_CODE "${_ASSIST_SAVED_PIC}")
 endif()
